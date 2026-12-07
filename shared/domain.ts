@@ -147,6 +147,8 @@ export const Listing = Schema.Struct({
   horsepower: Schema.NullOr(Schema.String),
   equipment: Schema.Array(Schema.String),
   images: Schema.Array(Schema.String),
+  /** Downloadable spec sheets ("Ficha técnica"): PDF or image URLs. */
+  attachments: Schema.Array(Schema.String),
   extra: Schema.Record(Schema.String, Schema.String),
   views: Schema.Number,
   seller: ListingSeller,
@@ -171,6 +173,16 @@ export const ListingQuery = Schema.Struct({
   yearMax: Schema.optional(Schema.FiniteFromString),
   lengthMin: Schema.optional(Schema.FiniteFromString),
   lengthMax: Schema.optional(Schema.FiniteFromString),
+  /** Motors: "2 Tiempos", "4 Tiempos"... */
+  motorType: Schema.optional(Schema.String),
+  /** Motors and boats: horsepower range. */
+  hpMin: Schema.optional(Schema.FiniteFromString),
+  hpMax: Schema.optional(Schema.FiniteFromString),
+  /** Engine hours range. */
+  hoursMin: Schema.optional(Schema.FiniteFromString),
+  hoursMax: Schema.optional(Schema.FiniteFromString),
+  /** Marine articles: "Refacciones", "Electrónica/GPS/Navegación"... */
+  articleCategory: Schema.optional(Schema.String),
   sort: Schema.optional(ListingSort),
   page: Schema.optional(Schema.FiniteFromString),
   perPage: Schema.optional(Schema.FiniteFromString),
@@ -202,6 +214,8 @@ export const Facets = Schema.Struct({
   states: Schema.Array(FacetOption),
   conditions: Schema.Array(FacetOption),
   currencies: Schema.Array(FacetOption),
+  motorTypes: Schema.Array(FacetOption),
+  articleCategories: Schema.Array(FacetOption),
 });
 export type Facets = typeof Facets.Type;
 
