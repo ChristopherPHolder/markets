@@ -5,7 +5,7 @@ CREATE TABLE users (
   name TEXT NOT NULL,
   email TEXT UNIQUE COLLATE NOCASE,
   password_hash TEXT,
-  account_type TEXT NOT NULL DEFAULT 'particular' CHECK (account_type IN ('particular', 'broker', 'distribuidor')),
+  account_type TEXT NOT NULL DEFAULT 'particular' CHECK (account_type IN ('particular', 'empresarial', 'broker', 'distribuidor')),
   avatar TEXT,
   description TEXT,
   phone TEXT,
@@ -56,6 +56,8 @@ CREATE TABLE listings (
   images TEXT NOT NULL DEFAULT '[]',
   extra TEXT NOT NULL DEFAULT '{}',
   featured INTEGER NOT NULL DEFAULT 0,
+  -- Badge shown on the card: 'en-venta' (for sale) or 'vendido' (sold).
+  sale_status TEXT CHECK (sale_status IN ('en-venta', 'vendido')),
   views INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))

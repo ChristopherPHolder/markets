@@ -10,6 +10,7 @@ import type {
   ListingQuery,
   ListingSummary,
   ListingType,
+  SaleStatus,
 } from "../../shared/domain";
 import { CATEGORY_LABELS, LISTING_TYPE_LABELS } from "../../shared/labels";
 import { parseJson, toBool } from "../db";
@@ -40,6 +41,7 @@ interface ListingRow {
   readonly images: string;
   readonly extra: string;
   readonly featured: number;
+  readonly saleStatus: SaleStatus | null;
   readonly views: number;
   readonly createdAt: string;
 }
@@ -70,6 +72,7 @@ export const toSummary = (row: ListingRow): ListingSummary => {
     image: images[0] ?? null,
     imageCount: images.length,
     featured: toBool(row.featured),
+    saleStatus: row.saleStatus,
     createdAt: row.createdAt,
   };
 };
