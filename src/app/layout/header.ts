@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from "@angular/core";
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from "@angular/router";
 import { filter } from "rxjs";
+import { Auth } from "../core/auth";
 import { MAIN_LINKS, SEARCH_LINKS, SITE } from "../core/site";
 import { Icon } from "../ui/icon";
 
@@ -44,14 +45,50 @@ import { Icon } from "../ui/icon";
         </nav>
 
         <div class="actions">
-          <a routerLink="/login-and-register" [queryParams]="{ tab: 'login' }" class="login">
-            <span class="avatar"><app-icon name="user" /></span>
-            <span>Log In</span>
-          </a>
-          <span class="divider" aria-hidden="true"></span>
-          <a routerLink="/login-and-register" [queryParams]="{ tab: 'register' }" class="register">
-            Regístrate
-          </a>
+          @if (auth.user(); as user) {
+            <div
+              class="dropdown account"
+              [class.open]="accountOpen()"
+              (mouseleave)="accountOpen.set(false)"
+            >
+              <button
+                type="button"
+                class="login"
+                aria-haspopup="true"
+                [attr.aria-expanded]="accountOpen()"
+                (click)="accountOpen.set(!accountOpen())"
+              >
+                <span class="avatar">
+                  @if (user.avatar) {
+                    <img [src]="user.avatar" alt="" width="40" height="40" />
+                  } @else {
+                    <app-icon name="user" />
+                  }
+                </span>
+                <span class="name">{{ user.name }}</span>
+                <app-icon name="chevron-down" [size]="14" />
+              </button>
+              <ul class="menu">
+                <li><a routerLink="/panel">Mi panel</a></li>
+                <li><a routerLink="/panel/create">Publicar anuncio</a></li>
+                <li><a [routerLink]="['/user', user.slug]">Mi perfil público</a></li>
+                <li><button type="button" (click)="logout()">Cerrar sesión</button></li>
+              </ul>
+            </div>
+          } @else {
+            <a routerLink="/login-and-register" [queryParams]="{ tab: 'login' }" class="login">
+              <span class="avatar"><app-icon name="user" /></span>
+              <span>Log In</span>
+            </a>
+            <span class="divider" aria-hidden="true"></span>
+            <a
+              routerLink="/login-and-register"
+              [queryParams]="{ tab: 'register' }"
+              class="register"
+            >
+              Regístrate
+            </a>
+          }
           <a routerLink="/panel/create" class="btn btn-primary cta">
             ¡Anunciate! <app-icon name="plus" [size]="16" />
           </a>
@@ -104,12 +141,20 @@ import { Icon } from "../ui/icon";
           <a class="drawer-link" [routerLink]="link.path">{{ link.label }}</a>
         }
         <hr />
-        <a class="drawer-link" routerLink="/login-and-register" [queryParams]="{ tab: 'login' }"
-          >Log In</a
-        >
-        <a class="drawer-link" routerLink="/login-and-register" [queryParams]="{ tab: 'register' }"
-          >Regístrate</a
-        >
+        @if (auth.user(); as user) {
+          <a class="drawer-link" routerLink="/panel">Mi panel ({{ user.name }})</a>
+          <button type="button" class="drawer-link" (click)="logout()">Cerrar sesión</button>
+        } @else {
+          <a class="drawer-link" routerLink="/login-and-register" [queryParams]="{ tab: 'login' }"
+            >Log In</a
+          >
+          <a
+            class="drawer-link"
+            routerLink="/login-and-register"
+            [queryParams]="{ tab: 'register' }"
+            >Regístrate</a
+          >
+        }
         <div class="drawer-social">
           <a
             class="social"
@@ -209,6 +254,19 @@ import { Icon } from "../ui/icon";
       color: var(--navy);
       font-weight: 500;
     }
+    .menu button {
+      display: block;
+      width: 100%;
+      padding: 9px 20px;
+      border: 0;
+      background: none;
+      color: var(--navy);
+      font: inherit;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+    .menu button:hover,
     .menu a:hover {
       background: var(--mist);
       color: var(--blue);
@@ -237,6 +295,32 @@ import { Icon } from "../ui/icon";
       height: 40px;
       border: 1px solid rgb(255 255 255 / 70%);
       border-radius: 50%;
+    }
+    .account .login {
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .account .name {
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .account .avatar {
+      overflow: hidden;
+    }
+    .account .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .account .menu {
+      left: auto;
+      right: 0;
+      min-width: 220px;
     }
     .divider {
       width: 1px;
@@ -292,6 +376,14 @@ import { Icon } from "../ui/icon";
       font-weight: 500;
       color: var(--navy);
     }
+    button.drawer-link {
+      border: 0;
+      background: none;
+      font: inherit;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
     .drawer hr {
       width: 100%;
       border: 0;
@@ -330,10 +422,13 @@ export class Header {
   protected readonly mainLinks = MAIN_LINKS;
   protected readonly searchOpen = signal(false);
   protected readonly drawerOpen = signal(false);
+  protected readonly accountOpen = signal(false);
+  protected readonly auth = inject(Auth);
+  private readonly router = inject(Router);
 
   constructor() {
-    const sub = inject(Router)
-      .events.pipe(filter((e) => e instanceof NavigationEnd))
+    const sub = this.router.events
+      .pipe(filter((e) => e instanceof NavigationEnd))
       .subscribe(() => this.closeAll());
     inject(DestroyRef).onDestroy(() => sub.unsubscribe());
   }
@@ -341,5 +436,12 @@ export class Header {
   protected closeAll(): void {
     this.searchOpen.set(false);
     this.drawerOpen.set(false);
+    this.accountOpen.set(false);
+  }
+
+  protected async logout(): Promise<void> {
+    this.closeAll();
+    await this.auth.logout();
+    await this.router.navigateByUrl("/");
   }
 }

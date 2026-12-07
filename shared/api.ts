@@ -2,6 +2,7 @@ import { Schema } from "effect";
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
 import {
   AccountType,
+  Conflict,
   ContactInput,
   Facets,
   Listing,
@@ -9,9 +10,13 @@ import {
   ListingQuery,
   ListingMessageInput,
   ListingSummary,
+  LoginInput,
   NotFound,
   Post,
   PostSummary,
+  RegisterInput,
+  SessionUser,
+  Unauthorized,
   UserProfile,
 } from "./domain";
 
@@ -111,10 +116,32 @@ export class ContactApi extends HttpApiGroup.make("contact").add(
   }),
 ) {}
 
+export class AuthApi extends HttpApiGroup.make("auth")
+  .add(
+    HttpApiEndpoint.post("register", "/auth/register", {
+      payload: RegisterInput,
+      success: SessionUser,
+      error: Conflict,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("login", "/auth/login", {
+      payload: LoginInput,
+      success: SessionUser,
+      error: Unauthorized,
+    }),
+  )
+  .add(HttpApiEndpoint.post("logout", "/auth/logout", { success: HttpApiSchema.NoContent }))
+  .add(
+    // The signed-in user, or null. Never 401, so pages can ask without handling an error.
+    HttpApiEndpoint.get("me", "/auth/me", { success: Schema.NullOr(SessionUser) }),
+  ) {}
+
 export class MarketsApi extends HttpApi.make("markets")
   .add(SystemApi)
   .add(ListingsApi)
   .add(UsersApi)
   .add(PostsApi)
   .add(ContactApi)
+  .add(AuthApi)
   .prefix("/api") {}

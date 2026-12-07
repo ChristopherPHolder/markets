@@ -3,7 +3,9 @@ import { HttpRouter, HttpServer } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { MarketsApi } from "../shared/api";
 import { NotFound } from "../shared/domain";
+import { AuthenticationLive, AuthLive } from "./auth/live";
 import { DatabaseLive } from "./db";
+import { AccountsRepo } from "./repos/accounts";
 import { InboxRepo, whatsappUrl } from "./repos/inbox";
 import { ListingsRepo } from "./repos/listings";
 import { MessagesRepo } from "./repos/messages";
@@ -118,12 +120,14 @@ const ReposLive = Layer.mergeAll(
   PostsRepo.layer,
   InboxRepo.layer,
   MessagesRepo.layer,
+  AccountsRepo.layer,
 );
 
 const makeHandler = (env: Env) =>
   HttpRouter.toWebHandler(
     HttpApiBuilder.layer(MarketsApi).pipe(
-      Layer.provide([SystemLive, ListingsLive, UsersLive, PostsLive, ContactLive]),
+      Layer.provide([SystemLive, ListingsLive, UsersLive, PostsLive, ContactLive, AuthLive]),
+      Layer.provide(AuthenticationLive),
       Layer.provide(ReposLive),
       Layer.provide(DatabaseLive(env.DB)),
       Layer.provide(HttpServer.layerServices),

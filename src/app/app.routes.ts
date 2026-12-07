@@ -18,6 +18,10 @@ export const routes: Routes = [
   },
   { path: "blog", loadComponent: () => import("./pages/blog").then((m) => m.Blog) },
   { path: "terminos-aviso", loadComponent: () => import("./pages/terms").then((m) => m.Terms) },
+  {
+    path: "login-and-register",
+    loadComponent: () => import("./pages/login").then((m) => m.Login),
+  },
   { path: "contacto", loadComponent: () => import("./pages/contact").then((m) => m.Contact) },
   // Blog posts live at the root (`/el-muelle-mas-largo-del-mundo`), like the original site.
   // Keep this after every fixed route.
