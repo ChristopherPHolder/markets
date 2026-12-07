@@ -57,10 +57,21 @@ describe("listings", () => {
     expect((await get("/api/listings?seller=juan-perez")).body.total).toBe(2);
   });
 
+  it("sorts USD and MXN prices together", async () => {
+    // 85,000 USD (~1.5M MXN) sits between 200,000 MXN and 9.5M MXN.
+    const { body } = await get("/api/listings?sort=price-desc");
+    expect(body.items.map((l: any) => l.slug)).toEqual([
+      "azimut-2",
+      "sea-ray-1",
+      "yamaha-3",
+      "velero-4",
+    ]);
+  });
+
   it("sorts and paginates", async () => {
     const asc = await get("/api/listings?sort=price-asc&perPage=2&page=1");
     expect(asc.body).toMatchObject({ total: 4, pages: 2, perPage: 2, page: 1 });
-    expect(asc.body.items.map((l: any) => l.slug)).toEqual(["sea-ray-1", "yamaha-3"]);
+    expect(asc.body.items.map((l: any) => l.slug)).toEqual(["yamaha-3", "sea-ray-1"]);
     const page2 = await get("/api/listings?sort=price-asc&perPage=2&page=2");
     // Listings without a price sort last.
     expect(page2.body.items.map((l: any) => l.slug)).toEqual(["azimut-2", "velero-4"]);

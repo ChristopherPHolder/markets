@@ -64,6 +64,22 @@ export default defineConfig({
   resolve: {
     mainFields: ["module"],
   },
+  // Pre-bundle every Angular entry point up front. Discovering one later (e.g. rxjs-interop on
+  // a lazy route) re-optimizes and can briefly load two copies of @angular/core in dev.
+  optimizeDeps: {
+    include: [
+      "@angular/common",
+      "@angular/common/http",
+      "@angular/core",
+      "@angular/core/rxjs-interop",
+      "@angular/forms",
+      "@angular/platform-browser",
+      "@angular/router",
+      "effect",
+      "effect/http",
+      "effect/http-api",
+    ],
+  },
   fmt: {},
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
