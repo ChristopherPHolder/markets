@@ -571,3 +571,147 @@ describe("panel", () => {
     expect(await env.MEDIA.get(input.images[0]!.slice("/media/".length))).toBeNull();
   });
 });
+
+describe("panel inbox and profile", () => {
+  const request = (method: string, path: string, cookie: string, body?: unknown) =>
+    handleApi(
+      new Request(`http://localhost${path}`, {
+        method,
+        headers: { cookie, ...(body === undefined ? {} : { "content-type": "application/json" }) },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      }),
+      env,
+    );
+  const tokenOf = (res: Response) =>
+    `mm_session=${/mm_session=([^;]*)/.exec(res.headers.get("set-cookie") ?? "")?.[1]}`;
+  let cookie = "";
+  const profile = {
+    name: "Marina Perfil",
+    accountType: "broker",
+    avatar: null,
+    description: "Venta de yates en el Caribe.",
+    phone: "+52 9981112233",
+    whatsapp: true,
+    marketing: true,
+    socials: {
+      facebook: "https://facebook.com/marina",
+      instagram: null,
+      tiktok: null,
+      website: null,
+    },
+  };
+
+  beforeAll(async () => {
+    const res = await request("POST", "/api/auth/register", "", {
+      name: "Marina Inbox",
+      email: "inbox@example.com",
+      password: "clave-segura-123",
+      phone: null,
+      whatsapp: false,
+      accountType: "particular",
+      acceptTerms: true,
+      marketing: false,
+    });
+    cookie = tokenOf(res);
+  });
+
+  it("shows buyers' messages to the seller and lets them delete one", async () => {
+    const created = (await (
+      await request("POST", "/api/panel/listings", cookie, {
+        title: "Velero Hunter 30",
+        description: "",
+        listingType: "embarcaciones-venta",
+        category: "velero",
+        price: null,
+        currency: null,
+        condition: null,
+        brand: null,
+        model: null,
+        boatType: null,
+        state: null,
+        city: null,
+        year: null,
+        lengthFt: null,
+        fuel: null,
+        engineBrand: null,
+        engineHours: null,
+        horsepower: null,
+        equipment: [],
+        images: [],
+        thumbnail: null,
+        status: "published",
+        saleStatus: null,
+      })
+    ).json()) as { slug: string };
+    await request("POST", `/api/listings/${created.slug}/messages`, "", {
+      name: "Comprador",
+      email: "comprador@example.com",
+      phone: null,
+      message: "¿Acepta cambios?",
+    });
+    const inbox = (await (await request("GET", "/api/panel/messages", cookie)).json()) as any[];
+    expect(inbox).toHaveLength(1);
+    expect(inbox[0]).toMatchObject({
+      listingTitle: "Velero Hunter 30",
+      email: "comprador@example.com",
+    });
+    // Another seller can't see or delete it.
+    expect((await request("DELETE", `/api/panel/messages/${inbox[0].id}`, "")).status).toBe(401);
+    expect((await request("DELETE", `/api/panel/messages/${inbox[0].id}`, cookie)).status).toBe(
+      204,
+    );
+    expect(await (await request("GET", "/api/panel/messages", cookie)).json()).toEqual([]);
+  });
+
+  it("updates the profile shown on the public page", async () => {
+    const res = await request("PUT", "/api/panel/profile", cookie, profile);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      name: "Marina Perfil",
+      accountType: "broker",
+      whatsapp: true,
+    });
+    const pub = await get("/api/users/marina-inbox");
+    expect(pub.body).toMatchObject({
+      name: "Marina Perfil",
+      description: "Venta de yates en el Caribe.",
+    });
+    expect(JSON.stringify(pub.body)).not.toContain("9981112233");
+  });
+
+  it("rejects non-https social links and drops WhatsApp without a phone", async () => {
+    const bad = await request("PUT", "/api/panel/profile", cookie, {
+      ...profile,
+      socials: { ...profile.socials, website: "javascript:alert(1)" },
+    });
+    expect(bad.status).toBe(400);
+    const noPhone = await request("PUT", "/api/panel/profile", cookie, { ...profile, phone: " " });
+    expect(await noPhone.json()).toMatchObject({ phone: null, whatsapp: false });
+  });
+
+  it("changes the password and signs out other sessions", async () => {
+    const other = tokenOf(
+      await request("POST", "/api/auth/login", "", {
+        email: "inbox@example.com",
+        password: "clave-segura-123",
+      }),
+    );
+    const wrong = await request("PUT", "/api/panel/password", cookie, {
+      current: "nope",
+      next: "otra-clave-456",
+    });
+    expect(wrong.status).toBe(400);
+    const ok = await request("PUT", "/api/panel/password", cookie, {
+      current: "clave-segura-123",
+      next: "otra-clave-456",
+    });
+    expect(ok.status).toBe(204);
+    expect((await request("GET", "/api/panel/profile", cookie)).status).toBe(200);
+    expect((await request("GET", "/api/panel/profile", other)).status).toBe(401);
+    const login = await request("POST", "/api/auth/login", "", {
+      email: "inbox@example.com",
+      password: "otra-clave-456",
+    });
+    expect(login.status).toBe(200);
+  });
+});

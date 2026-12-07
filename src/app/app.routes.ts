@@ -45,6 +45,14 @@ export const routes: Routes = [
         path: "edit/:id",
         loadComponent: () => import("./pages/panel/listing-form").then((m) => m.ListingForm),
       },
+      {
+        path: "mensajes",
+        loadComponent: () => import("./pages/panel/messages").then((m) => m.PanelMessages),
+      },
+      {
+        path: "perfil",
+        loadComponent: () => import("./pages/panel/profile").then((m) => m.PanelProfile),
+      },
     ],
   },
   { path: "contacto", loadComponent: () => import("./pages/contact").then((m) => m.Contact) },

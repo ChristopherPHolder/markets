@@ -26,11 +26,14 @@ export async function resizeImage(source: Blob, max = 1600, quality = 0.82): Pro
   return encode(canvas, quality);
 }
 
-/** A 720×480 center crop for listing cards. */
-export async function cardThumbnail(source: Blob, quality = 0.78): Promise<Uint8Array> {
+/** A center crop that fills `width`×`height`. */
+export async function coverCrop(
+  source: Blob,
+  width: number,
+  height: number,
+  quality = 0.78,
+): Promise<Uint8Array> {
   const bitmap = await createImageBitmap(source);
-  const width = 720;
-  const height = 480;
   const scale = Math.max(width / bitmap.width, height / bitmap.height);
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -41,3 +44,9 @@ export async function cardThumbnail(source: Blob, quality = 0.78): Promise<Uint8
   bitmap.close();
   return encode(canvas, quality);
 }
+
+/** The 720×480 image used on listing cards. */
+export const cardThumbnail = (source: Blob) => coverCrop(source, 720, 480);
+
+/** A square avatar or logo. */
+export const avatarImage = (source: Blob) => coverCrop(source, 400, 400, 0.85);

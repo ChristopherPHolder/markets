@@ -13,6 +13,8 @@ interface PanelLink {
 const LINKS: ReadonlyArray<PanelLink> = [
   { path: "/panel", label: "Mis anuncios", icon: "dashboard", exact: true },
   { path: "/panel/create", label: "Publicar anuncio", icon: "plus" },
+  { path: "/panel/mensajes", label: "Mensajes", icon: "message" },
+  { path: "/panel/perfil", label: "Mi perfil", icon: "edit" },
 ];
 
 /** The signed-in seller's area: navigation on the left, the current section on the right. */

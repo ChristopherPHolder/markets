@@ -1,6 +1,6 @@
 import { Context, Effect, Layer, Option } from "effect";
 import { SqlClient } from "effect/sql";
-import type { AccountType, SessionUser } from "../../shared/domain";
+import type { AccountType, ProfileInput, ProfileSettings, SessionUser } from "../../shared/domain";
 import { slugify } from "../../shared/slug";
 import { toBool } from "../db";
 
@@ -101,7 +101,93 @@ const make = Effect.gen(function* () {
     yield* sql`DELETE FROM sessions WHERE id = ${id}`;
   });
 
-  return { findByEmail, create, createSession, userForSession, deleteSession } as const;
+  const settings = Effect.fn("AccountsRepo.settings")(function* (userId: string) {
+    const rows = yield* sql<{
+      name: string;
+      email: string;
+      accountType: AccountType;
+      avatar: string | null;
+      description: string | null;
+      phone: string | null;
+      whatsapp: number;
+      marketing: number;
+      facebook: string | null;
+      instagram: string | null;
+      tiktok: string | null;
+      website: string | null;
+    }>`
+      SELECT name, email, account_type, avatar, description, phone, whatsapp, marketing,
+        facebook, instagram, tiktok, website
+      FROM users WHERE id = ${userId}`;
+    const row = rows[0]!;
+    return {
+      name: row.name,
+      email: row.email,
+      accountType: row.accountType,
+      avatar: row.avatar,
+      description: row.description,
+      phone: row.phone,
+      whatsapp: toBool(row.whatsapp),
+      marketing: toBool(row.marketing),
+      socials: {
+        facebook: row.facebook,
+        instagram: row.instagram,
+        tiktok: row.tiktok,
+        website: row.website,
+      },
+    } satisfies ProfileSettings;
+  });
+
+  const updateProfile = Effect.fn("AccountsRepo.updateProfile")(function* (
+    userId: string,
+    input: ProfileInput,
+  ) {
+    const phone = input.phone?.trim() || null;
+    yield* sql`
+      UPDATE users SET ${sql.update({
+        name: input.name.trim(),
+        account_type: input.accountType,
+        avatar: input.avatar,
+        description: input.description?.trim() || null,
+        phone,
+        whatsapp: input.whatsapp && phone ? 1 : 0,
+        marketing: input.marketing ? 1 : 0,
+        facebook: input.socials.facebook,
+        instagram: input.socials.instagram,
+        tiktok: input.socials.tiktok,
+        website: input.socials.website,
+      })}
+      WHERE id = ${userId}`;
+    return yield* settings(userId);
+  });
+
+  const passwordHash = Effect.fn("AccountsRepo.passwordHash")(function* (userId: string) {
+    const rows = yield* sql<{ passwordHash: string | null }>`
+      SELECT password_hash FROM users WHERE id = ${userId}`;
+    return rows[0]?.passwordHash ?? null;
+  });
+
+  /** Sets a new password and signs out every other session. */
+  const setPassword = Effect.fn("AccountsRepo.setPassword")(function* (
+    userId: string,
+    hash: string,
+    keepSessionId: string | null,
+  ) {
+    yield* sql`UPDATE users SET password_hash = ${hash} WHERE id = ${userId}`;
+    yield* sql`DELETE FROM sessions WHERE user_id = ${userId} AND id IS NOT ${keepSessionId}`;
+  });
+
+  return {
+    findByEmail,
+    create,
+    createSession,
+    userForSession,
+    deleteSession,
+    settings,
+    updateProfile,
+    passwordHash,
+    setPassword,
+  } as const;
 });
 
 export class AccountsRepo extends Context.Service<AccountsRepo, Effect.Success<typeof make>>()(
