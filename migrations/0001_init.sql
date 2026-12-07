@@ -54,6 +54,8 @@ CREATE TABLE listings (
   -- JSON arrays / objects
   equipment TEXT NOT NULL DEFAULT '[]',
   images TEXT NOT NULL DEFAULT '[]',
+  -- Small image for cards (defaults to the first image).
+  thumbnail TEXT,
   extra TEXT NOT NULL DEFAULT '{}',
   featured INTEGER NOT NULL DEFAULT 0,
   -- Badge shown on the card: 'en-venta' (for sale) or 'vendido' (sold).
