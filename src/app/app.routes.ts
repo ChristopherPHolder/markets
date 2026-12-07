@@ -7,5 +7,9 @@ export const routes: Routes = [
     path: "clasificados/:section",
     loadComponent: () => import("./pages/search").then((m) => m.Search),
   },
+  {
+    path: "clasificado/:slug",
+    loadComponent: () => import("./pages/listing").then((m) => m.ListingPage),
+  },
   { path: "**", loadComponent: () => import("./pages/not-found").then((m) => m.NotFound) },
 ];

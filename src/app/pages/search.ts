@@ -94,7 +94,7 @@ type Draft = Pick<
                 (ngModelChange)="set('type', $event)"
               >
                 <option value="">Todos</option>
-                @for (o of facets.value()?.types ?? []; track o.value) {
+                @for (o of facets.data()?.types ?? []; track o.value) {
                   <option [value]="o.value">{{ o.label }} ({{ o.count }})</option>
                 }
               </select>
@@ -237,7 +237,7 @@ type Draft = Pick<
 
         @if (results.error()) {
           <p class="empty">No pudimos cargar los resultados. Intenta de nuevo.</p>
-        } @else if (results.value(); as page) {
+        } @else if (results.data(); as page) {
           @if (page.items.length === 0) {
             <div class="empty">
               <app-icon name="search" [size]="40" />
@@ -537,10 +537,10 @@ export class Search {
     load: (client, query) => client.listings.search({ query }),
   });
 
-  protected readonly total = computed(() => formatNumber(this.results.value()?.total ?? 0));
+  protected readonly total = computed(() => formatNumber(this.results.data()?.total ?? 0));
 
   protected readonly selectFilters = computed(() => {
-    const f = this.facets.value();
+    const f = this.facets.data();
     const type = this.query().type;
     const filters: Array<{
       key: "category" | "brand" | "boatType" | "state";
@@ -597,7 +597,7 @@ export class Search {
       const filtered = Object.keys(queryFromParams(this.params())).some((k) => k !== "page");
       this.seo.set({
         title: this.heading() === "Venta Embarcaciones" ? "Resultados de Busqueda" : this.heading(),
-        description: `${this.heading()} en México: ${this.results.value()?.total ?? ""} publicaciones de lanchas, yates, veleros, motores y artículos marinos.`,
+        description: `${this.heading()} en México: ${this.results.data()?.total ?? ""} publicaciones de lanchas, yates, veleros, motores y artículos marinos.`,
         path: this.section() ? `/clasificados/${this.section()}` : "/clasificados",
         // Filter combinations are endless; let search engines index only the base pages.
         noindex: filtered && !(Object.keys(q).length === 1 && q.category),

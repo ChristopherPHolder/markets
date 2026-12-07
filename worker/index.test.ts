@@ -115,6 +115,60 @@ describe("listings", () => {
   });
 });
 
+describe("listing messages", () => {
+  const post = (path: string, body: unknown) =>
+    handleApi(
+      new Request(`http://localhost${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+      env,
+    );
+
+  it("stores a message for the seller", async () => {
+    const res = await post("/api/listings/sea-ray-1/messages", {
+      name: "Ana",
+      email: "ana@example.com",
+      phone: null,
+      message: "¿Sigue disponible?",
+    });
+    expect(res.status).toBe(201);
+    const rows = await env.DB.prepare(
+      "SELECT * FROM listing_messages WHERE seller_id = 'u1'",
+    ).all();
+    expect(rows.results).toHaveLength(1);
+    expect(rows.results[0]).toMatchObject({ name: "Ana", listing_id: 1 });
+  });
+
+  it("validates the message", async () => {
+    const res = await post("/api/listings/sea-ray-1/messages", {
+      name: "A",
+      email: "nope",
+      phone: null,
+      message: "",
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it("returns 404 for unknown listings", async () => {
+    const res = await post("/api/listings/nope/messages", {
+      name: "Ana",
+      email: "ana@example.com",
+      phone: null,
+      message: "Hola, me interesa",
+    });
+    expect(res.status).toBe(404);
+  });
+
+  it("gives the WhatsApp link only when the seller enabled it", async () => {
+    const ok = await get("/api/listings/sea-ray-1/whatsapp");
+    expect(ok.status).toBe(200);
+    expect(ok.body.url).toMatch(/^https:\/\/wa\.me\/529990000000\?text=/);
+    expect((await get("/api/listings/yamaha-3/whatsapp")).status).toBe(404);
+  });
+});
+
 describe("users", () => {
   it("lists brokers and distributors with listing counts", async () => {
     const { body } = await get("/api/users?featured=true");

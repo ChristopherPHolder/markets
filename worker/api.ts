@@ -4,6 +4,7 @@ import { HttpApiBuilder } from "effect/http-api";
 import { MarketsApi } from "../shared/api";
 import { NotFound } from "../shared/domain";
 import { DatabaseLive } from "./db";
+import { InboxRepo, whatsappUrl } from "./repos/inbox";
 import { ListingsRepo } from "./repos/listings";
 import { PostsRepo } from "./repos/posts";
 import { UsersRepo } from "./repos/users";
@@ -30,6 +31,8 @@ const SystemLive = HttpApiBuilder.group(MarketsApi, "system", (handlers) =>
 const ListingsLive = HttpApiBuilder.group(MarketsApi, "listings", (handlers) =>
   Effect.gen(function* () {
     const listings = yield* ListingsRepo;
+    const inbox = yield* InboxRepo;
+    const notFound = () => new NotFound({ message: "Publicación no encontrada" });
     return handlers
       .handle("search", ({ query }) => listings.search(query).pipe(Effect.orDie))
       .handle("facets", () => listings.facets().pipe(Effect.orDie))
@@ -45,6 +48,27 @@ const ListingsLive = HttpApiBuilder.group(MarketsApi, "listings", (handlers) =>
           Effect.flatMap((listing) => listings.related(listing)),
           Effect.orDie,
         ),
+      )
+      .handle("message", ({ params, payload }) =>
+        Effect.gen(function* () {
+          const target = yield* inbox.sellerContact(params.slug).pipe(Effect.orDie);
+          if (Option.isNone(target)) return yield* Effect.fail(notFound());
+          yield* inbox.send(target.value, payload).pipe(Effect.orDie);
+        }),
+      )
+      .handle("whatsapp", ({ params }) =>
+        Effect.gen(function* () {
+          const target = yield* inbox.sellerContact(params.slug).pipe(Effect.orDie);
+          if (Option.isNone(target) || !target.value.whatsapp || !target.value.phone) {
+            return yield* Effect.fail(new NotFound({ message: "El vendedor no tiene WhatsApp" }));
+          }
+          return {
+            url: whatsappUrl(
+              target.value.phone,
+              `Hola, me interesa tu publicación "${target.value.title}" en Mexico Marino.`,
+            ),
+          };
+        }),
       );
   }),
 );
@@ -78,7 +102,12 @@ const PostsLive = HttpApiBuilder.group(MarketsApi, "posts", (handlers) =>
   }),
 );
 
-const ReposLive = Layer.mergeAll(ListingsRepo.layer, UsersRepo.layer, PostsRepo.layer);
+const ReposLive = Layer.mergeAll(
+  ListingsRepo.layer,
+  UsersRepo.layer,
+  PostsRepo.layer,
+  InboxRepo.layer,
+);
 
 const makeHandler = (env: Env) =>
   HttpRouter.toWebHandler(

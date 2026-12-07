@@ -51,7 +51,7 @@ export default defineConfig({
         typeChecker: "tsrs",
         // Use NGP (not JIT) and the app tsconfig in tests as well.
         jit: false,
-        tsconfig: "tsconfig.app.json",
+        tsconfig: "src/tsconfig.json",
       }),
     ),
     // Tests import the Worker directly; no need to boot workerd under Vitest.
