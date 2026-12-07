@@ -1,13 +1,13 @@
-import { CurrencyPipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { apiResource } from "../core/api-resource";
+import { PricePipe } from "../core/format";
 import { FOOTER_CATEGORIES, FOOTER_PAGES, SITE } from "../core/site";
 import { Icon } from "../ui/icon";
 
 @Component({
   selector: "app-footer",
-  imports: [RouterLink, Icon, CurrencyPipe],
+  imports: [RouterLink, Icon, PricePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <footer>
@@ -71,11 +71,7 @@ import { Icon } from "../ui/icon";
                   }
                   <span>
                     <strong>{{ item.title }}</strong>
-                    @if (item.price !== null) {
-                      <small>{{ item.price | currency: "USD" : "symbol-narrow" : "1.0-0" }}</small>
-                    } @else {
-                      <small>Solicitar Precio</small>
-                    }
+                    <small>{{ item.price | price }}</small>
                   </span>
                 </a>
               </li>

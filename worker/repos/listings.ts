@@ -39,19 +39,20 @@ interface ListingRow {
   readonly horsepower: string | null;
   readonly equipment: string;
   readonly images: string;
+  readonly thumbnail: string | null;
   readonly extra: string;
   readonly featured: number;
   readonly saleStatus: SaleStatus | null;
   readonly views: number;
   readonly createdAt: string;
+  readonly sellerSlug: string;
+  readonly sellerName: string;
+  readonly sellerAvatar: string | null;
 }
 
 interface SellerRow {
   readonly sellerId: string;
-  readonly sellerSlug: string;
-  readonly sellerName: string;
   readonly sellerAccountType: Listing["seller"]["accountType"];
-  readonly sellerAvatar: string | null;
   readonly sellerWhatsapp: number;
   readonly sellerCreatedAt: string;
 }
@@ -69,11 +70,12 @@ export const toSummary = (row: ListingRow): ListingSummary => {
     condition: row.condition,
     state: row.state,
     year: row.year,
-    image: images[0] ?? null,
+    image: row.thumbnail ?? images[0] ?? null,
     imageCount: images.length,
     featured: toBool(row.featured),
     saleStatus: row.saleStatus,
     createdAt: row.createdAt,
+    sellerSummary: { slug: row.sellerSlug, name: row.sellerName, avatar: row.sellerAvatar },
   };
 };
 
@@ -103,6 +105,10 @@ const toListing = (row: ListingRow & SellerRow): Listing => ({
     createdAt: row.sellerCreatedAt,
   },
 });
+
+/** Columns for a listing card: the listing plus its seller's name and avatar. */
+const SUMMARY_COLUMNS =
+  "l.*, u.slug AS seller_slug, u.name AS seller_name, u.avatar AS seller_avatar";
 
 const DEFAULT_PER_PAGE = 12;
 const MAX_PER_PAGE = 48;
@@ -166,7 +172,7 @@ const make = Effect.gen(function* () {
             SELECT COUNT(*) AS total FROM listings l JOIN users u ON u.id = l.user_id
             WHERE ${filter}`,
         sql<ListingRow>`
-            SELECT l.* FROM listings l JOIN users u ON u.id = l.user_id
+            SELECT ${sql.literal(SUMMARY_COLUMNS)} FROM listings l JOIN users u ON u.id = l.user_id
             WHERE ${filter}
             ORDER BY ${orderBy(query.sort)}
             LIMIT ${perPage} OFFSET ${(page - 1) * perPage}`,
@@ -199,7 +205,7 @@ const make = Effect.gen(function* () {
   /** Listings similar to the given one: same category first, then same type. */
   const related = Effect.fn("ListingsRepo.related")(function* (listing: Listing, limit = 6) {
     const rows = yield* sql<ListingRow>`
-        SELECT l.* FROM listings l
+        SELECT ${sql.literal(SUMMARY_COLUMNS)} FROM listings l JOIN users u ON u.id = l.user_id
         WHERE l.status = 'published' AND l.id != ${listing.id}
           AND (l.category = ${listing.category} OR l.listing_type = ${listing.listingType})
         ORDER BY (l.category = ${listing.category}) DESC, l.featured DESC, l.created_at DESC

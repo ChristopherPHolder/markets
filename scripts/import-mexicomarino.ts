@@ -1,6 +1,7 @@
 /**
  * Generates `migrations/0002_import_mexicomarino.sql` from a scrape of mexicomarino.com
- * (listings.json, users.json, posts.json).
+ * (listings.json, users.json, posts.json, and optionally thumbnails.json: a map from listing
+ * slug to a verified small variant of its first image).
  *
  *   node scripts/import-mexicomarino.ts <seed-dir>
  *
@@ -80,6 +81,16 @@ const read = <A>(file: string): A => JSON.parse(readFileSync(join(seedDir, file)
 const listings = read<ScrapedListing[]>("listings.json");
 const users = read<ScrapedUser[]>("users.json");
 const posts = read<ScrapedPost[]>("posts.json");
+const thumbnails: Record<string, string | null> = (() => {
+  try {
+    return read<Record<string, string | null>>("thumbnails.json");
+  } catch {
+    return {};
+  }
+})();
+
+/** Some lengths are model numbers typed into the length field (e.g. 8534 ft). */
+const lengthOf = (ft: number | null) => (ft !== null && ft > 0 && ft <= 300 ? ft : null);
 
 /* SQL literal helpers ------------------------------------------------------------------------ */
 
@@ -195,7 +206,7 @@ for (const l of listings) {
   if (!seller) throw new Error(`Unknown seller ${l.sellerSlug} for ${l.slug}`);
   const { extra, equipment } = splitExtra(l);
   lines.push(
-    `INSERT INTO listings (id, slug, user_id, title, description, listing_type, category, price, currency, condition, brand, model, boat_type, state, city, year, length_ft, fuel, engine_brand, engine_hours, horsepower, equipment, images, extra, featured, sale_status, views, created_at, updated_at) VALUES (${[
+    `INSERT INTO listings (id, slug, user_id, title, description, listing_type, category, price, currency, condition, brand, model, boat_type, state, city, year, length_ft, fuel, engine_brand, engine_hours, horsepower, equipment, images, thumbnail, extra, featured, sale_status, views, created_at, updated_at) VALUES (${[
       num(l.id),
       str(l.slug),
       str(seller),
@@ -212,13 +223,14 @@ for (const l of listings) {
       str(l.state),
       str(l.city),
       num(l.year),
-      num(l.lengthFt),
+      num(lengthOf(l.lengthFt)),
       str(l.fuel),
       str(l.engineBrand),
       num(l.engineHours),
       str(l.horsepower),
       json(equipment),
       json(l.images),
+      str(thumbnails[l.slug] ?? l.images[0] ?? null),
       json(extra),
       bool(l.featured),
       str(l.status),

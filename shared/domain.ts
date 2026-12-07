@@ -80,6 +80,13 @@ export type SessionUser = typeof SessionUser.Type;
  * Listings
  * ---------------------------------------------------------------------------------------------- */
 
+export const SellerSummary = Schema.Struct({
+  slug: Schema.String,
+  name: Schema.String,
+  avatar: Schema.NullOr(Schema.String),
+});
+export type SellerSummary = typeof SellerSummary.Type;
+
 /** What a listing card needs. */
 export const ListingSummary = Schema.Struct({
   id: Schema.Number,
@@ -97,6 +104,7 @@ export const ListingSummary = Schema.Struct({
   featured: Schema.Boolean,
   saleStatus: Schema.NullOr(SaleStatus),
   createdAt: Schema.String,
+  sellerSummary: SellerSummary,
 });
 export type ListingSummary = typeof ListingSummary.Type;
 
