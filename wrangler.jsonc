@@ -18,6 +18,8 @@
       "migrations_dir": "migrations",
     },
   ],
+  // Photos uploaded from the seller panel, served by the Worker at /media/<key>.
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "markets-media" }],
   "observability": {
     "enabled": true,
   },

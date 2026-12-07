@@ -1,4 +1,5 @@
 import { handleApi } from "./api";
+import { handleMedia, MEDIA_PATH } from "./media";
 import { handleRobots, handleSitemap } from "./seo";
 import { handlePage } from "./ssr";
 
@@ -19,6 +20,7 @@ export default {
     // Before the dev asset check, which would otherwise claim these file-like paths.
     if (url.pathname === "/sitemap.xml") return handleSitemap(request, env);
     if (url.pathname === "/robots.txt") return handleRobots(request);
+    if (url.pathname.startsWith(MEDIA_PATH)) return handleMedia(request, env.MEDIA);
     if (import.meta.env.DEV && isViteDevRequest(url.pathname)) {
       return env.ASSETS.fetch(request);
     }

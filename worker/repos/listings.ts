@@ -16,7 +16,7 @@ import type {
 import { CATEGORY_LABELS, LISTING_TYPE_LABELS } from "../../shared/labels";
 import { parseJson, toBool } from "../db";
 
-interface ListingRow {
+export interface ListingRow {
   readonly id: number;
   readonly slug: string;
   readonly userId: string;
@@ -51,7 +51,7 @@ interface ListingRow {
   readonly sellerAvatar: string | null;
 }
 
-interface SellerRow {
+export interface SellerRow {
   readonly sellerId: string;
   readonly sellerAccountType: Listing["seller"]["accountType"];
   readonly sellerWhatsapp: number;
@@ -91,7 +91,7 @@ const toSpecs = (row: ListingRow): ListingSpecs => ({
   horsepower: row.horsepower,
 });
 
-const toListing = (row: ListingRow & SellerRow): Listing => ({
+export const toListing = (row: ListingRow & SellerRow): Listing => ({
   ...toSummary(row),
   description: row.description,
   brand: row.brand,
@@ -119,7 +119,7 @@ const toListing = (row: ListingRow & SellerRow): Listing => ({
 });
 
 /** Columns for a listing card: the listing plus its seller's name and avatar. */
-const SUMMARY_COLUMNS =
+export const SUMMARY_COLUMNS =
   "l.*, u.slug AS seller_slug, u.name AS seller_name, u.avatar AS seller_avatar";
 
 /**

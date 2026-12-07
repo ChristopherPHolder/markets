@@ -46,3 +46,84 @@ export const EXTRA_LABELS: Readonly<Record<string, string>> = {
   nombreArticulo: "Artículo",
   categoriaArticulo: "Categoría de artículo",
 };
+
+/** Categories offered for each listing type in the panel form. */
+export const CATEGORIES_BY_TYPE: Readonly<Record<ListingType, ReadonlyArray<string>>> = {
+  "embarcaciones-venta": [
+    "lancha",
+    "yate",
+    "velero",
+    "moto-acuatica",
+    "catamaran",
+    "pangas",
+    "menores",
+  ],
+  motores: ["motor"],
+  "articulos-marinos": ["articulo-marino"],
+};
+
+/** Mexican states, spelled like the imported listings so the location filter keeps working. */
+export const MEXICAN_STATES: ReadonlyArray<string> = [
+  "Todo Mexico",
+  "Aguascalientes",
+  "Baja California",
+  "Baja California Sur",
+  "Campeche",
+  "CDMX",
+  "Chiapas",
+  "Chihuahua",
+  "Coahuila",
+  "Colima",
+  "Durango",
+  "Edo. Mexico",
+  "Guanajuato",
+  "Guerrero",
+  "Hidalgo",
+  "Jalisco",
+  "Michoacan",
+  "Morelos",
+  "Nayarit",
+  "Nuevo Leon",
+  "Oaxaca",
+  "Puebla",
+  "Queretaro",
+  "Quintana Roo",
+  "San Luis Potosi",
+  "Sinaloa",
+  "Sonora",
+  "Tabasco",
+  "Tamaulipas",
+  "Tlaxcala",
+  "Veracruz",
+  "Yucatan",
+  "Zacatecas",
+];
+
+export const FUELS: ReadonlyArray<string> = ["Gasolina", "Diesel", "Eléctrico", "Híbrido", "Otro"];
+
+/** Equipment checkboxes in the panel form: the most common values in existing listings. */
+export const COMMON_EQUIPMENT: ReadonlyArray<string> = [
+  "Ancla y sistema de anclaje",
+  "Toldo o cubierta",
+  "Bodega o espacio de almacenamiento",
+  "GPS",
+  "Equipo de seguridad (salvavidas, extintores)",
+  "Sistema de Navegacion",
+  "Baño o instalaciones sanitarias",
+  "Bluetooth Audio",
+  "Sonda o equipo de sonar",
+  "Hielera",
+  "Luces de navegación",
+  "Porta cañas",
+  "Equipo de primeros auxilios",
+  "Sistema de Radio",
+  "Equipamiento de pesca",
+  "Cocina",
+  "Planta electrica",
+  "Cama de sol",
+  "Flaps",
+  "Aire acondicionado",
+  "Minibar",
+  "Asador",
+  "Wifi",
+];

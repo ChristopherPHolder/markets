@@ -1,4 +1,5 @@
 import type { Routes } from "@angular/router";
+import { authGuard } from "./core/auth-guard";
 
 export const routes: Routes = [
   { path: "", loadComponent: () => import("./pages/home").then((m) => m.Home) },
@@ -27,6 +28,25 @@ export const routes: Routes = [
     loadComponent: () => import("./pages/favorites").then((m) => m.FavoritesPage),
   },
   { path: "comparar", loadComponent: () => import("./pages/compare").then((m) => m.ComparePage) },
+  {
+    path: "panel",
+    canActivate: [authGuard],
+    loadComponent: () => import("./pages/panel/panel-layout").then((m) => m.PanelLayout),
+    children: [
+      {
+        path: "",
+        loadComponent: () => import("./pages/panel/dashboard").then((m) => m.PanelDashboard),
+      },
+      {
+        path: "create",
+        loadComponent: () => import("./pages/panel/listing-form").then((m) => m.ListingForm),
+      },
+      {
+        path: "edit/:id",
+        loadComponent: () => import("./pages/panel/listing-form").then((m) => m.ListingForm),
+      },
+    ],
+  },
   { path: "contacto", loadComponent: () => import("./pages/contact").then((m) => m.Contact) },
   // Blog posts live at the root (`/el-muelle-mas-largo-del-mundo`), like the original site.
   // Keep this after every fixed route.
