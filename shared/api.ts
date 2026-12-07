@@ -1,11 +1,12 @@
 import { Schema } from "effect";
-import { HttpApi, HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
+import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
 import {
   AccountType,
   Facets,
   Listing,
   ListingPage,
   ListingQuery,
+  ListingMessageInput,
   ListingSummary,
   NotFound,
   Post,
@@ -46,6 +47,22 @@ export class ListingsApi extends HttpApiGroup.make("listings")
     HttpApiEndpoint.get("related", "/listings/:slug/related", {
       params: { slug: Schema.String },
       success: Schema.Array(ListingSummary),
+      error: NotFound,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("message", "/listings/:slug/messages", {
+      params: { slug: Schema.String },
+      payload: ListingMessageInput,
+      success: HttpApiSchema.Created,
+      error: NotFound,
+    }),
+  )
+  .add(
+    // The seller's WhatsApp link, fetched on click so the number never sits in the page HTML.
+    HttpApiEndpoint.get("whatsapp", "/listings/:slug/whatsapp", {
+      params: { slug: Schema.String },
+      success: Schema.Struct({ url: Schema.String }),
       error: NotFound,
     }),
   ) {}

@@ -38,21 +38,21 @@ const RECENT_TABS: ReadonlyArray<RecentTab> = [
             <label class="sr-only" for="brand">Marca Embarcacion</label>
             <select id="brand" class="select" name="brand" [(ngModel)]="brand">
               <option value="">Marca Embarcacion</option>
-              @for (o of facets.value()?.brands ?? []; track o.value) {
+              @for (o of facets.data()?.brands ?? []; track o.value) {
                 <option [value]="o.value">{{ o.label }} ({{ o.count }})</option>
               }
             </select>
             <label class="sr-only" for="boatType">Tipo de Embarcacion</label>
             <select id="boatType" class="select" name="boatType" [(ngModel)]="boatType">
               <option value="">Tipo de Embarcacion</option>
-              @for (o of facets.value()?.boatTypes ?? []; track o.value) {
+              @for (o of facets.data()?.boatTypes ?? []; track o.value) {
                 <option [value]="o.value">{{ o.label }} ({{ o.count }})</option>
               }
             </select>
             <label class="sr-only" for="state">Ubicación</label>
             <select id="state" class="select" name="state" [(ngModel)]="state">
               <option value="">Ubicación</option>
-              @for (o of facets.value()?.states ?? []; track o.value) {
+              @for (o of facets.data()?.states ?? []; track o.value) {
                 <option [value]="o.value">{{ o.label }} ({{ o.count }})</option>
               }
             </select>
@@ -90,7 +90,7 @@ const RECENT_TABS: ReadonlyArray<RecentTab> = [
           </div>
         </div>
         <div class="grid grid-4">
-          @for (l of featured.value()?.items ?? []; track l.id; let i = $index) {
+          @for (l of featured.data()?.items ?? []; track l.id; let i = $index) {
             <app-listing-card [listing]="l" variant="featured" [eager]="i < 4" />
           } @empty {
             @for (i of placeholders(8); track i) {
@@ -117,7 +117,7 @@ const RECENT_TABS: ReadonlyArray<RecentTab> = [
           </a>
         </div>
         <div class="grid grid-4">
-          @for (u of (brokers.value() ?? []).slice(0, 8); track u.id) {
+          @for (u of (brokers.data() ?? []).slice(0, 8); track u.id) {
             <app-user-card [user]="u" />
           }
         </div>
@@ -154,7 +154,7 @@ const RECENT_TABS: ReadonlyArray<RecentTab> = [
           </div>
         </div>
         <div class="grid grid-5">
-          @for (l of recent.value()?.items ?? []; track l.id) {
+          @for (l of recent.data()?.items ?? []; track l.id) {
             <app-listing-card [listing]="l" />
           } @empty {
             @if (recent.isLoading()) {
@@ -187,7 +187,7 @@ const RECENT_TABS: ReadonlyArray<RecentTab> = [
           </div>
         </div>
         <div class="grid grid-5">
-          @for (l of market.value()?.items ?? []; track l.id) {
+          @for (l of market.data()?.items ?? []; track l.id) {
             <app-listing-card [listing]="l" />
           }
         </div>

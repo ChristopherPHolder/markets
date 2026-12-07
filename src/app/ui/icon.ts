@@ -61,22 +61,17 @@ export type IconName = keyof typeof ICONS;
 @Component({
   selector: "app-icon",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // The whole <svg> goes through a wrapper's innerHTML: Domino (used for SSR) cannot set
+  // innerHTML on SVG elements, which left server-rendered icons empty.
   host: { "aria-hidden": "true" },
-  template: `<svg
-    [attr.width]="size()"
-    [attr.height]="size()"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    [innerHTML]="svg()"
-  ></svg>`,
+  template: `<span [innerHTML]="svg()"></span>`,
   styles: `
     :host {
       display: inline-flex;
       flex: none;
+    }
+    span {
+      display: contents;
     }
   `,
 })
@@ -86,6 +81,8 @@ export class Icon {
   private readonly sanitizer = inject(DomSanitizer);
   // The markup is a static constant from this file, so it is safe to trust.
   protected readonly svg = computed(() =>
-    this.sanitizer.bypassSecurityTrustHtml(ICONS[this.name()]),
+    this.sanitizer.bypassSecurityTrustHtml(
+      `<svg width="${this.size()}" height="${this.size()}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[this.name()]}</svg>`,
+    ),
   );
 }

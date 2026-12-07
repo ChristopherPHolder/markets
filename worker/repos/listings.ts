@@ -200,7 +200,8 @@ const make = Effect.gen(function* () {
     const rows = yield* sql<ListingRow & SellerRow>`
         SELECT l.*, u.id AS seller_id, u.slug AS seller_slug, u.name AS seller_name,
           u.account_type AS seller_account_type, u.avatar AS seller_avatar,
-          u.whatsapp AS seller_whatsapp, u.created_at AS seller_created_at
+          (u.whatsapp = 1 AND u.phone IS NOT NULL) AS seller_whatsapp,
+          u.created_at AS seller_created_at
         FROM listings l JOIN users u ON u.id = l.user_id
         WHERE l.slug = ${slug} AND l.status = 'published'`;
     return Option.fromNullishOr(rows[0]).pipe(Option.map(toListing));

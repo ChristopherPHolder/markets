@@ -1,0 +1,10 @@
+// The Cloudflare Worker. It imports the Angular app to server-render it, so the app's
+// templates are type-checked in this project too and need the DOM types.
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["../worker-configuration.d.ts", "vite/client"]
+  },
+  "include": ["./**/*.ts", "../shared/**/*.ts"]
+}

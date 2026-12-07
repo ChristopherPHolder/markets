@@ -61,7 +61,7 @@ import { Icon } from "../ui/icon";
         <div>
           <h2>Newest Listings</h2>
           <ul class="newest">
-            @for (item of newest.value()?.items ?? []; track item.id) {
+            @for (item of newest.data()?.items ?? []; track item.id) {
               <li>
                 <a [routerLink]="['/clasificado', item.slug]">
                   @if (item.image) {
