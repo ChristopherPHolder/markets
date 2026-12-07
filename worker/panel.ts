@@ -1,9 +1,13 @@
 import { Effect, Option } from "effect";
+import { HttpServerRequest } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { MAX_IMAGE_BYTES, MarketsApi } from "../shared/api";
-import { CurrentUser } from "../shared/auth";
+import { CurrentUser, sessionCookie } from "../shared/auth";
 import { InvalidInput, NotFound } from "../shared/domain";
 import { deleteOwnUploads, Media, MEDIA_PATH, sniffImage, userPrefix } from "./media";
+import { hashPassword, sessionId, verifyPassword } from "./auth/crypto";
+import { AccountsRepo } from "./repos/accounts";
+import { InboxRepo } from "./repos/inbox";
 import { SellerListingsRepo } from "./repos/seller-listings";
 
 const notFound = () => new NotFound({ message: "Publicación no encontrada" });
@@ -12,6 +16,8 @@ export const PanelLive = HttpApiBuilder.group(MarketsApi, "panel", (handlers) =>
   Effect.gen(function* () {
     const listings = yield* SellerListingsRepo;
     const bucket = yield* Media;
+    const inbox = yield* InboxRepo;
+    const accounts = yield* AccountsRepo;
 
     return handlers
       .handle("listings", () =>
@@ -93,6 +99,55 @@ export const PanelLive = HttpApiBuilder.group(MarketsApi, "panel", (handlers) =>
             bucket.put(key, payload, { httpMetadata: { contentType: image.type } }),
           );
           return { url: MEDIA_PATH + key };
+        }),
+      )
+      .handle("messages", () =>
+        Effect.gen(function* () {
+          const user = yield* CurrentUser;
+          return yield* inbox.forSeller(user.id);
+        }).pipe(Effect.orDie),
+      )
+      .handle("deleteMessage", ({ params }) =>
+        Effect.gen(function* () {
+          const user = yield* CurrentUser;
+          const ok = yield* inbox.remove(params.id, user.id).pipe(Effect.orDie);
+          if (!ok) return yield* Effect.fail(new NotFound({ message: "Mensaje no encontrado" }));
+        }),
+      )
+      .handle("profile", () =>
+        Effect.gen(function* () {
+          const user = yield* CurrentUser;
+          return yield* accounts.settings(user.id);
+        }).pipe(Effect.orDie),
+      )
+      .handle("updateProfile", ({ payload }) =>
+        Effect.gen(function* () {
+          const user = yield* CurrentUser;
+          const before = yield* accounts.settings(user.id);
+          const after = yield* accounts.updateProfile(user.id, payload);
+          if (before.avatar && before.avatar !== after.avatar) {
+            yield* deleteOwnUploads(user.id, [before.avatar]).pipe(
+              Effect.provideService(Media, bucket),
+            );
+          }
+          return after;
+        }).pipe(Effect.orDie),
+      )
+      .handle("changePassword", ({ payload }) =>
+        Effect.gen(function* () {
+          const user = yield* CurrentUser;
+          const hash = yield* accounts.passwordHash(user.id).pipe(Effect.orDie);
+          const valid =
+            hash !== null && (yield* Effect.promise(() => verifyPassword(payload.current, hash)));
+          if (!valid) {
+            return yield* Effect.fail(
+              new InvalidInput({ message: "La contraseña actual no es correcta." }),
+            );
+          }
+          const token = (yield* HttpServerRequest.HttpServerRequest).cookies[sessionCookie.key];
+          const keep = token ? yield* Effect.promise(() => sessionId(token)) : null;
+          const next = yield* Effect.promise(() => hashPassword(payload.next));
+          yield* accounts.setPassword(user.id, next, keep).pipe(Effect.orDie);
         }),
       );
   }),

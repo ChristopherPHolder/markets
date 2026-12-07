@@ -270,6 +270,49 @@ export type EditableListing = typeof EditableListing.Type;
 export const SavedListing = Schema.Struct({ id: Schema.Number, slug: Schema.String });
 export type SavedListing = typeof SavedListing.Type;
 
+const SocialUrl = Schema.NullOr(
+  Schema.String.pipe(
+    Schema.check(Schema.isMaxLength(200), Schema.isPattern(/^https:\/\/[^\s"'<>]+$/)),
+  ),
+);
+
+/** The signed-in seller's own account details, shown in the panel's profile form. */
+export const ProfileSettings = Schema.Struct({
+  name: Schema.String,
+  email: Schema.String,
+  accountType: AccountType,
+  avatar: Schema.NullOr(Schema.String),
+  description: Schema.NullOr(Schema.String),
+  phone: Schema.NullOr(Schema.String),
+  whatsapp: Schema.Boolean,
+  marketing: Schema.Boolean,
+  socials: Socials,
+});
+export type ProfileSettings = typeof ProfileSettings.Type;
+
+export const ProfileInput = Schema.Struct({
+  name: Schema.String.pipe(Schema.check(Schema.isMinLength(2), Schema.isMaxLength(120))),
+  accountType: AccountType,
+  avatar: Schema.NullOr(ImageUrl),
+  description: OptionalText(2_000),
+  phone: OptionalText(30),
+  whatsapp: Schema.Boolean,
+  marketing: Schema.Boolean,
+  socials: Schema.Struct({
+    facebook: SocialUrl,
+    instagram: SocialUrl,
+    tiktok: SocialUrl,
+    website: SocialUrl,
+  }),
+});
+export type ProfileInput = typeof ProfileInput.Type;
+
+export const PasswordInput = Schema.Struct({
+  current: Schema.String,
+  next: Schema.String.pipe(Schema.check(Schema.isMinLength(8), Schema.isMaxLength(200))),
+});
+export type PasswordInput = typeof PasswordInput.Type;
+
 /* ------------------------------------------------------------------------------------------------
  * Blog
  * ---------------------------------------------------------------------------------------------- */

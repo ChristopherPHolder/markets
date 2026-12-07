@@ -42,7 +42,13 @@ const make = Effect.gen(function* () {
       LIMIT 200`;
   });
 
-  return { sellerContact, send, forSeller } as const;
+  const remove = Effect.fn("InboxRepo.remove")(function* (id: string, sellerId: string) {
+    const rows = yield* sql<{ id: string }>`
+      DELETE FROM listing_messages WHERE id = ${id} AND seller_id = ${sellerId} RETURNING id`;
+    return rows.length > 0;
+  });
+
+  return { sellerContact, send, forSeller, remove } as const;
 });
 
 export class InboxRepo extends Context.Service<InboxRepo, Effect.Success<typeof make>>()(

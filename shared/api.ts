@@ -5,6 +5,7 @@ import {
   Conflict,
   ContactInput,
   EditableListing,
+  InboxMessage,
   Facets,
   Listing,
   ListingPage,
@@ -16,6 +17,9 @@ import {
   LoginInput,
   NotFound,
   PanelListing,
+  PasswordInput,
+  ProfileInput,
+  ProfileSettings,
   Post,
   PostSummary,
   RegisterInput,
@@ -201,6 +205,28 @@ export class PanelApi extends HttpApiGroup.make("panel")
     HttpApiEndpoint.post("upload", "/panel/images", {
       payload: Schema.Uint8Array.pipe(HttpApiSchema.asUint8Array({ contentType: "image/webp" })),
       success: Schema.Struct({ url: Schema.String }),
+      error: InvalidInput,
+    }),
+  )
+  .add(HttpApiEndpoint.get("messages", "/panel/messages", { success: Schema.Array(InboxMessage) }))
+  .add(
+    HttpApiEndpoint.delete("deleteMessage", "/panel/messages/:id", {
+      params: { id: Schema.String },
+      success: HttpApiSchema.NoContent,
+      error: NotFound,
+    }),
+  )
+  .add(HttpApiEndpoint.get("profile", "/panel/profile", { success: ProfileSettings }))
+  .add(
+    HttpApiEndpoint.put("updateProfile", "/panel/profile", {
+      payload: ProfileInput,
+      success: ProfileSettings,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.put("changePassword", "/panel/password", {
+      payload: PasswordInput,
+      success: HttpApiSchema.NoContent,
       error: InvalidInput,
     }),
   )
