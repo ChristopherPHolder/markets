@@ -108,6 +108,19 @@ export const ListingSummary = Schema.Struct({
 });
 export type ListingSummary = typeof ListingSummary.Type;
 
+/** A listing card plus the specs shown side by side on the compare page. */
+export const ListingSpecs = Schema.Struct({
+  ...ListingSummary.fields,
+  brand: Schema.NullOr(Schema.String),
+  model: Schema.NullOr(Schema.String),
+  lengthFt: Schema.NullOr(Schema.Number),
+  fuel: Schema.NullOr(Schema.String),
+  engineBrand: Schema.NullOr(Schema.String),
+  engineHours: Schema.NullOr(Schema.Number),
+  horsepower: Schema.NullOr(Schema.String),
+});
+export type ListingSpecs = typeof ListingSpecs.Type;
+
 export const ListingSeller = Schema.Struct({
   id: Schema.String,
   slug: Schema.String,

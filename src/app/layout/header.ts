@@ -4,10 +4,11 @@ import { filter } from "rxjs";
 import { Auth } from "../core/auth";
 import { MAIN_LINKS, SEARCH_LINKS, SITE } from "../core/site";
 import { Icon } from "../ui/icon";
+import { FavoritesLink } from "./favorites-link";
 
 @Component({
   selector: "app-header",
-  imports: [RouterLink, RouterLinkActive, Icon],
+  imports: [RouterLink, RouterLinkActive, Icon, FavoritesLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { "(document:keydown.escape)": "closeAll()" },
   template: `
@@ -111,6 +112,8 @@ import { Icon } from "../ui/icon";
             <app-icon name="instagram" [size]="16" />
           </a>
         </div>
+
+        <app-favorites-link class="favorites" />
 
         <button
           type="button"
@@ -346,9 +349,11 @@ import { Icon } from "../ui/icon";
       border-color: var(--yellow);
       color: var(--navy);
     }
+    .favorites {
+      margin-left: -12px;
+    }
     .burger {
       display: none;
-      margin-left: auto;
       padding: 6px;
       background: none;
       border: 0;
@@ -409,6 +414,9 @@ import { Icon } from "../ui/icon";
       .nav,
       .actions {
         display: none;
+      }
+      .favorites {
+        margin-left: auto;
       }
       .burger {
         display: block;

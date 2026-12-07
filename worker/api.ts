@@ -39,6 +39,9 @@ const ListingsLive = HttpApiBuilder.group(MarketsApi, "listings", (handlers) =>
     return handlers
       .handle("search", ({ query }) => listings.search(query).pipe(Effect.orDie))
       .handle("facets", () => listings.facets().pipe(Effect.orDie))
+      .handle("bySlugs", ({ query }) =>
+        listings.bySlugs((query.slugs ?? "").split(",")).pipe(Effect.orDie),
+      )
       .handle("get", ({ params }) =>
         listings.findBySlug(params.slug).pipe(
           orNotFound("Publicación no encontrada"),

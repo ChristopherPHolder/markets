@@ -8,6 +8,7 @@ import type {
   Listing,
   ListingPage,
   ListingQuery,
+  ListingSpecs,
   ListingSummary,
   ListingType,
   SaleStatus,
@@ -79,6 +80,17 @@ export const toSummary = (row: ListingRow): ListingSummary => {
   };
 };
 
+const toSpecs = (row: ListingRow): ListingSpecs => ({
+  ...toSummary(row),
+  brand: row.brand,
+  model: row.model,
+  lengthFt: row.lengthFt,
+  fuel: row.fuel,
+  engineBrand: row.engineBrand,
+  engineHours: row.engineHours,
+  horsepower: row.horsepower,
+});
+
 const toListing = (row: ListingRow & SellerRow): Listing => ({
   ...toSummary(row),
   description: row.description,
@@ -119,6 +131,8 @@ const PRICE_MXN = `CASE l.currency WHEN 'USD' THEN l.price * ${USD_TO_MXN} ELSE 
 
 const DEFAULT_PER_PAGE = 12;
 const MAX_PER_PAGE = 48;
+/** Most listings `bySlugs` returns (favorites are capped client-side well below this). */
+export const MAX_BY_SLUGS = 48;
 
 const clampInt = (value: number | undefined, fallback: number, min: number, max: number) =>
   value === undefined || !Number.isFinite(value)
@@ -207,6 +221,20 @@ const make = Effect.gen(function* () {
     return Option.fromNullishOr(rows[0]).pipe(Option.map(toListing));
   });
 
+  /** Published listings for the given slugs, in that order. Unknown and draft slugs are skipped. */
+  const bySlugs = Effect.fn("ListingsRepo.bySlugs")(function* (slugs: ReadonlyArray<string>) {
+    const wanted = [...new Set(slugs.map((s) => s.trim()).filter(Boolean))].slice(0, MAX_BY_SLUGS);
+    if (wanted.length === 0) return [];
+    const rows = yield* sql<ListingRow>`
+        SELECT ${sql.literal(SUMMARY_COLUMNS)} FROM listings l JOIN users u ON u.id = l.user_id
+        WHERE l.status = 'published' AND l.slug IN ${sql.in(wanted)}`;
+    const bySlug = new Map(rows.map((row) => [row.slug, row]));
+    return wanted.flatMap((slug) => {
+      const row = bySlug.get(slug);
+      return row ? [toSpecs(row)] : [];
+    });
+  });
+
   const recordView = (id: number) =>
     sql`UPDATE listings SET views = views + 1 WHERE id = ${id}`.pipe(Effect.asVoid);
 
@@ -257,7 +285,7 @@ const make = Effect.gen(function* () {
     } satisfies Facets;
   });
 
-  return { search, findBySlug, recordView, related, facets } as const;
+  return { search, findBySlug, bySlugs, recordView, related, facets } as const;
 });
 
 export class ListingsRepo extends Context.Service<ListingsRepo, Effect.Success<typeof make>>()(

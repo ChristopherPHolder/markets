@@ -1,4 +1,5 @@
 import { handleApi } from "./api";
+import { handleRobots, handleSitemap } from "./seo";
 import { handlePage } from "./ssr";
 
 /** In dev, Vite serves modules (`/@vite/client`, `/src/main.ts`, ...) through the assets binding. */
@@ -15,6 +16,9 @@ export default {
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
       return handleApi(request, env);
     }
+    // Before the dev asset check, which would otherwise claim these file-like paths.
+    if (url.pathname === "/sitemap.xml") return handleSitemap(request, env);
+    if (url.pathname === "/robots.txt") return handleRobots(request);
     if (import.meta.env.DEV && isViteDevRequest(url.pathname)) {
       return env.ASSETS.fetch(request);
     }
