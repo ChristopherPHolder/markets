@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
-import worker from "./index";
+import { handleApi } from "./api";
 
-const call = (path: string) => worker.fetch(new Request(`http://localhost${path}`));
+const call = (path: string) => handleApi(new Request(`http://localhost${path}`), {} as Env);
 
 describe("worker api", () => {
   it("GET /api/health returns ok", async () => {

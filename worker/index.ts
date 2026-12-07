@@ -1,24 +1,23 @@
-import { Effect, Layer } from "effect";
-import { HttpRouter, HttpServer } from "effect/http";
-import { HttpApiBuilder } from "effect/http-api";
-import { MarketsApi } from "../shared/api";
+import { handleApi } from "./api";
+import { handlePage } from "./ssr";
 
-const SystemLive = HttpApiBuilder.group(MarketsApi, "system", (handlers) =>
-  handlers.handle("health", () =>
-    Effect.sync(() => ({ status: "ok" as const, timestamp: new Date().toISOString() })),
-  ),
-);
-
-const ApiLive = HttpApiBuilder.layer(MarketsApi).pipe(
-  Layer.provide(SystemLive),
-  Layer.provide(HttpServer.layerServices),
-);
-
-// Build once at module scope and reuse across requests.
-const { handler } = HttpRouter.toWebHandler(ApiLive);
+/** In dev, Vite serves modules (`/@vite/client`, `/src/main.ts`, ...) through the assets binding. */
+const isViteDevRequest = (pathname: string) =>
+  pathname.startsWith("/@") ||
+  pathname.startsWith("/node_modules/") ||
+  pathname.startsWith("/src/") ||
+  pathname.startsWith("/shared/") ||
+  /\.[a-z0-9]+$/i.test(pathname);
 
 export default {
-  fetch(request) {
-    return handler(request);
+  fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
+      return handleApi(request, env);
+    }
+    if (import.meta.env.DEV && isViteDevRequest(url.pathname)) {
+      return env.ASSETS.fetch(request);
+    }
+    return handlePage(request, env, (req) => handleApi(req, env));
   },
 } satisfies ExportedHandler<Env>;
