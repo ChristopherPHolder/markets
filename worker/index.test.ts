@@ -1,17 +1,149 @@
-import { describe, expect, it } from "vite-plus/test";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { handleApi } from "./api";
+import { createTestDb } from "./test/d1";
+import { FIXTURES } from "./test/fixtures";
 
-const call = (path: string) => handleApi(new Request(`http://localhost${path}`), {} as Env);
+let env: Env;
+let dispose: () => Promise<void>;
 
-describe("worker api", () => {
+beforeAll(async () => {
+  // Only the schema migration: the data import is exercised separately.
+  const db = await createTestDb({ migrations: (f) => f.startsWith("0001_"), fixtures: FIXTURES });
+  env = { DB: db.db } as Env;
+  dispose = db.dispose;
+});
+afterAll(() => dispose());
+
+const get = async (path: string) => {
+  const res = await handleApi(new Request(`http://localhost${path}`), env);
+  const text = await res.text();
+  return { status: res.status, body: (text ? JSON.parse(text) : null) as any };
+};
+
+describe("system", () => {
   it("GET /api/health returns ok", async () => {
-    const res = await call("/api/health");
-    expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ status: "ok" });
+    const { status, body } = await get("/api/health");
+    expect(status).toBe(200);
+    expect(body).toMatchObject({ status: "ok" });
   });
 
   it("unknown /api routes return 404", async () => {
-    const res = await call("/api/does-not-exist");
+    const res = await handleApi(new Request("http://localhost/api/does-not-exist"), env);
     expect(res.status).toBe(404);
+  });
+});
+
+describe("listings", () => {
+  it("searches published listings, featured first", async () => {
+    const { status, body } = await get("/api/listings");
+    expect(status).toBe(200);
+    expect(body.total).toBe(4);
+    expect(body.items[0].slug).toBe("sea-ray-1");
+    expect(body.items[0]).toMatchObject({
+      image: "https://img/1.jpg",
+      imageCount: 2,
+      featured: true,
+    });
+  });
+
+  it("filters by category, state, price and keyword", async () => {
+    expect((await get("/api/listings?category=yate")).body.items.map((l: any) => l.slug)).toEqual([
+      "azimut-2",
+    ]);
+    expect((await get("/api/listings?state=yucatan")).body.total).toBe(2);
+    expect((await get("/api/listings?type=motores")).body.items[0].slug).toBe("yamaha-3");
+    expect((await get("/api/listings?priceMin=100000&currency=MXN")).body.total).toBe(2);
+    expect((await get("/api/listings?q=beneteau")).body.items[0].slug).toBe("velero-4");
+    expect((await get("/api/listings?seller=juan-perez")).body.total).toBe(2);
+  });
+
+  it("sorts and paginates", async () => {
+    const asc = await get("/api/listings?sort=price-asc&perPage=2&page=1");
+    expect(asc.body).toMatchObject({ total: 4, pages: 2, perPage: 2, page: 1 });
+    expect(asc.body.items.map((l: any) => l.slug)).toEqual(["sea-ray-1", "yamaha-3"]);
+    const page2 = await get("/api/listings?sort=price-asc&perPage=2&page=2");
+    // Listings without a price sort last.
+    expect(page2.body.items.map((l: any) => l.slug)).toEqual(["azimut-2", "velero-4"]);
+  });
+
+  it("rejects invalid query values", async () => {
+    expect((await get("/api/listings?sort=bogus")).status).toBe(400);
+  });
+
+  it("gets a listing with its seller and counts the view", async () => {
+    const first = await get("/api/listings/sea-ray-1");
+    expect(first.status).toBe(200);
+    expect(first.body).toMatchObject({
+      title: "2020 Sea Ray 250",
+      images: ["https://img/1.jpg", "https://img/2.jpg"],
+      equipment: ["GPS"],
+      seller: { slug: "marina-azul", accountType: "distribuidor", whatsapp: true },
+    });
+    const second = await get("/api/listings/sea-ray-1");
+    expect(second.body.views).toBe(first.body.views + 1);
+  });
+
+  it("hides drafts and returns 404 for unknown slugs", async () => {
+    expect((await get("/api/listings/draft-5")).status).toBe(404);
+    const missing = await get("/api/listings/nope");
+    expect(missing.status).toBe(404);
+    expect(missing.body).toMatchObject({ _tag: "NotFound" });
+  });
+
+  it("returns related listings", async () => {
+    const { body } = await get("/api/listings/velero-4/related");
+    expect(body.map((l: any) => l.slug)).not.toContain("velero-4");
+    expect(body.length).toBeGreaterThan(0);
+  });
+
+  it("returns facets with labels and counts", async () => {
+    const { body } = await get("/api/listings/facets");
+    expect(body.categories).toContainEqual({ value: "lancha", label: "Lancha", count: 1 });
+    expect(body.states[0]).toEqual({ value: "Yucatan", label: "Yucatan", count: 2 });
+    expect(body.types).toContainEqual({ value: "motores", label: "Motores", count: 1 });
+  });
+});
+
+describe("users", () => {
+  it("lists brokers and distributors with listing counts", async () => {
+    const { body } = await get("/api/users?featured=true");
+    expect(body.map((u: any) => u.slug)).toEqual(["marina-azul", "yachts-mx"]);
+    const distribuidores = await get("/api/users?type=distribuidor");
+    expect(distribuidores.body).toHaveLength(1);
+    expect(distribuidores.body[0]).toMatchObject({
+      listingCount: 1,
+      socials: { instagram: "https://instagram.com/marinaazul" },
+    });
+  });
+
+  it("never exposes phone numbers or emails", async () => {
+    const { body } = await get("/api/users/marina-azul");
+    expect(body).not.toHaveProperty("phone");
+    expect(body).not.toHaveProperty("email");
+    expect(body).not.toHaveProperty("passwordHash");
+  });
+
+  it("returns 404 for unknown users", async () => {
+    expect((await get("/api/users/nope")).status).toBe(404);
+  });
+});
+
+describe("posts", () => {
+  it("lists posts newest first and filters by tag or category", async () => {
+    expect((await get("/api/posts")).body.map((p: any) => p.slug)).toEqual([
+      "muelle",
+      "mercury-600",
+    ]);
+    expect((await get("/api/posts?tag=mercury")).body).toHaveLength(1);
+    expect((await get("/api/posts?category=motores")).body[0].slug).toBe("mercury-600");
+  });
+
+  it("gets a post with its content", async () => {
+    const { body } = await get("/api/posts/muelle");
+    expect(body).toMatchObject({
+      title: "El muelle mas largo del mundo",
+      contentHtml: "<p>Muelle</p>",
+    });
+    expect((await get("/api/posts/nope")).status).toBe(404);
   });
 });

@@ -1,5 +1,17 @@
 import { Schema } from "effect";
 import { HttpApi, HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
+import {
+  AccountType,
+  Facets,
+  Listing,
+  ListingPage,
+  ListingQuery,
+  ListingSummary,
+  NotFound,
+  Post,
+  PostSummary,
+  UserProfile,
+} from "./domain";
 
 /**
  * The API contract shared by the Worker (implementation) and the Angular app
@@ -15,4 +27,68 @@ export class SystemApi extends HttpApiGroup.make("system").add(
   HttpApiEndpoint.get("health", "/health", { success: Health }),
 ) {}
 
-export class MarketsApi extends HttpApi.make("markets").add(SystemApi).prefix("/api") {}
+export class ListingsApi extends HttpApiGroup.make("listings")
+  .add(
+    HttpApiEndpoint.get("search", "/listings", {
+      query: ListingQuery,
+      success: ListingPage,
+    }),
+  )
+  .add(HttpApiEndpoint.get("facets", "/listings/facets", { success: Facets }))
+  .add(
+    HttpApiEndpoint.get("get", "/listings/:slug", {
+      params: { slug: Schema.String },
+      success: Listing,
+      error: NotFound,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("related", "/listings/:slug/related", {
+      params: { slug: Schema.String },
+      success: Schema.Array(ListingSummary),
+      error: NotFound,
+    }),
+  ) {}
+
+export class UsersApi extends HttpApiGroup.make("users")
+  .add(
+    HttpApiEndpoint.get("list", "/users", {
+      query: {
+        type: Schema.optional(AccountType),
+        featured: Schema.optional(Schema.Literals(["true", "false"])),
+      },
+      success: Schema.Array(UserProfile),
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("get", "/users/:slug", {
+      params: { slug: Schema.String },
+      success: UserProfile,
+      error: NotFound,
+    }),
+  ) {}
+
+export class PostsApi extends HttpApiGroup.make("posts")
+  .add(
+    HttpApiEndpoint.get("list", "/posts", {
+      query: {
+        category: Schema.optional(Schema.String),
+        tag: Schema.optional(Schema.String),
+      },
+      success: Schema.Array(PostSummary),
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("get", "/posts/:slug", {
+      params: { slug: Schema.String },
+      success: Post,
+      error: NotFound,
+    }),
+  ) {}
+
+export class MarketsApi extends HttpApi.make("markets")
+  .add(SystemApi)
+  .add(ListingsApi)
+  .add(UsersApi)
+  .add(PostsApi)
+  .prefix("/api") {}

@@ -1,7 +1,25 @@
-import { Effect, Layer } from "effect";
+import { Effect, Layer, Option } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { MarketsApi } from "../shared/api";
+import { NotFound } from "../shared/domain";
+import { DatabaseLive } from "./db";
+import { ListingsRepo } from "./repos/listings";
+import { PostsRepo } from "./repos/posts";
+import { UsersRepo } from "./repos/users";
+
+const orNotFound =
+  (message: string) =>
+  <A, E, R>(effect: Effect.Effect<Option.Option<A>, E, R>) =>
+    effect.pipe(
+      Effect.orDie,
+      Effect.flatMap(
+        Option.match({
+          onNone: () => Effect.fail(new NotFound({ message })),
+          onSome: Effect.succeed,
+        }),
+      ),
+    );
 
 const SystemLive = HttpApiBuilder.group(MarketsApi, "system", (handlers) =>
   handlers.handle("health", () =>
@@ -9,15 +27,79 @@ const SystemLive = HttpApiBuilder.group(MarketsApi, "system", (handlers) =>
   ),
 );
 
-const ApiLive = HttpApiBuilder.layer(MarketsApi).pipe(
-  Layer.provide(SystemLive),
-  Layer.provide(HttpServer.layerServices),
+const ListingsLive = HttpApiBuilder.group(MarketsApi, "listings", (handlers) =>
+  Effect.gen(function* () {
+    const listings = yield* ListingsRepo;
+    return handlers
+      .handle("search", ({ query }) => listings.search(query).pipe(Effect.orDie))
+      .handle("facets", () => listings.facets().pipe(Effect.orDie))
+      .handle("get", ({ params }) =>
+        listings.findBySlug(params.slug).pipe(
+          orNotFound("Publicación no encontrada"),
+          Effect.tap((listing) => listings.recordView(listing.id).pipe(Effect.ignore)),
+        ),
+      )
+      .handle("related", ({ params }) =>
+        listings.findBySlug(params.slug).pipe(
+          orNotFound("Publicación no encontrada"),
+          Effect.flatMap((listing) => listings.related(listing)),
+          Effect.orDie,
+        ),
+      );
+  }),
 );
 
-// Built once per isolate and reused across requests.
-const { handler } = HttpRouter.toWebHandler(ApiLive, { disableLogger: true });
+const UsersLive = HttpApiBuilder.group(MarketsApi, "users", (handlers) =>
+  Effect.gen(function* () {
+    const users = yield* UsersRepo;
+    return handlers
+      .handle("list", ({ query }) =>
+        users
+          .list({
+            type: query.type,
+            featured: query.featured === undefined ? undefined : query.featured === "true",
+          })
+          .pipe(Effect.orDie),
+      )
+      .handle("get", ({ params }) =>
+        users.findBySlug(params.slug).pipe(orNotFound("Usuario no encontrado")),
+      );
+  }),
+);
+
+const PostsLive = HttpApiBuilder.group(MarketsApi, "posts", (handlers) =>
+  Effect.gen(function* () {
+    const posts = yield* PostsRepo;
+    return handlers
+      .handle("list", ({ query }) => posts.list(query).pipe(Effect.orDie))
+      .handle("get", ({ params }) =>
+        posts.findBySlug(params.slug).pipe(orNotFound("Artículo no encontrado")),
+      );
+  }),
+);
+
+const ReposLive = Layer.mergeAll(ListingsRepo.layer, UsersRepo.layer, PostsRepo.layer);
+
+const makeHandler = (env: Env) =>
+  HttpRouter.toWebHandler(
+    HttpApiBuilder.layer(MarketsApi).pipe(
+      Layer.provide([SystemLive, ListingsLive, UsersLive, PostsLive]),
+      Layer.provide(ReposLive),
+      Layer.provide(DatabaseLive(env.DB)),
+      Layer.provide(HttpServer.layerServices),
+    ),
+    { disableLogger: true },
+  ).handler;
+
+// Bindings are stable for the lifetime of an isolate, so build the handler once per `env`.
+const handlers = new WeakMap<Env, ReturnType<typeof makeHandler>>();
 
 /** Handle an `/api/*` request with the Effect HttpApi. */
-export function handleApi(request: Request, _env: Env): Promise<Response> {
+export function handleApi(request: Request, env: Env): Promise<Response> {
+  let handler = handlers.get(env);
+  if (!handler) {
+    handler = makeHandler(env);
+    handlers.set(env, handler);
+  }
   return handler(request);
 }
