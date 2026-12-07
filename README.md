@@ -6,7 +6,7 @@ The yellow pages for boats in Mexico.
 
 - **[Vite+](https://viteplus.dev)** (`vp`) for dev, build, test, lint and format, with **pnpm**.
 - **Angular 22** via [`@analogjs/vite-plugin-angular`](https://analogjs.org/docs/packages/vite-plugin-angular/overview), using the experimental **NGP** compiler, with template type-checking by `tsrs`.
-- **Cloudflare Workers** via [`@cloudflare/vite-plugin`](https://developers.cloudflare.com/workers/vite-plugin/). One Worker serves the SPA as static assets and handles `/api/*`.
+- **Cloudflare Workers** via [`@cloudflare/vite-plugin`](https://developers.cloudflare.com/workers/vite-plugin/). One Worker server-renders every page (Angular SSR + hydration) and handles `/api/*`; static assets are served directly.
 - **[Effect](https://effect.website)** `HttpApi` for the backend. The API contract lives in `shared/` and is used by both sides.
 
 ```
@@ -14,6 +14,14 @@ src/      Angular app (browser)
 worker/   Cloudflare Worker entry, implementing the Effect HttpApi
 shared/   API contract (Effect Schema + HttpApi), imported by src/ and worker/
 ```
+
+## Server-side rendering
+
+- `worker/index.ts` routes `/api/*` to the Effect handler and everything else to `worker/ssr.ts`.
+- `worker/ssr.ts` renders `src/main.server.ts` with `@angular/platform-server` into the client build's `index.html` shell.
+- During SSR the frontend's Effect `HttpApiClient` (`src/app/core/api.ts`) calls the API in-process, forwarding cookies. GET responses go into `TransferState` so the browser doesn't refetch while hydrating.
+- Pages load data with `apiResource()` (`src/app/core/api-resource.ts`). SSR waits for it to settle.
+- Call `setResponseStatus(404)` from a page to set the HTTP status of the SSR response.
 
 ## Develop
 
@@ -30,7 +38,7 @@ vp preview       # serve the production build in workerd
 
 1. Declare it in `shared/api.ts` (add an endpoint to a group, or a new group).
 2. Implement it in `worker/index.ts` with `HttpApiBuilder.group(...)`.
-3. Call it from Angular, typed with the schemas from `shared/api.ts`.
+3. Call it from Angular with `apiResource({ params, load: (client, p) => client.<group>.<endpoint>(...) })`.
 
 ## Deploy
 

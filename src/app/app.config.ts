@@ -1,12 +1,20 @@
-import { provideHttpClient, withFetch } from "@angular/common/http";
+import {
+  provideClientHydration,
+  withEventReplay,
+  withIncrementalHydration,
+} from "@angular/platform-browser";
 import { type ApplicationConfig, provideBrowserGlobalErrorListeners } from "@angular/core";
-import { provideRouter, withComponentInputBinding } from "@angular/router";
+import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from "@angular/router";
 import { routes } from "./app.routes";
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(withFetch()),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withInMemoryScrolling({ scrollPositionRestoration: "top", anchorScrolling: "enabled" }),
+    ),
+    provideClientHydration(withEventReplay(), withIncrementalHydration()),
   ],
 };

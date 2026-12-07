@@ -1,6 +1,5 @@
-import { httpResource } from "@angular/common/http";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
-import type { Health } from "../../../shared/api";
+import { apiResource } from "../core/api-resource";
 
 @Component({
   selector: "app-home",
@@ -43,5 +42,8 @@ import type { Health } from "../../../shared/api";
   `,
 })
 export class Home {
-  protected readonly health = httpResource<Health>(() => "/api/health");
+  protected readonly health = apiResource({
+    params: () => ({}),
+    load: (client) => client.system.health(),
+  });
 }
