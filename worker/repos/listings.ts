@@ -110,6 +110,13 @@ const toListing = (row: ListingRow & SellerRow): Listing => ({
 const SUMMARY_COLUMNS =
   "l.*, u.slug AS seller_slug, u.name AS seller_name, u.avatar AS seller_avatar";
 
+/**
+ * Prices are in MXN or USD. To sort them together, compare USD prices at an approximate
+ * exchange rate (good enough for ordering; it is never shown).
+ */
+const USD_TO_MXN = 18;
+const PRICE_MXN = `CASE l.currency WHEN 'USD' THEN l.price * ${USD_TO_MXN} ELSE l.price END`;
+
 const DEFAULT_PER_PAGE = 12;
 const MAX_PER_PAGE = 48;
 
@@ -152,9 +159,9 @@ const make = Effect.gen(function* () {
       case "newest":
         return sql.literal("l.created_at DESC, l.id DESC");
       case "price-asc":
-        return sql.literal("l.price IS NULL, l.price ASC, l.id DESC");
+        return sql.literal(`l.price IS NULL, ${PRICE_MXN} ASC, l.id DESC`);
       case "price-desc":
-        return sql.literal("l.price IS NULL, l.price DESC, l.id DESC");
+        return sql.literal(`l.price IS NULL, ${PRICE_MXN} DESC, l.id DESC`);
       case "year-desc":
         return sql.literal("l.year IS NULL, l.year DESC, l.id DESC");
       default:
