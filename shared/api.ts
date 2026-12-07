@@ -9,6 +9,7 @@ import {
   ListingPage,
   ListingQuery,
   ListingMessageInput,
+  ListingSpecs,
   ListingSummary,
   LoginInput,
   NotFound,
@@ -42,6 +43,13 @@ export class ListingsApi extends HttpApiGroup.make("listings")
     }),
   )
   .add(HttpApiEndpoint.get("facets", "/listings/facets", { success: Facets }))
+  .add(
+    // Published listings for comma-separated slugs (favorites, compare), in the given order.
+    HttpApiEndpoint.get("bySlugs", "/listings/by-slugs", {
+      query: { slugs: Schema.optional(Schema.String) },
+      success: Schema.Array(ListingSpecs),
+    }),
+  )
   .add(
     HttpApiEndpoint.get("get", "/listings/:slug", {
       params: { slug: Schema.String },

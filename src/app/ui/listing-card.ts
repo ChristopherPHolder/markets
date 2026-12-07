@@ -4,6 +4,7 @@ import type { ListingSummary } from "../../../shared/domain";
 import { categoryLabel } from "../../../shared/labels";
 import { PricePipe } from "../core/format";
 import { Icon } from "./icon";
+import { ListingToggles } from "./listing-toggles";
 
 /**
  * A listing card. `featured` shows the seller in the footer (home "Destacados"); `compact`
@@ -11,7 +12,7 @@ import { Icon } from "./icon";
  */
 @Component({
   selector: "app-listing-card",
-  imports: [RouterLink, PricePipe, Icon],
+  imports: [RouterLink, PricePipe, Icon, ListingToggles],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let l = listing();
@@ -75,6 +76,7 @@ import { Icon } from "./icon";
             <app-icon name="eye" [size]="15" />
           </a>
         }
+        <app-listing-toggles [slug]="l.slug" />
         <ng-content select="[actions]" />
       </footer>
     </article>

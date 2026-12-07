@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
+import { CompareBar } from "./layout/compare-bar";
 import { Footer } from "./layout/footer";
 import { Header } from "./layout/header";
 
 @Component({
   selector: "app-root",
-  imports: [RouterOutlet, Header, Footer],
+  imports: [RouterOutlet, Header, Footer, CompareBar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip" href="#main">Saltar al contenido</a>
@@ -14,6 +15,7 @@ import { Header } from "./layout/header";
       <router-outlet />
     </main>
     <app-footer />
+    <app-compare-bar />
   `,
   styles: `
     :host {

@@ -107,6 +107,37 @@ describe("listings", () => {
     expect(body.length).toBeGreaterThan(0);
   });
 
+  it("gets listings by slugs in the given order with their specs", async () => {
+    const { status, body } = await get("/api/listings/by-slugs?slugs=velero-4,sea-ray-1,yamaha-3");
+    expect(status).toBe(200);
+    expect(body.map((l: any) => l.slug)).toEqual(["velero-4", "sea-ray-1", "yamaha-3"]);
+    expect(body[1]).toMatchObject({
+      title: "2020 Sea Ray 250",
+      brand: "Sea Ray",
+      lengthFt: 25,
+      sellerSummary: { slug: "marina-azul" },
+    });
+    expect(body[1]).not.toHaveProperty("seller");
+    expect(body[1]).not.toHaveProperty("description");
+  });
+
+  it("skips unknown, draft, duplicate and empty slugs", async () => {
+    const { body } = await get("/api/listings/by-slugs?slugs=nope,azimut-2,draft-5,,azimut-2");
+    expect(body.map((l: any) => l.slug)).toEqual(["azimut-2"]);
+    expect((await get("/api/listings/by-slugs?slugs=")).body).toEqual([]);
+    expect((await get("/api/listings/by-slugs")).body).toEqual([]);
+  });
+
+  it("caps by-slugs at 48 listings", async () => {
+    // The known slug sits past the cap, so it is dropped with the filler.
+    const slugs = [...Array.from({ length: 48 }, (_, i) => `missing-${i}`), "sea-ray-1"];
+    const { status, body } = await get(`/api/listings/by-slugs?slugs=${slugs.join(",")}`);
+    expect(status).toBe(200);
+    expect(body).toEqual([]);
+    const within = await get(`/api/listings/by-slugs?slugs=${["sea-ray-1", ...slugs].join(",")}`);
+    expect(within.body.map((l: any) => l.slug)).toEqual(["sea-ray-1"]);
+  });
+
   it("returns facets with labels and counts", async () => {
     const { body } = await get("/api/listings/facets");
     expect(body.categories).toContainEqual({ value: "lancha", label: "Lancha", count: 1 });

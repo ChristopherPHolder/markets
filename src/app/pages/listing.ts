@@ -29,6 +29,7 @@ import { ContactSeller } from "../ui/contact-seller";
 import { Gallery } from "../ui/gallery";
 import { Icon, type IconName } from "../ui/icon";
 import { ListingCard } from "../ui/listing-card";
+import { ListingToggles } from "../ui/listing-toggles";
 
 interface Spec {
   readonly icon?: IconName;
@@ -53,6 +54,7 @@ const crumb = (label: string, query: ListingQuery): Crumb => ({
     Icon,
     ListingCard,
     ContactSeller,
+    ListingToggles,
     PricePipe,
     TimeAgoPipe,
   ],
@@ -177,7 +179,7 @@ const crumb = (label: string, query: ListingQuery): Crumb => ({
             }
           </section>
 
-          <section class="actions" aria-label="Compartir">
+          <section class="actions" aria-label="Compartir y guardar">
             <a
               class="round"
               [href]="share().facebook"
@@ -208,6 +210,7 @@ const crumb = (label: string, query: ListingQuery): Crumb => ({
             <button type="button" class="round" aria-label="Imprimir" (click)="print()">
               <app-icon name="print" [size]="16" />
             </button>
+            <app-listing-toggles [slug]="l.slug" size="md" />
           </section>
 
           @if (featured().length) {
@@ -521,6 +524,7 @@ const crumb = (label: string, query: ListingQuery): Crumb => ({
     }
     .actions {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
       padding: 20px;
