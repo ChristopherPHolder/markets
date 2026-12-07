@@ -9,7 +9,7 @@ let dispose: () => Promise<void>;
 beforeAll(async () => {
   // Only the schema migration: the data import is exercised separately.
   const db = await createTestDb({ migrations: (f) => f.startsWith("0001_"), fixtures: FIXTURES });
-  env = { DB: db.db } as Env;
+  env = { DB: db.db, MEDIA: db.media } as Env;
   dispose = db.dispose;
 });
 afterAll(() => dispose());
@@ -393,5 +393,181 @@ describe("auth", () => {
     await env.DB.prepare("UPDATE users SET email = 'old@example.com' WHERE id = 'u2'").run();
     const res = await call("POST", "/api/auth/login", { email: "old@example.com", password: "" });
     expect(res.status).toBe(401);
+  });
+});
+
+describe("panel", () => {
+  let cookie = "";
+  const call = (
+    method: string,
+    path: string,
+    body?: unknown,
+    headers: Record<string, string> = {},
+  ) =>
+    handleApi(
+      new Request(`http://localhost${path}`, {
+        method,
+        headers: {
+          ...(body === undefined || body instanceof Uint8Array
+            ? {}
+            : { "content-type": "application/json" }),
+          ...(cookie ? { cookie } : {}),
+          ...headers,
+        },
+        body:
+          body === undefined
+            ? undefined
+            : body instanceof Uint8Array
+              ? (body as BodyInit)
+              : JSON.stringify(body),
+      }),
+      env,
+    );
+  const json = async (res: Response) => (await res.json()) as any;
+  const input = {
+    title: "Lancha Sea Fox 23",
+    description: "Lista para navegar.\nMotor recién afinado.",
+    listingType: "embarcaciones-venta",
+    category: "lancha",
+    price: 450000,
+    currency: "MXN",
+    condition: "usado",
+    brand: "Sea Fox",
+    model: "23",
+    boatType: null,
+    state: "Yucatan",
+    city: "Progreso",
+    year: 2015,
+    lengthFt: 23,
+    fuel: "Gasolina",
+    engineBrand: "Yamaha",
+    engineHours: 300,
+    horsepower: "200",
+    equipment: ["GPS", "GPS", " Toldo "],
+    images: [] as string[],
+    thumbnail: null,
+    status: "published",
+    saleStatus: "en-venta",
+  };
+  const webp = new Uint8Array([
+    0x52, 0x49, 0x46, 0x46, 4, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, 1, 2, 3, 4,
+  ]);
+
+  beforeAll(async () => {
+    const res = await call("POST", "/api/auth/register", {
+      name: "Vendedor Panel",
+      email: "panel@example.com",
+      password: "clave-segura-123",
+      phone: null,
+      whatsapp: false,
+      accountType: "particular",
+      acceptTerms: true,
+      marketing: false,
+    });
+    cookie = `mm_session=${/mm_session=([^;]*)/.exec(res.headers.get("set-cookie") ?? "")?.[1]}`;
+  });
+
+  it("requires a session", async () => {
+    const saved = cookie;
+    cookie = "";
+    expect((await call("GET", "/api/panel/listings")).status).toBe(401);
+    cookie = "mm_session=forged";
+    expect((await call("GET", "/api/panel/listings")).status).toBe(401);
+    cookie = saved;
+  });
+
+  it("uploads photos after checking their bytes", async () => {
+    const bad = await call(
+      "POST",
+      "/api/panel/images",
+      new TextEncoder().encode("<svg onload=alert(1)>"),
+      {
+        "content-type": "image/webp",
+      },
+    );
+    expect(bad.status).toBe(400);
+    const ok = await call("POST", "/api/panel/images", webp, { "content-type": "image/webp" });
+    expect(ok.status).toBe(200);
+    const { url } = await json(ok);
+    expect(url).toMatch(/^\/media\/listings\/[\w-]+\/[\w-]+\.webp$/);
+    expect(await env.MEDIA.get(url.slice("/media/".length))).not.toBeNull();
+    input.images = [url];
+    input.thumbnail = url;
+  });
+
+  it("rejects image URLs that are not uploads or https", async () => {
+    const res = await call("POST", "/api/panel/listings", {
+      ...input,
+      images: ["javascript:alert(1)"],
+    });
+    expect(res.status).toBe(400);
+  });
+
+  let id = 0;
+  let slug = "";
+  it("creates a listing with a readable slug and deduplicated equipment", async () => {
+    const res = await call("POST", "/api/panel/listings", input);
+    expect(res.status).toBe(200);
+    ({ id, slug } = await json(res));
+    expect(slug).toBe(`lancha-sea-fox-23-${id}`);
+    const pub = await get(`/api/listings/${slug}`);
+    expect(pub.status).toBe(200);
+    expect(pub.body).toMatchObject({
+      title: "Lancha Sea Fox 23",
+      equipment: ["GPS", "Toldo"],
+      seller: { name: "Vendedor Panel" },
+    });
+  });
+
+  it("lists the seller's own listings, drafts included", async () => {
+    await call("POST", "/api/panel/listings", { ...input, title: "Borrador", status: "draft" });
+    const mine = await json(await call("GET", "/api/panel/listings"));
+    expect(mine.map((l: any) => [l.title, l.status])).toEqual(
+      expect.arrayContaining([
+        ["Lancha Sea Fox 23", "published"],
+        ["Borrador", "draft"],
+      ]),
+    );
+    expect(mine).toHaveLength(2);
+  });
+
+  it("updates in place, keeping the slug, and hides drafts from the public", async () => {
+    const res = await call("PUT", `/api/panel/listings/${id}`, {
+      ...input,
+      title: "Nuevo título",
+      status: "draft",
+    });
+    expect(await json(res)).toEqual({ id, slug });
+    expect((await get(`/api/listings/${slug}`)).status).toBe(404);
+    const edit = await json(await call("GET", `/api/panel/listings/${id}`));
+    expect(edit).toMatchObject({
+      title: "Nuevo título",
+      status: "draft",
+      thumbnail: input.thumbnail,
+    });
+  });
+
+  it("never touches other sellers' listings", async () => {
+    expect((await call("GET", "/api/panel/listings/1")).status).toBe(404);
+    expect((await call("PUT", "/api/panel/listings/1", input)).status).toBe(404);
+    expect((await call("DELETE", "/api/panel/listings/1")).status).toBe(404);
+    expect(
+      (await call("PUT", "/api/panel/listings/1/sale-status", { saleStatus: "vendido" })).status,
+    ).toBe(404);
+    expect((await get("/api/listings/sea-ray-1")).status).toBe(200);
+  });
+
+  it("marks a listing as sold", async () => {
+    expect(
+      (await call("PUT", `/api/panel/listings/${id}/sale-status`, { saleStatus: "vendido" }))
+        .status,
+    ).toBe(204);
+    expect((await json(await call("GET", `/api/panel/listings/${id}`))).saleStatus).toBe("vendido");
+  });
+
+  it("deletes a listing and its uploaded photos", async () => {
+    expect((await call("DELETE", `/api/panel/listings/${id}`)).status).toBe(204);
+    expect((await call("GET", `/api/panel/listings/${id}`)).status).toBe(404);
+    expect(await env.MEDIA.get(input.images[0]!.slice("/media/".length))).toBeNull();
   });
 });

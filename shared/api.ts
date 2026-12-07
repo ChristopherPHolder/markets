@@ -4,22 +4,29 @@ import {
   AccountType,
   Conflict,
   ContactInput,
+  EditableListing,
   Facets,
   Listing,
   ListingPage,
   ListingQuery,
+  ListingInput,
   ListingMessageInput,
   ListingSpecs,
   ListingSummary,
   LoginInput,
   NotFound,
+  PanelListing,
   Post,
   PostSummary,
   RegisterInput,
+  SaleStatus,
+  SavedListing,
   SessionUser,
   Unauthorized,
   UserProfile,
+  InvalidInput,
 } from "./domain";
+import { Authentication } from "./auth";
 
 /**
  * The API contract shared by the Worker (implementation) and the Angular app
@@ -145,6 +152,60 @@ export class AuthApi extends HttpApiGroup.make("auth")
     HttpApiEndpoint.get("me", "/auth/me", { success: Schema.NullOr(SessionUser) }),
   ) {}
 
+/** Largest photo accepted by the upload endpoint (the panel resizes before uploading). */
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+const ListingId = Schema.FiniteFromString;
+
+/** The seller panel. Every endpoint requires a session and only touches the user's own data. */
+export class PanelApi extends HttpApiGroup.make("panel")
+  .add(HttpApiEndpoint.get("listings", "/panel/listings", { success: Schema.Array(PanelListing) }))
+  .add(
+    HttpApiEndpoint.get("listing", "/panel/listings/:id", {
+      params: { id: ListingId },
+      success: EditableListing,
+      error: NotFound,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("create", "/panel/listings", {
+      payload: ListingInput,
+      success: SavedListing,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.put("update", "/panel/listings/:id", {
+      params: { id: ListingId },
+      payload: ListingInput,
+      success: SavedListing,
+      error: NotFound,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.delete("remove", "/panel/listings/:id", {
+      params: { id: ListingId },
+      success: HttpApiSchema.NoContent,
+      error: NotFound,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.put("saleStatus", "/panel/listings/:id/sale-status", {
+      params: { id: ListingId },
+      payload: Schema.Struct({ saleStatus: Schema.NullOr(SaleStatus) }),
+      success: HttpApiSchema.NoContent,
+      error: NotFound,
+    }),
+  )
+  .add(
+    // The raw image bytes (WebP, JPEG or PNG). Returns the URL to store on the listing.
+    HttpApiEndpoint.post("upload", "/panel/images", {
+      payload: Schema.Uint8Array.pipe(HttpApiSchema.asUint8Array({ contentType: "image/webp" })),
+      success: Schema.Struct({ url: Schema.String }),
+      error: InvalidInput,
+    }),
+  )
+  .middleware(Authentication) {}
+
 export class MarketsApi extends HttpApi.make("markets")
   .add(SystemApi)
   .add(ListingsApi)
@@ -152,4 +213,5 @@ export class MarketsApi extends HttpApi.make("markets")
   .add(PostsApi)
   .add(ContactApi)
   .add(AuthApi)
+  .add(PanelApi)
   .prefix("/api") {}

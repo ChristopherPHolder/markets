@@ -206,29 +206,69 @@ export const Facets = Schema.Struct({
 export type Facets = typeof Facets.Type;
 
 /** What a seller submits to create or edit a listing. */
+/** Images are photos uploaded to /media/ (or imported https URLs); nothing else is rendered. */
+const ImageUrl = Schema.String.pipe(
+  Schema.check(Schema.isPattern(/^(\/media\/|https:\/\/)[^\s"'<>]+$/)),
+);
+const OptionalText = (max: number) =>
+  Schema.NullOr(Schema.String.pipe(Schema.check(Schema.isMaxLength(max))));
+
+export const ListingStatus = Schema.Literals(["published", "draft"]);
+export type ListingStatus = typeof ListingStatus.Type;
+
+/** What a seller submits from the panel to create or edit a listing. */
 export const ListingInput = Schema.Struct({
   title: Schema.String.pipe(Schema.check(Schema.isMinLength(3), Schema.isMaxLength(140))),
   description: Schema.String.pipe(Schema.check(Schema.isMaxLength(10_000))),
   listingType: ListingType,
-  category: Schema.String.pipe(Schema.check(Schema.isMinLength(1))),
-  price: Schema.NullOr(Schema.Number),
+  category: Schema.String.pipe(Schema.check(Schema.isMinLength(1), Schema.isMaxLength(60))),
+  price: Schema.NullOr(Schema.Number.pipe(Schema.check(Schema.isGreaterThanOrEqualTo(0)))),
   currency: Schema.NullOr(Currency),
   condition: Schema.NullOr(Condition),
-  brand: Schema.NullOr(Schema.String),
-  model: Schema.NullOr(Schema.String),
-  boatType: Schema.NullOr(Schema.String),
-  state: Schema.NullOr(Schema.String),
-  city: Schema.NullOr(Schema.String),
-  year: Schema.NullOr(Schema.Number),
-  lengthFt: Schema.NullOr(Schema.Number),
-  fuel: Schema.NullOr(Schema.String),
-  engineBrand: Schema.NullOr(Schema.String),
-  engineHours: Schema.NullOr(Schema.Number),
-  horsepower: Schema.NullOr(Schema.String),
-  equipment: Schema.Array(Schema.String),
-  images: Schema.Array(Schema.String),
+  brand: OptionalText(80),
+  model: OptionalText(80),
+  boatType: OptionalText(80),
+  state: OptionalText(80),
+  city: OptionalText(80),
+  year: Schema.NullOr(
+    Schema.Int.pipe(Schema.check(Schema.isBetween({ minimum: 1900, maximum: 2100 }))),
+  ),
+  lengthFt: Schema.NullOr(
+    Schema.Number.pipe(Schema.check(Schema.isBetween({ minimum: 1, maximum: 300 }))),
+  ),
+  fuel: OptionalText(40),
+  engineBrand: OptionalText(80),
+  engineHours: Schema.NullOr(Schema.Number.pipe(Schema.check(Schema.isGreaterThanOrEqualTo(0)))),
+  horsepower: OptionalText(80),
+  equipment: Schema.Array(Schema.String.pipe(Schema.check(Schema.isMaxLength(80)))).pipe(
+    Schema.check(Schema.isMaxLength(60)),
+  ),
+  images: Schema.Array(ImageUrl).pipe(Schema.check(Schema.isMaxLength(30))),
+  thumbnail: Schema.NullOr(ImageUrl),
+  status: ListingStatus,
+  saleStatus: Schema.NullOr(SaleStatus),
 });
 export type ListingInput = typeof ListingInput.Type;
+
+/** A row of the seller's own listings in the panel (drafts included). */
+export const PanelListing = Schema.Struct({
+  ...ListingSummary.fields,
+  status: ListingStatus,
+  views: Schema.Number,
+  updatedAt: Schema.String,
+});
+export type PanelListing = typeof PanelListing.Type;
+
+/** A seller's listing loaded for editing. */
+export const EditableListing = Schema.Struct({
+  ...Listing.fields,
+  status: ListingStatus,
+  thumbnail: Schema.NullOr(Schema.String),
+});
+export type EditableListing = typeof EditableListing.Type;
+
+export const SavedListing = Schema.Struct({ id: Schema.Number, slug: Schema.String });
+export type SavedListing = typeof SavedListing.Type;
 
 /* ------------------------------------------------------------------------------------------------
  * Blog

@@ -5,6 +5,9 @@ import { MarketsApi } from "../shared/api";
 import { NotFound } from "../shared/domain";
 import { AuthenticationLive, AuthLive } from "./auth/live";
 import { DatabaseLive } from "./db";
+import { Media } from "./media";
+import { PanelLive } from "./panel";
+import { SellerListingsRepo } from "./repos/seller-listings";
 import { AccountsRepo } from "./repos/accounts";
 import { InboxRepo, whatsappUrl } from "./repos/inbox";
 import { ListingsRepo } from "./repos/listings";
@@ -124,15 +127,24 @@ const ReposLive = Layer.mergeAll(
   InboxRepo.layer,
   MessagesRepo.layer,
   AccountsRepo.layer,
+  SellerListingsRepo.layer,
 );
 
 const makeHandler = (env: Env) =>
   HttpRouter.toWebHandler(
     HttpApiBuilder.layer(MarketsApi).pipe(
-      Layer.provide([SystemLive, ListingsLive, UsersLive, PostsLive, ContactLive, AuthLive]),
+      Layer.provide([
+        SystemLive,
+        ListingsLive,
+        UsersLive,
+        PostsLive,
+        ContactLive,
+        AuthLive,
+        PanelLive,
+      ]),
       Layer.provide(AuthenticationLive),
       Layer.provide(ReposLive),
-      Layer.provide(DatabaseLive(env.DB)),
+      Layer.provide([DatabaseLive(env.DB), Media.layer(env.MEDIA)]),
       Layer.provide(HttpServer.layerServices),
     ),
     { disableLogger: true },

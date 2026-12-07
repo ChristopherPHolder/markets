@@ -64,7 +64,7 @@ export function errorMessage(
 }
 
 /** Only follow same-site paths after login, never `//evil.example` or full URLs. */
-export const safeRedirect = (target: string | null | undefined, fallback = "/"): string =>
+export const safeRedirect = (target: string | null | undefined, fallback = "/panel"): string =>
   target && target.startsWith("/") && !target.startsWith("//") && !target.startsWith("/\\")
     ? target
     : fallback;

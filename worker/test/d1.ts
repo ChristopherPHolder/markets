@@ -41,7 +41,7 @@ export const statements = (sql: string): string[] => {
 export async function createTestDb(
   options: { migrations?: (file: string) => boolean; fixtures?: string } = {},
 ) {
-  // A throwaway config with just the D1 binding. The empty `.dev.vars` sidesteps wrangler
+  // A throwaway config with just the D1 and R2 bindings. The empty `.dev.vars` sidesteps wrangler
   // failing to detect a missing file under Vitest.
   const dir = mkdtempSync(join(tmpdir(), "markets-test-"));
   writeFileSync(
@@ -50,6 +50,7 @@ export async function createTestDb(
       name: "markets-test",
       compatibility_date: "2026-12-01",
       d1_databases: [{ binding: "DB", database_name: "test", database_id: "test" }],
+      r2_buckets: [{ binding: "MEDIA", bucket_name: "test-media" }],
     }),
   );
   writeFileSync(join(dir, ".dev.vars"), "");
@@ -71,6 +72,7 @@ export async function createTestDb(
 
   return {
     db,
+    media: proxy.env.MEDIA,
     dispose: async () => {
       await proxy.dispose();
       rmSync(dir, { recursive: true, force: true });
