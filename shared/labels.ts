@@ -20,3 +20,29 @@ export const LISTING_TYPE_LABELS: Readonly<Record<ListingType, string>> = {
 };
 
 export const categoryLabel = (slug: string): string => CATEGORY_LABELS[slug] ?? slug;
+
+export const ACCOUNT_TYPE_LABELS: Readonly<Record<string, string>> = {
+  particular: "Particular",
+  empresarial: "Empresarial",
+  broker: "Broker",
+  distribuidor: "Distribuidor",
+};
+
+/** Labels for the free-form `extra` attributes of a listing, in display order. */
+export const EXTRA_LABELS: Readonly<Record<string, string>> = {
+  nombreEmbarcacion: "Nombre de la embarcación",
+  propulsion: "Propulsión",
+  numeroMotores: "Número de motores",
+  velocidadMaxima: "Velocidad máxima",
+  velocidadCrucero: "Velocidad crucero",
+  tanqueCombustible: "Tanque de combustible",
+  tanqueAgua: "Tanque de agua",
+  camarotes: "Camarotes",
+  categoriaMotor: "Categoría de motor",
+  marca: "Marca",
+  tipo: "Tipo",
+  potencia: "Potencia",
+  horasMotor: "Horas de motor",
+  nombreArticulo: "Artículo",
+  categoriaArticulo: "Categoría de artículo",
+};

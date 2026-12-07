@@ -18,8 +18,12 @@ export type Currency = typeof Currency.Type;
 export const Condition = Schema.Literals(["nuevo", "usado"]);
 export type Condition = typeof Condition.Type;
 
-export const AccountType = Schema.Literals(["particular", "broker", "distribuidor"]);
+export const AccountType = Schema.Literals(["particular", "empresarial", "broker", "distribuidor"]);
 export type AccountType = typeof AccountType.Type;
+
+/** Badge on a listing card: "En venta" or "Vendido". */
+export const SaleStatus = Schema.Literals(["en-venta", "vendido"]);
+export type SaleStatus = typeof SaleStatus.Type;
 
 export const ListingSort = Schema.Literals([
   "relevant",
@@ -91,6 +95,7 @@ export const ListingSummary = Schema.Struct({
   image: Schema.NullOr(Schema.String),
   imageCount: Schema.Number,
   featured: Schema.Boolean,
+  saleStatus: Schema.NullOr(SaleStatus),
   createdAt: Schema.String,
 });
 export type ListingSummary = typeof ListingSummary.Type;

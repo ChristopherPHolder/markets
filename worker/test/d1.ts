@@ -5,15 +5,34 @@ import { getPlatformProxy } from "wrangler";
 
 const MIGRATIONS_DIR = join(import.meta.dirname, "../../migrations");
 
-/** Split a migration file into statements (no semicolons inside our string literals). */
-const statements = (sql: string) =>
-  sql
-    .split("\n")
-    .filter((line) => !line.trim().startsWith("--"))
-    .join("\n")
-    .split(/;\s*(?:\n|$)/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+/** Split SQL into statements, respecting quoted strings and `--` comments. */
+export const statements = (sql: string): string[] => {
+  const out: string[] = [];
+  let current = "";
+  let inString = false;
+  for (let i = 0; i < sql.length; i++) {
+    const ch = sql[i]!;
+    if (inString) {
+      current += ch;
+      if (ch === "'") {
+        if (sql[i + 1] === "'") current += sql[++i];
+        else inString = false;
+      }
+    } else if (ch === "'") {
+      inString = true;
+      current += ch;
+    } else if (ch === "-" && sql[i + 1] === "-") {
+      while (i < sql.length && sql[i] !== "\n") i++;
+    } else if (ch === ";") {
+      if (current.trim()) out.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  if (current.trim()) out.push(current.trim());
+  return out;
+};
 
 /**
  * A local, non-persisted D1 database (via wrangler's platform proxy) with the migrations
