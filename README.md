@@ -10,9 +10,11 @@ The yellow pages for boats in Mexico.
 - **[Effect](https://effect.website)** `HttpApi` for the backend. The API contract lives in `shared/` and is used by both sides.
 
 ```
-src/      Angular app (browser)
-worker/   Cloudflare Worker entry, implementing the Effect HttpApi
-shared/   API contract (Effect Schema + HttpApi), imported by src/ and worker/
+src/         Angular app (rendered in the Worker, hydrated in the browser)
+worker/      Cloudflare Worker: SSR + the Effect HttpApi
+  repos/     Effect services over D1 (@effect/sql-d1)
+shared/      Domain schemas + API contract, imported by src/ and worker/
+migrations/  D1 migrations (schema and data import)
 ```
 
 ## Server-side rendering
@@ -27,6 +29,7 @@ shared/   API contract (Effect Schema + HttpApi), imported by src/ and worker/
 
 ```sh
 pnpm install     # also generates Worker types (worker-configuration.d.ts)
+pnpm db:migrate  # apply D1 migrations to the local database
 vp dev           # Angular + Worker (in workerd) with HMR
 vp check         # format, lint and type-check
 vp test          # unit tests
@@ -42,8 +45,10 @@ vp preview       # serve the production build in workerd
 
 ## Deploy
 
+Create the D1 database once with `wrangler d1 create markets` and put its id in `wrangler.jsonc`. Then run:
+
 ```sh
-pnpm deploy      # vp build && wrangler deploy
+pnpm deploy      # build, apply remote migrations, wrangler deploy
 ```
 
 After changing `wrangler.jsonc` (bindings, vars, and so on), run `pnpm cf-typegen` to refresh `Env` types.

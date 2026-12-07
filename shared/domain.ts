@@ -1,0 +1,320 @@
+import { Schema } from "effect";
+
+/* ------------------------------------------------------------------------------------------------
+ * Vocabulary
+ * ---------------------------------------------------------------------------------------------- */
+
+/** What kind of classified it is (the site's "Tipo de anuncio"). */
+export const ListingType = Schema.Literals(["embarcaciones-venta", "motores", "articulos-marinos"]);
+export type ListingType = typeof ListingType.Type;
+
+/** Category slug, e.g. `lancha`, `yate`, `velero`, `moto-acuatica`, `menores`, `motor`. */
+export const Category = Schema.String;
+export type Category = typeof Category.Type;
+
+export const Currency = Schema.Literals(["MXN", "USD"]);
+export type Currency = typeof Currency.Type;
+
+export const Condition = Schema.Literals(["nuevo", "usado"]);
+export type Condition = typeof Condition.Type;
+
+export const AccountType = Schema.Literals(["particular", "broker", "distribuidor"]);
+export type AccountType = typeof AccountType.Type;
+
+export const ListingSort = Schema.Literals([
+  "relevant",
+  "newest",
+  "price-asc",
+  "price-desc",
+  "year-desc",
+]);
+export type ListingSort = typeof ListingSort.Type;
+
+/* ------------------------------------------------------------------------------------------------
+ * Users
+ * ---------------------------------------------------------------------------------------------- */
+
+export const Socials = Schema.Struct({
+  facebook: Schema.NullOr(Schema.String),
+  instagram: Schema.NullOr(Schema.String),
+  tiktok: Schema.NullOr(Schema.String),
+  website: Schema.NullOr(Schema.String),
+});
+export type Socials = typeof Socials.Type;
+
+/** Public profile of a seller, broker or distributor. */
+export const UserProfile = Schema.Struct({
+  id: Schema.String,
+  slug: Schema.String,
+  name: Schema.String,
+  accountType: AccountType,
+  avatar: Schema.NullOr(Schema.String),
+  description: Schema.NullOr(Schema.String),
+  socials: Socials,
+  featured: Schema.Boolean,
+  /** Whether the seller accepts contact via WhatsApp (the number itself is never exposed). */
+  whatsapp: Schema.Boolean,
+  listingCount: Schema.Number,
+  createdAt: Schema.String,
+});
+export type UserProfile = typeof UserProfile.Type;
+
+/** The signed-in user, as seen by themselves. */
+export const SessionUser = Schema.Struct({
+  id: Schema.String,
+  slug: Schema.String,
+  name: Schema.String,
+  email: Schema.String,
+  accountType: AccountType,
+  avatar: Schema.NullOr(Schema.String),
+  phone: Schema.NullOr(Schema.String),
+  whatsapp: Schema.Boolean,
+});
+export type SessionUser = typeof SessionUser.Type;
+
+/* ------------------------------------------------------------------------------------------------
+ * Listings
+ * ---------------------------------------------------------------------------------------------- */
+
+/** What a listing card needs. */
+export const ListingSummary = Schema.Struct({
+  id: Schema.Number,
+  slug: Schema.String,
+  title: Schema.String,
+  price: Schema.NullOr(Schema.Number),
+  currency: Schema.NullOr(Currency),
+  listingType: ListingType,
+  category: Category,
+  condition: Schema.NullOr(Condition),
+  state: Schema.NullOr(Schema.String),
+  year: Schema.NullOr(Schema.Number),
+  image: Schema.NullOr(Schema.String),
+  imageCount: Schema.Number,
+  featured: Schema.Boolean,
+  createdAt: Schema.String,
+});
+export type ListingSummary = typeof ListingSummary.Type;
+
+export const ListingSeller = Schema.Struct({
+  id: Schema.String,
+  slug: Schema.String,
+  name: Schema.String,
+  accountType: AccountType,
+  avatar: Schema.NullOr(Schema.String),
+  whatsapp: Schema.Boolean,
+  createdAt: Schema.String,
+});
+export type ListingSeller = typeof ListingSeller.Type;
+
+/** A full listing, for its detail page. */
+export const Listing = Schema.Struct({
+  ...ListingSummary.fields,
+  description: Schema.String,
+  brand: Schema.NullOr(Schema.String),
+  model: Schema.NullOr(Schema.String),
+  boatType: Schema.NullOr(Schema.String),
+  city: Schema.NullOr(Schema.String),
+  lengthFt: Schema.NullOr(Schema.Number),
+  fuel: Schema.NullOr(Schema.String),
+  engineBrand: Schema.NullOr(Schema.String),
+  engineHours: Schema.NullOr(Schema.Number),
+  horsepower: Schema.NullOr(Schema.String),
+  equipment: Schema.Array(Schema.String),
+  images: Schema.Array(Schema.String),
+  extra: Schema.Record(Schema.String, Schema.String),
+  views: Schema.Number,
+  seller: ListingSeller,
+});
+export type Listing = typeof Listing.Type;
+
+/** Search filters (all optional), as accepted by the search endpoint and the URL. */
+export const ListingQuery = Schema.Struct({
+  q: Schema.optional(Schema.String),
+  type: Schema.optional(ListingType),
+  category: Schema.optional(Schema.String),
+  brand: Schema.optional(Schema.String),
+  boatType: Schema.optional(Schema.String),
+  state: Schema.optional(Schema.String),
+  condition: Schema.optional(Condition),
+  currency: Schema.optional(Currency),
+  seller: Schema.optional(Schema.String),
+  featured: Schema.optional(Schema.Literals(["true", "false"])),
+  priceMin: Schema.optional(Schema.FiniteFromString),
+  priceMax: Schema.optional(Schema.FiniteFromString),
+  yearMin: Schema.optional(Schema.FiniteFromString),
+  yearMax: Schema.optional(Schema.FiniteFromString),
+  lengthMin: Schema.optional(Schema.FiniteFromString),
+  lengthMax: Schema.optional(Schema.FiniteFromString),
+  sort: Schema.optional(ListingSort),
+  page: Schema.optional(Schema.FiniteFromString),
+  perPage: Schema.optional(Schema.FiniteFromString),
+});
+export type ListingQuery = typeof ListingQuery.Type;
+
+export const ListingPage = Schema.Struct({
+  items: Schema.Array(ListingSummary),
+  total: Schema.Number,
+  page: Schema.Number,
+  perPage: Schema.Number,
+  pages: Schema.Number,
+});
+export type ListingPage = typeof ListingPage.Type;
+
+export const FacetOption = Schema.Struct({
+  value: Schema.String,
+  label: Schema.String,
+  count: Schema.Number,
+});
+export type FacetOption = typeof FacetOption.Type;
+
+/** Option lists (with counts) for the search filters. */
+export const Facets = Schema.Struct({
+  types: Schema.Array(FacetOption),
+  categories: Schema.Array(FacetOption),
+  brands: Schema.Array(FacetOption),
+  boatTypes: Schema.Array(FacetOption),
+  states: Schema.Array(FacetOption),
+  conditions: Schema.Array(FacetOption),
+  currencies: Schema.Array(FacetOption),
+});
+export type Facets = typeof Facets.Type;
+
+/** What a seller submits to create or edit a listing. */
+export const ListingInput = Schema.Struct({
+  title: Schema.String.pipe(Schema.check(Schema.isMinLength(3), Schema.isMaxLength(140))),
+  description: Schema.String.pipe(Schema.check(Schema.isMaxLength(10_000))),
+  listingType: ListingType,
+  category: Schema.String.pipe(Schema.check(Schema.isMinLength(1))),
+  price: Schema.NullOr(Schema.Number),
+  currency: Schema.NullOr(Currency),
+  condition: Schema.NullOr(Condition),
+  brand: Schema.NullOr(Schema.String),
+  model: Schema.NullOr(Schema.String),
+  boatType: Schema.NullOr(Schema.String),
+  state: Schema.NullOr(Schema.String),
+  city: Schema.NullOr(Schema.String),
+  year: Schema.NullOr(Schema.Number),
+  lengthFt: Schema.NullOr(Schema.Number),
+  fuel: Schema.NullOr(Schema.String),
+  engineBrand: Schema.NullOr(Schema.String),
+  engineHours: Schema.NullOr(Schema.Number),
+  horsepower: Schema.NullOr(Schema.String),
+  equipment: Schema.Array(Schema.String),
+  images: Schema.Array(Schema.String),
+});
+export type ListingInput = typeof ListingInput.Type;
+
+/* ------------------------------------------------------------------------------------------------
+ * Blog
+ * ---------------------------------------------------------------------------------------------- */
+
+export const PostSummary = Schema.Struct({
+  slug: Schema.String,
+  title: Schema.String,
+  author: Schema.String,
+  publishedAt: Schema.String,
+  excerpt: Schema.String,
+  image: Schema.NullOr(Schema.String),
+  categories: Schema.Array(Schema.String),
+  tags: Schema.Array(Schema.String),
+});
+export type PostSummary = typeof PostSummary.Type;
+
+export const Post = Schema.Struct({
+  ...PostSummary.fields,
+  contentHtml: Schema.String,
+});
+export type Post = typeof Post.Type;
+
+/* ------------------------------------------------------------------------------------------------
+ * Messages
+ * ---------------------------------------------------------------------------------------------- */
+
+const Email = Schema.String.pipe(Schema.check(Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)));
+
+/** A buyer's message to the seller of a listing. */
+export const ListingMessageInput = Schema.Struct({
+  name: Schema.String.pipe(Schema.check(Schema.isMinLength(2), Schema.isMaxLength(120))),
+  email: Email,
+  phone: Schema.NullOr(Schema.String),
+  message: Schema.String.pipe(Schema.check(Schema.isMinLength(5), Schema.isMaxLength(5_000))),
+});
+export type ListingMessageInput = typeof ListingMessageInput.Type;
+
+/** A message from the site's contact form. */
+export const ContactInput = Schema.Struct({
+  name: Schema.String.pipe(Schema.check(Schema.isMinLength(2), Schema.isMaxLength(120))),
+  email: Email,
+  phone: Schema.NullOr(Schema.String),
+  subject: Schema.NullOr(Schema.String),
+  message: Schema.String.pipe(Schema.check(Schema.isMinLength(5), Schema.isMaxLength(5_000))),
+});
+export type ContactInput = typeof ContactInput.Type;
+
+export const InboxMessage = Schema.Struct({
+  id: Schema.String,
+  listingId: Schema.Number,
+  listingTitle: Schema.String,
+  listingSlug: Schema.String,
+  name: Schema.String,
+  email: Schema.String,
+  phone: Schema.NullOr(Schema.String),
+  message: Schema.String,
+  createdAt: Schema.String,
+});
+export type InboxMessage = typeof InboxMessage.Type;
+
+/* ------------------------------------------------------------------------------------------------
+ * Auth
+ * ---------------------------------------------------------------------------------------------- */
+
+export const RegisterInput = Schema.Struct({
+  name: Schema.String.pipe(Schema.check(Schema.isMinLength(2), Schema.isMaxLength(120))),
+  email: Email,
+  password: Schema.String.pipe(Schema.check(Schema.isMinLength(8), Schema.isMaxLength(200))),
+  phone: Schema.NullOr(Schema.String),
+  whatsapp: Schema.Boolean,
+  acceptTerms: Schema.Literal(true),
+  marketing: Schema.Boolean,
+});
+export type RegisterInput = typeof RegisterInput.Type;
+
+export const LoginInput = Schema.Struct({
+  email: Schema.String,
+  password: Schema.String,
+});
+export type LoginInput = typeof LoginInput.Type;
+
+/* ------------------------------------------------------------------------------------------------
+ * Errors
+ * ---------------------------------------------------------------------------------------------- */
+
+export class NotFound extends Schema.TaggedError<NotFound>()(
+  "NotFound",
+  { message: Schema.String },
+  { httpApiStatus: 404 },
+) {}
+
+export class Unauthorized extends Schema.TaggedError<Unauthorized>()(
+  "Unauthorized",
+  { message: Schema.String },
+  { httpApiStatus: 401 },
+) {}
+
+export class Forbidden extends Schema.TaggedError<Forbidden>()(
+  "Forbidden",
+  { message: Schema.String },
+  { httpApiStatus: 403 },
+) {}
+
+export class Conflict extends Schema.TaggedError<Conflict>()(
+  "Conflict",
+  { message: Schema.String },
+  { httpApiStatus: 409 },
+) {}
+
+export class InvalidInput extends Schema.TaggedError<InvalidInput>()(
+  "InvalidInput",
+  { message: Schema.String },
+  { httpApiStatus: 400 },
+) {}
