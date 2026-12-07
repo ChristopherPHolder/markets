@@ -41,7 +41,7 @@ interface CachedResponse {
 /**
  * Typed client for the Effect `HttpApi` declared in `shared/api.ts`.
  *
- * GET responses made during SSR are serialized into `TransferState`, and replayed once in the
+ * GET responses (OK or 404) made during SSR are serialized into `TransferState`, and replayed once in the
  * browser while the app hydrates, so the client does not refetch what the server just rendered.
  */
 @Injectable({ providedIn: "root" })
@@ -77,7 +77,8 @@ export class Api {
     }
 
     const response = await this.baseFetch(request);
-    if (this.isServer && response.ok) {
+    // 404s are cached too, so a not-found page does not refetch while it hydrates.
+    if (this.isServer && (response.ok || response.status === 404)) {
       const body = await response.clone().text();
       this.transferState.set(key, {
         status: response.status,
