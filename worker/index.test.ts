@@ -264,3 +264,103 @@ describe("contact", () => {
     expect(after?.n).toBe(before?.n);
   });
 });
+
+describe("auth", () => {
+  const call = (method: string, path: string, body?: unknown, cookie?: string) =>
+    handleApi(
+      new Request(`http://localhost${path}`, {
+        method,
+        headers: {
+          ...(body === undefined ? {} : { "content-type": "application/json" }),
+          ...(cookie ? { cookie } : {}),
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      }),
+      env,
+    );
+  const sessionFrom = (res: Response) =>
+    /mm_session=([^;]*)/.exec(res.headers.get("set-cookie") ?? "")?.[1];
+  const account = {
+    name: "Ana López",
+    email: "ana@example.com",
+    password: "una-clave-segura",
+    phone: "+52 9991234567",
+    whatsapp: true,
+    accountType: "particular",
+    acceptTerms: true,
+    marketing: false,
+  };
+
+  it("registers, sets an httpOnly session cookie and stores only a hash", async () => {
+    const res = await call("POST", "/api/auth/register", account);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      name: "Ana López",
+      slug: "ana-lopez",
+      whatsapp: true,
+    });
+    const setCookie = res.headers.get("set-cookie") ?? "";
+    expect(setCookie).toMatch(/HttpOnly/i);
+    expect(setCookie).toMatch(/SameSite=Lax/i);
+    const row = await env.DB.prepare("SELECT password_hash FROM users WHERE email = ?")
+      .bind("ana@example.com")
+      .first<{ password_hash: string }>();
+    expect(row?.password_hash).toMatch(/^pbkdf2-sha256\$/);
+    expect(row?.password_hash).not.toContain(account.password);
+  });
+
+  it("rejects a second account with the same email, case-insensitively", async () => {
+    const res = await call("POST", "/api/auth/register", { ...account, email: "ANA@example.com" });
+    expect(res.status).toBe(409);
+  });
+
+  it("requires accepting the terms and a valid email", async () => {
+    expect(
+      (await call("POST", "/api/auth/register", { ...account, acceptTerms: false })).status,
+    ).toBe(400);
+    expect((await call("POST", "/api/auth/register", { ...account, email: "nope" })).status).toBe(
+      400,
+    );
+  });
+
+  it("gives a unique slug to users with the same name", async () => {
+    const res = await call("POST", "/api/auth/register", { ...account, email: "ana2@example.com" });
+    expect(((await res.json()) as { slug: string }).slug).toBe("ana-lopez-2");
+  });
+
+  it("logs in, resolves the session and logs out", async () => {
+    expect(
+      (await call("POST", "/api/auth/login", { email: account.email, password: "wrong-password" }))
+        .status,
+    ).toBe(401);
+    expect(
+      (await call("POST", "/api/auth/login", { email: "nobody@example.com", password: "x" }))
+        .status,
+    ).toBe(401);
+
+    const login = await call("POST", "/api/auth/login", {
+      email: account.email,
+      password: account.password,
+    });
+    expect(login.status).toBe(200);
+    const token = sessionFrom(login);
+    expect(token).toBeTruthy();
+
+    const me = await call("GET", "/api/auth/me", undefined, `mm_session=${token}`);
+    expect(await me.json()).toMatchObject({ email: "ana@example.com" });
+    expect(await (await call("GET", "/api/auth/me")).json()).toBeNull();
+
+    const logout = await call("POST", "/api/auth/logout", undefined, `mm_session=${token}`);
+    expect(logout.status).toBe(204);
+    expect(logout.headers.get("set-cookie")).toMatch(/mm_session=;.*Max-Age=0/i);
+    expect(
+      await (await call("GET", "/api/auth/me", undefined, `mm_session=${token}`)).json(),
+    ).toBeNull();
+  });
+
+  it("imported users without a password cannot log in", async () => {
+    await env.DB.prepare("UPDATE users SET email = 'old@example.com' WHERE id = 'u2'").run();
+    const res = await call("POST", "/api/auth/login", { email: "old@example.com", password: "" });
+    expect(res.status).toBe(401);
+  });
+});

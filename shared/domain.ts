@@ -287,6 +287,7 @@ export const RegisterInput = Schema.Struct({
   password: Schema.String.pipe(Schema.check(Schema.isMinLength(8), Schema.isMaxLength(200))),
   phone: Schema.NullOr(Schema.String),
   whatsapp: Schema.Boolean,
+  accountType: AccountType,
   acceptTerms: Schema.Literal(true),
   marketing: Schema.Boolean,
 });
