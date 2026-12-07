@@ -6,6 +6,7 @@ import { NotFound } from "../shared/domain";
 import { DatabaseLive } from "./db";
 import { InboxRepo, whatsappUrl } from "./repos/inbox";
 import { ListingsRepo } from "./repos/listings";
+import { MessagesRepo } from "./repos/messages";
 import { PostsRepo } from "./repos/posts";
 import { UsersRepo } from "./repos/users";
 
@@ -102,17 +103,27 @@ const PostsLive = HttpApiBuilder.group(MarketsApi, "posts", (handlers) =>
   }),
 );
 
+const ContactLive = HttpApiBuilder.group(MarketsApi, "contact", (handlers) =>
+  Effect.gen(function* () {
+    const messages = yield* MessagesRepo;
+    return handlers.handle("send", ({ payload }) =>
+      messages.createContact(payload).pipe(Effect.orDie),
+    );
+  }),
+);
+
 const ReposLive = Layer.mergeAll(
   ListingsRepo.layer,
   UsersRepo.layer,
   PostsRepo.layer,
   InboxRepo.layer,
+  MessagesRepo.layer,
 );
 
 const makeHandler = (env: Env) =>
   HttpRouter.toWebHandler(
     HttpApiBuilder.layer(MarketsApi).pipe(
-      Layer.provide([SystemLive, ListingsLive, UsersLive, PostsLive]),
+      Layer.provide([SystemLive, ListingsLive, UsersLive, PostsLive, ContactLive]),
       Layer.provide(ReposLive),
       Layer.provide(DatabaseLive(env.DB)),
       Layer.provide(HttpServer.layerServices),

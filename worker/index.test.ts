@@ -212,3 +212,55 @@ describe("posts", () => {
     expect((await get("/api/posts/nope")).status).toBe(404);
   });
 });
+
+describe("contact", () => {
+  const post = (body: unknown) =>
+    handleApi(
+      new Request("http://localhost/api/contact", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+      env,
+    );
+
+  it("stores a valid message and returns 204", async () => {
+    const res = await post({
+      name: "Ana López",
+      email: "ana@example.com",
+      phone: "  ",
+      subject: "Publicidad",
+      message: "Quiero anunciar mi marina.",
+    });
+    expect(res.status).toBe(204);
+    const row = await env.DB.prepare(
+      "SELECT * FROM contact_messages WHERE email = 'ana@example.com'",
+    ).first<Record<string, unknown>>();
+    expect(row).toMatchObject({
+      name: "Ana López",
+      phone: null,
+      subject: "Publicidad",
+      message: "Quiero anunciar mi marina.",
+    });
+    expect(row?.["id"]).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("rejects invalid input with 400 and stores nothing", async () => {
+    const before = await env.DB.prepare("SELECT COUNT(*) AS n FROM contact_messages").first<{
+      n: number;
+    }>();
+    const res = await post({
+      name: "A",
+      email: "not-an-email",
+      phone: null,
+      subject: null,
+      message: "Hi",
+    });
+    expect(res.status).toBe(400);
+    expect((await post({ name: "Ana" })).status).toBe(400);
+    const after = await env.DB.prepare("SELECT COUNT(*) AS n FROM contact_messages").first<{
+      n: number;
+    }>();
+    expect(after?.n).toBe(before?.n);
+  });
+});

@@ -2,6 +2,7 @@ import { Schema } from "effect";
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
 import {
   AccountType,
+  ContactInput,
   Facets,
   Listing,
   ListingPage,
@@ -103,9 +104,17 @@ export class PostsApi extends HttpApiGroup.make("posts")
     }),
   ) {}
 
+export class ContactApi extends HttpApiGroup.make("contact").add(
+  HttpApiEndpoint.post("send", "/contact", {
+    payload: ContactInput,
+    success: HttpApiSchema.NoContent,
+  }),
+) {}
+
 export class MarketsApi extends HttpApi.make("markets")
   .add(SystemApi)
   .add(ListingsApi)
   .add(UsersApi)
   .add(PostsApi)
+  .add(ContactApi)
   .prefix("/api") {}
