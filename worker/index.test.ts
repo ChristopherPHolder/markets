@@ -8,7 +8,7 @@ let dispose: () => Promise<void>;
 
 beforeAll(async () => {
   // Only the schema migration: the data import is exercised separately.
-  const db = await createTestDb({ migrations: (f) => f.startsWith("0001_"), fixtures: FIXTURES });
+  const db = await createTestDb({ migrations: (f) => !f.startsWith("0002_"), fixtures: FIXTURES });
   env = { DB: db.db, MEDIA: db.media } as Env;
   dispose = db.dispose;
 });
@@ -143,6 +143,27 @@ describe("listings", () => {
     expect(body.categories).toContainEqual({ value: "lancha", label: "Lancha", count: 1 });
     expect(body.states[0]).toEqual({ value: "Yucatan", label: "Yucatan", count: 2 });
     expect(body.types).toContainEqual({ value: "motores", label: "Motores", count: 1 });
+    expect(body.motorTypes).toEqual([
+      { value: "Fuera de borda", label: "Fuera de borda", count: 1 },
+    ]);
+  });
+
+  it("filters motors by type, horsepower and engine hours", async () => {
+    const slugs = async (qs: string) =>
+      (await get(`/api/listings?type=motores&${qs}`)).body.items.map((l: any) => l.slug);
+    expect(await slugs("motorType=fuera%20de%20borda")).toEqual(["yamaha-3"]);
+    expect(await slugs("motorType=Estacionario")).toEqual([]);
+    expect(await slugs("hpMin=100&hpMax=200")).toEqual(["yamaha-3"]);
+    expect(await slugs("hpMin=200")).toEqual([]);
+    expect(await slugs("hoursMax=50")).toEqual(["yamaha-3"]);
+    expect(await slugs("hoursMin=50")).toEqual([]);
+  });
+
+  it("returns spec sheet attachments", async () => {
+    expect((await get("/api/listings/yamaha-3")).body.attachments).toEqual([
+      "https://example.com/uploads/Ficha-Tecnica-F150.pdf",
+    ]);
+    expect((await get("/api/listings/sea-ray-1")).body.attachments).toEqual([]);
   });
 });
 

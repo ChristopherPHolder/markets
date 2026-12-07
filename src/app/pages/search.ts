@@ -43,7 +43,17 @@ const PLURAL: Readonly<Record<string, string>> = {
 
 type Draft = Pick<
   ListingQuery,
-  "q" | "priceMin" | "priceMax" | "yearMin" | "yearMax" | "lengthMin" | "lengthMax"
+  | "q"
+  | "priceMin"
+  | "priceMax"
+  | "yearMin"
+  | "yearMax"
+  | "lengthMin"
+  | "lengthMax"
+  | "hpMin"
+  | "hpMax"
+  | "hoursMin"
+  | "hoursMax"
 >;
 
 @Component({
@@ -149,7 +159,7 @@ type Draft = Pick<
             </select>
           </div>
 
-          @for (r of ranges; track r.label) {
+          @for (r of ranges(); track r.label) {
             <fieldset class="field">
               <legend>{{ r.label }}</legend>
               <div class="range">
@@ -493,11 +503,22 @@ export class Search {
     { value: "nuevo", label: "Nuevo" },
     { value: "usado", label: "Usado" },
   ] as const;
-  protected readonly ranges = [
-    { label: "Precio", min: "priceMin", max: "priceMax" },
-    { label: "Año", min: "yearMin", max: "yearMax" },
-    { label: "Eslora (ft)", min: "lengthMin", max: "lengthMax" },
-  ] as const;
+  /** Min/max inputs; like the original, motors get power and hours instead of length. */
+  protected readonly ranges = computed(() => {
+    const type = this.query().type;
+    const price = { label: "Precio", min: "priceMin", max: "priceMax" } as const;
+    const year = { label: "Año", min: "yearMin", max: "yearMax" } as const;
+    if (type === "articulos-marinos") return [price];
+    if (type === "motores") {
+      return [
+        price,
+        year,
+        { label: "Potencia (HP)", min: "hpMin", max: "hpMax" } as const,
+        { label: "Horas", min: "hoursMin", max: "hoursMax" } as const,
+      ];
+    }
+    return [price, year, { label: "Eslora (ft)", min: "lengthMin", max: "lengthMax" } as const];
+  });
   protected readonly filtersOpen = signal(false);
 
   protected readonly validSection = computed(() => {
@@ -524,6 +545,10 @@ export class Search {
       yearMax: q.yearMax,
       lengthMin: q.lengthMin,
       lengthMax: q.lengthMax,
+      hpMin: q.hpMin,
+      hpMax: q.hpMax,
+      hoursMin: q.hoursMin,
+      hoursMax: q.hoursMax,
     };
   });
 
@@ -543,7 +568,7 @@ export class Search {
     const f = this.facets.data();
     const type = this.query().type;
     const filters: Array<{
-      key: "category" | "brand" | "boatType" | "state";
+      key: "category" | "brand" | "boatType" | "state" | "motorType" | "articleCategory";
       label: string;
       options: ReadonlyArray<FacetOption>;
     }> = [];
@@ -557,8 +582,15 @@ export class Search {
       });
       filters.push({ key: "brand", label: "Marca Embarcacion", options: f?.brands ?? [] });
       filters.push({ key: "boatType", label: "Tipo de Embarcacion", options: f?.boatTypes ?? [] });
-    } else {
+    } else if (type === "motores") {
+      filters.push({ key: "motorType", label: "Tipo (Motor)", options: f?.motorTypes ?? [] });
       filters.push({ key: "brand", label: "Marca", options: f?.brands ?? [] });
+    } else {
+      filters.push({
+        key: "articleCategory",
+        label: "Categoría (Artículos Marinos)",
+        options: f?.articleCategories ?? [],
+      });
     }
     filters.push({ key: "state", label: "Ubicación", options: f?.states ?? [] });
     return filters;

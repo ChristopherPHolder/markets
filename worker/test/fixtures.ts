@@ -11,6 +11,9 @@ INSERT INTO listings (id, slug, user_id, title, description, listing_type, categ
   (3, 'yamaha-3', 'u2', 'Motor Yamaha 150 HP', 'Motor fuera de borda', 'motores', 'motor', 200000, 'MXN', 'nuevo', 'Yamaha', NULL, 'Jalisco', NULL, 2024, NULL, '[]', '[]', 0, '2024-07-01T00:00:00.000Z'),
   (4, 'velero-4', 'u2', '1999 Velero Beneteau', 'Velero clasico', 'embarcaciones-venta', 'velero', NULL, NULL, 'usado', 'Beneteau', 'Velero', 'Yucatan', NULL, 1999, 32, '[]', '[]', 0, '2024-08-01T00:00:00.000Z');
 
+UPDATE listings SET horsepower = '150', engine_hours = 20, extra = '{"tipo":"Fuera de borda"}',
+  attachments = '["https://example.com/uploads/Ficha-Tecnica-F150.pdf"]' WHERE id = 3;
+
 INSERT INTO listings (id, slug, user_id, title, listing_type, category, status) VALUES
   (5, 'draft-5', 'u2', 'Borrador', 'embarcaciones-venta', 'lancha', 'draft');
 

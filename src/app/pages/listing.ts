@@ -139,6 +139,23 @@ const crumb = (label: string, query: ListingQuery): Crumb => ({
               </ul>
             </section>
           }
+
+          @if (attachments().length) {
+            <section class="block">
+              <h2>Ficha técnica</h2>
+              <ul class="attachments">
+                @for (file of attachments(); track file.url) {
+                  <li>
+                    <a [href]="file.url" target="_blank" rel="noopener noreferrer">
+                      <app-icon name="file" [size]="20" />
+                      <span class="file-name">{{ file.name }}</span>
+                      <span class="file-type">{{ file.type }}</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
         </article>
 
         <aside class="side">
@@ -421,6 +438,43 @@ const crumb = (label: string, query: ListingQuery): Crumb => ({
       color: var(--navy);
       font-size: 0.9375rem;
     }
+    .attachments {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .attachments a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--navy);
+      font-weight: 500;
+      font-size: 0.9375rem;
+      text-decoration: none;
+      transition:
+        border-color 0.15s,
+        background-color 0.15s;
+    }
+    .attachments a:hover {
+      border-color: var(--blue);
+      background: var(--section);
+    }
+    .file-name {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .file-type {
+      flex: none;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
     .tick {
       flex: none;
       display: grid;
@@ -687,6 +741,24 @@ export class ListingPage {
 
   protected readonly accountType = computed(
     () => ACCOUNT_TYPE_LABELS[this.data()?.seller.accountType ?? ""] ?? "",
+  );
+  /** Spec sheets, named after their file (`Ficha-Tecnica-IM22.pdf` → "Ficha Tecnica IM22"). */
+  protected readonly attachments = computed(() =>
+    (this.data()?.attachments ?? []).map((url) => {
+      const raw = url.split("/").pop() ?? "";
+      let file = raw;
+      try {
+        file = decodeURIComponent(raw);
+      } catch {
+        // Keep the raw segment if it isn't valid percent-encoding.
+      }
+      const dot = file.lastIndexOf(".");
+      return {
+        url,
+        name: (dot > 0 ? file.slice(0, dot) : file).replace(/[-_]+/g, " ").trim() || "Archivo",
+        type: dot > 0 ? file.slice(dot + 1).toUpperCase() : "",
+      };
+    }),
   );
   protected readonly sellerType = computed(() => this.data()?.seller.accountType ?? "");
   protected readonly category = computed(() => categoryLabel(this.data()?.category ?? ""));

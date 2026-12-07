@@ -40,6 +40,7 @@ export interface ListingRow {
   readonly horsepower: string | null;
   readonly equipment: string;
   readonly images: string;
+  readonly attachments: string;
   readonly thumbnail: string | null;
   readonly extra: string;
   readonly featured: number;
@@ -105,6 +106,7 @@ export const toListing = (row: ListingRow & SellerRow): Listing => ({
   horsepower: row.horsepower,
   equipment: parseJson<string[]>(row.equipment, []),
   images: parseJson<string[]>(row.images, []),
+  attachments: parseJson<string[]>(row.attachments, []),
   extra: parseJson<Record<string, string>>(row.extra, {}),
   views: row.views,
   seller: {
@@ -128,6 +130,13 @@ export const SUMMARY_COLUMNS =
  */
 const USD_TO_MXN = 18;
 const PRICE_MXN = `CASE l.currency WHEN 'USD' THEN l.price * ${USD_TO_MXN} ELSE l.price END`;
+
+// Motor and article attributes live in the `extra` JSON (as on the original site). Horsepower
+// is free text ("440 por motor"); SQLite's CAST reads its leading number.
+const MOTOR_TYPE = "json_extract(l.extra, '$.tipo')";
+const ARTICLE_CATEGORY = "json_extract(l.extra, '$.categoriaArticulo')";
+const HORSEPOWER = `CAST(COALESCE(NULLIF(l.horsepower, ''), json_extract(l.extra, '$.potencia')) AS REAL)`;
+const ENGINE_HOURS = `COALESCE(l.engine_hours, CAST(json_extract(l.extra, '$.horasMotor') AS REAL))`;
 
 const DEFAULT_PER_PAGE = 12;
 const MAX_PER_PAGE = 48;
@@ -165,6 +174,17 @@ const make = Effect.gen(function* () {
     if (query.yearMax !== undefined) clauses.push(sql`l.year <= ${query.yearMax}`);
     if (query.lengthMin !== undefined) clauses.push(sql`l.length_ft >= ${query.lengthMin}`);
     if (query.lengthMax !== undefined) clauses.push(sql`l.length_ft <= ${query.lengthMax}`);
+    if (query.motorType)
+      clauses.push(sql`${sql.literal(MOTOR_TYPE)} = ${query.motorType} COLLATE NOCASE`);
+    if (query.articleCategory) {
+      clauses.push(sql`${sql.literal(ARTICLE_CATEGORY)} = ${query.articleCategory} COLLATE NOCASE`);
+    }
+    if (query.hpMin !== undefined) clauses.push(sql`${sql.literal(HORSEPOWER)} >= ${query.hpMin}`);
+    if (query.hpMax !== undefined) clauses.push(sql`${sql.literal(HORSEPOWER)} <= ${query.hpMax}`);
+    if (query.hoursMin !== undefined)
+      clauses.push(sql`${sql.literal(ENGINE_HOURS)} >= ${query.hoursMin}`);
+    if (query.hoursMax !== undefined)
+      clauses.push(sql`${sql.literal(ENGINE_HOURS)} <= ${query.hoursMax}`);
     return sql.and(clauses);
   };
 
@@ -252,23 +272,34 @@ const make = Effect.gen(function* () {
   const facets = Effect.fn("ListingsRepo.facets")(function* () {
     const count = (column: string) =>
       sql<{ readonly value: string; readonly count: number }>`
-          SELECT ${sql.literal(column)} AS value, COUNT(*) AS count FROM listings
-          WHERE status = 'published' AND ${sql.literal(column)} IS NOT NULL AND ${sql.literal(column)} != ''
+          SELECT ${sql.literal(column)} AS value, COUNT(*) AS count FROM listings l
+          WHERE l.status = 'published' AND ${sql.literal(column)} IS NOT NULL AND ${sql.literal(column)} != ''
           GROUP BY ${sql.literal(column)} COLLATE NOCASE
           ORDER BY count DESC, value ASC`;
-    const [types, categories, brands, boatTypes, states, conditions, currencies] =
-      yield* Effect.all(
-        [
-          count("listing_type"),
-          count("category"),
-          count("brand"),
-          count("boat_type"),
-          count("state"),
-          count("condition"),
-          count("currency"),
-        ],
-        { concurrency: "unbounded" },
-      );
+    const [
+      types,
+      categories,
+      brands,
+      boatTypes,
+      states,
+      conditions,
+      currencies,
+      motorTypes,
+      articleCategories,
+    ] = yield* Effect.all(
+      [
+        count("listing_type"),
+        count("category"),
+        count("brand"),
+        count("boat_type"),
+        count("state"),
+        count("condition"),
+        count("currency"),
+        count(MOTOR_TYPE),
+        count(ARTICLE_CATEGORY),
+      ],
+      { concurrency: "unbounded" },
+    );
     const options = (
       rows: ReadonlyArray<{ readonly value: string; readonly count: number }>,
       label: (value: string) => string = (value) => value,
@@ -282,6 +313,8 @@ const make = Effect.gen(function* () {
       states: options(states),
       conditions: options(conditions, (v) => (v === "nuevo" ? "Nuevo" : "Usado")),
       currencies: options(currencies),
+      motorTypes: options(motorTypes),
+      articleCategories: options(articleCategories),
     } satisfies Facets;
   });
 

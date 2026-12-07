@@ -8,7 +8,7 @@ let dispose: () => Promise<void>;
 
 beforeAll(async () => {
   const db = await createTestDb({
-    migrations: (f) => f.startsWith("0001_"),
+    migrations: (f) => !f.startsWith("0002_"),
     fixtures: `${FIXTURES}
       INSERT INTO users (id, slug, name, account_type) VALUES ('u4', 'sin-anuncios', 'Sin Anuncios', 'particular');
       INSERT INTO users (id, slug, name, account_type) VALUES ('u5', 'solo-borrador', 'Solo Borrador', 'particular');
