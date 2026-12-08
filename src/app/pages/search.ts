@@ -18,6 +18,7 @@ import { apiResource } from "../core/api-resource";
 import { formatNumber } from "../core/format";
 import { injectResponseStatus } from "../core/response-status";
 import { paramsFromQuery, queryFromParams, SECTION_FILTERS } from "../core/search-params";
+import { lockScrollWhile } from "../core/scroll-lock";
 import { Seo } from "../core/seo";
 import { Breadcrumbs, type Crumb } from "../ui/breadcrumbs";
 import { Icon } from "../ui/icon";
@@ -61,6 +62,7 @@ type Draft = Pick<
   selector: "app-search",
   imports: [RouterLink, FormsModule, Breadcrumbs, Icon, ListingCard, Pagination],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { "(document:keydown.escape)": "filtersOpen.set(false)" },
   template: `
     <div class="page-band">
       <div class="container">
@@ -339,8 +341,14 @@ type Draft = Pick<
     }
     .close {
       display: none;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      margin: -12px -12px -12px 0;
       background: none;
       border: 0;
+      color: var(--navy);
       cursor: pointer;
     }
     fieldset {
@@ -488,12 +496,20 @@ type Draft = Pick<
         z-index: 60;
         width: min(340px, 90vw);
         max-height: none;
+        overscroll-behavior: contain;
+        padding-bottom: calc(22px + env(safe-area-inset-bottom));
         border-radius: 0;
         transform: translateX(-100%);
-        transition: transform 0.2s;
+        /* Hidden once slid out, so its fields can't be reached with Tab. */
+        visibility: hidden;
+        transition:
+          transform 0.2s,
+          visibility 0s 0.2s;
       }
       .filters.open {
         transform: none;
+        visibility: visible;
+        transition: transform 0.2s;
       }
       .close,
       .filters-toggle {
@@ -669,6 +685,7 @@ export class Search {
   });
 
   constructor() {
+    lockScrollWhile(this.filtersOpen);
     effect(() => {
       if (!this.validSection()) {
         this.setStatus(404);
