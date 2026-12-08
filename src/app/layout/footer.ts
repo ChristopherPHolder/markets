@@ -40,7 +40,7 @@ import { Icon } from "../ui/icon";
         </div>
 
         <nav aria-label="Páginas frecuentes">
-          <h2>Paginas Frequentes</h2>
+          <h2>Páginas frecuentes</h2>
           <ul>
             @for (link of pages; track link.path) {
               <li><a [routerLink]="link.path">{{ link.label }}</a></li>
@@ -59,7 +59,7 @@ import { Icon } from "../ui/icon";
         </nav>
 
         <div>
-          <h2>Newest Listings</h2>
+          <h2>Lo más reciente</h2>
           <ul class="newest">
             @for (item of newest.data()?.items ?? []; track item.id) {
               <li>
