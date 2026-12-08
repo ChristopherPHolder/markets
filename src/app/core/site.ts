@@ -46,6 +46,7 @@ export const FOOTER_PAGES: ReadonlyArray<NavLink> = [
   { label: "Términos y Condiciones | Aviso de Privacidad", path: "/terminos-aviso" },
   { label: "Panel", path: "/panel" },
   { label: "Login y Registro", path: "/login-and-register" },
+  { label: "Anúnciate en nuestro banner", path: "/contacto-banner" },
 ];
 
 export const FOOTER_CATEGORIES: ReadonlyArray<NavLink> = [

@@ -57,6 +57,14 @@ describe("listings", () => {
     expect((await get("/api/listings?seller=juan-perez")).body.total).toBe(2);
   });
 
+  it("filters by sale status", async () => {
+    expect(
+      (await get("/api/listings?saleStatus=vendido")).body.items.map((l: any) => l.slug),
+    ).toEqual(["azimut-2"]);
+    expect((await get("/api/listings?saleStatus=en-venta")).body.total).toBe(2);
+    expect((await get("/api/listings?saleStatus=otro")).status).toBe(400);
+  });
+
   it("sorts USD and MXN prices together", async () => {
     // 85,000 USD (~1.5M MXN) sits between 200,000 MXN and 9.5M MXN.
     const { body } = await get("/api/listings?sort=price-desc");

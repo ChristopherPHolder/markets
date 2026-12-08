@@ -164,6 +164,8 @@ export const ListingQuery = Schema.Struct({
   boatType: Schema.optional(Schema.String),
   state: Schema.optional(Schema.String),
   condition: Schema.optional(Condition),
+  /** "en-venta" or "vendido" (the original's `tipo-de-oferta`). */
+  saleStatus: Schema.optional(SaleStatus),
   currency: Schema.optional(Currency),
   seller: Schema.optional(Schema.String),
   featured: Schema.optional(Schema.Literals(["true", "false"])),

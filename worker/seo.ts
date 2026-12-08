@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { LANDING_PAGES } from "../shared/landing-pages";
 import { DatabaseLive } from "./db";
 import { type SitemapEntry, SitemapRepo } from "./repos/sitemap";
 
@@ -9,9 +10,11 @@ const STATIC_PATHS = [
   "/clasificados/embarcaciones-venta",
   "/clasificados/motores",
   "/clasificados/articulos-marinos",
+  ...LANDING_PAGES.map((page) => `/${page.slug}`),
   "/brokers",
   "/blog",
   "/contacto",
+  "/contacto-banner",
   "/terminos-aviso",
 ];
 

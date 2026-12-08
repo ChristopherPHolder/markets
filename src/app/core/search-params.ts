@@ -5,6 +5,7 @@ import {
   Currency,
   ListingSort,
   ListingType,
+  SaleStatus,
   type ListingQuery,
 } from "../../../shared/domain";
 
@@ -21,6 +22,7 @@ const KEYS = {
   boatType: "tipo",
   state: "ubicacion",
   condition: "condicion",
+  saleStatus: "tipo-de-oferta",
   currency: "divisa",
   seller: "vendedor",
   featured: "destacados",
@@ -84,6 +86,7 @@ export function queryFromParams(params: Params): ListingQuery {
     boatType: get("boatType"),
     state: get("state"),
     condition: literal(Condition, get("condition")),
+    saleStatus: literal(SaleStatus, get("saleStatus")),
     currency: literal(Currency, get("currency")),
     seller: get("seller"),
     motorType: get("motorType"),
