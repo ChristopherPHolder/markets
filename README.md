@@ -20,6 +20,11 @@ migrations/  D1 migrations (schema and data import)
 
 ## Server-side rendering
 
+`RENDER_MODE` in `wrangler.jsonc` picks how pages are rendered:
+
+- `client` (the default): the Worker serves the HTML shell and the browser renders the page. Use this on the free Workers plan, which allows 10 ms of CPU per request; a server render takes far more (around 80 ms on a cold isolate), so pages would fail with error 1102.
+- `server`: the Worker server-renders every page, as described below. This needs Workers Paid. The server renderer is loaded on demand, so in `client` mode it never runs.
+
 - `worker/index.ts` routes `/api/*` to the Effect handler and everything else to `worker/ssr.ts`.
 - `worker/ssr.ts` renders `src/main.server.ts` with `@angular/platform-server` into the client build's `index.html` shell.
 - During SSR the frontend's Effect `HttpApiClient` (`src/app/core/api.ts`) calls the API in-process, forwarding cookies. GET responses go into `TransferState` so the browser doesn't refetch while hydrating.

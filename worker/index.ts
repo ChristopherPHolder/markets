@@ -2,7 +2,7 @@ import { handleApi } from "./api";
 import { handleMedia, MEDIA_PATH, type MediaEnv } from "./media";
 import { handleLegacyRedirect } from "./redirects";
 import { handleRobots, handleSitemap } from "./seo";
-import { handlePage } from "./ssr";
+import { handleShell, serverRendering } from "./shell";
 
 /** In dev, Vite serves modules (`/@vite/client`, `/src/main.ts`, ...) through the assets binding. */
 const isViteDevRequest = (pathname: string) =>
@@ -13,7 +13,7 @@ const isViteDevRequest = (pathname: string) =>
   /\.[a-z0-9]+$/i.test(pathname);
 
 export default {
-  fetch(request, env) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
       return handleApi(request, env);
@@ -28,6 +28,9 @@ export default {
     }
     const redirect = handleLegacyRedirect(url);
     if (redirect) return redirect;
+    if (!serverRendering(env)) return handleShell(request, env);
+    // Loaded on demand: the server renderer is most of the bundle.
+    const { handlePage } = await import("./ssr");
     return handlePage(request, env, (req) => handleApi(req, env));
   },
 } satisfies ExportedHandler<Env>;
