@@ -8,6 +8,7 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
+import { lockScrollWhile } from "../core/scroll-lock";
 import { Icon } from "./icon";
 
 /** Listing photo gallery: main image with arrows and counter, thumbnails and a lightbox. */
@@ -214,6 +215,7 @@ import { Icon } from "./icon";
     .lightbox img {
       max-width: min(92vw, 1600px);
       max-height: 86vh;
+      max-height: 86dvh;
       object-fit: contain;
     }
     .lightbox .close {
@@ -262,6 +264,7 @@ export class Gallery {
   private readonly thumbs = viewChild<ElementRef<HTMLElement>>("thumbs");
 
   constructor() {
+    lockScrollWhile(this.open);
     // Start over when the listing (and so the image list) changes.
     effect(() => {
       this.images();
