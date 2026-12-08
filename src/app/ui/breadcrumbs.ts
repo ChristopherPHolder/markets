@@ -54,6 +54,21 @@ export interface Crumb {
     span[aria-current] {
       color: var(--yellow);
     }
+    /* One line that scrolls sideways: a listing's trail wrapped to five lines on phones. */
+    @media (max-width: 760px) {
+      ol {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: none;
+      }
+      ol::-webkit-scrollbar {
+        display: none;
+      }
+      li {
+        flex: none;
+      }
+    }
   `,
 })
 export class Breadcrumbs {
