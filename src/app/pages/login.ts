@@ -232,7 +232,10 @@ const ACCOUNT_TYPES: ReadonlyArray<{ value: AccountType; label: string }> = [
   styles: `
     .hero {
       display: grid;
-      justify-items: center;
+      /* An explicit column: an auto one grows to the form's content and pushes the card
+         off narrow screens. */
+      grid-template-columns: minmax(0, 384px);
+      justify-content: center;
       padding: 48px 16px 64px;
       background:
         linear-gradient(rgb(18 37 98 / 0.55), rgb(18 37 98 / 0.55)),
@@ -240,7 +243,7 @@ const ACCOUNT_TYPES: ReadonlyArray<{ value: AccountType; label: string }> = [
       min-height: 640px;
     }
     .card {
-      width: min(100%, 384px);
+      width: 100%;
       align-self: start;
       background: #fff;
       border-radius: 8px;
