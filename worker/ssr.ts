@@ -1,24 +1,5 @@
 import { render } from "../src/main.server";
-
-let cachedShell: Promise<string> | undefined;
-
-/**
- * The HTML shell is the client build's `index.html` (with hashed asset URLs), read from the
- * assets binding. Cached per isolate in production; re-read in dev so Vite's transforms apply.
- */
-function loadShell(env: Env, origin: string): Promise<string> {
-  const load = () =>
-    env.ASSETS.fetch(new Request(new URL("/", origin))).then((res) => {
-      if (!res.ok) throw new Error(`Failed to load HTML shell: ${res.status}`);
-      return res.text();
-    });
-  if (import.meta.env.DEV) return load();
-  cachedShell ??= load().catch((error: unknown) => {
-    cachedShell = undefined;
-    throw error;
-  });
-  return cachedShell;
-}
+import { loadShell } from "./shell";
 
 /** Server-render the Angular app for a page request. */
 export async function handlePage(
