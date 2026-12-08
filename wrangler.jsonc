@@ -20,6 +20,14 @@
   ],
   // Photos uploaded from the seller panel, served by the Worker at /media/<key>.
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "markets-media" }],
+  "vars": {
+    // Contact form messages are emailed here (once email is set up; see "Email" in the README).
+    "CONTACT_EMAIL": "contacto.mexicomarino@gmail.com",
+  },
+  // Email (password resets, notifications) goes through Cloudflare Email Service. Once the
+  // sending domain is onboarded, add the binding and the sender:
+  //   "send_email": [{ "name": "EMAIL" }],
+  //   and "MAIL_FROM": "no-reply@<your domain>" under "vars".
   "observability": {
     "enabled": true,
   },

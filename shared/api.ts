@@ -7,6 +7,7 @@ import {
   EditableListing,
   InboxMessage,
   Facets,
+  ForgotPasswordInput,
   Listing,
   ListingPage,
   ListingQuery,
@@ -23,6 +24,7 @@ import {
   Post,
   PostSummary,
   RegisterInput,
+  ResetPasswordInput,
   SaleStatus,
   SavedListing,
   SessionUser,
@@ -151,6 +153,21 @@ export class AuthApi extends HttpApiGroup.make("auth")
     }),
   )
   .add(HttpApiEndpoint.post("logout", "/auth/logout", { success: HttpApiSchema.NoContent }))
+  .add(
+    // Always 204, whether or not the email has an account, so it can't be used to probe.
+    HttpApiEndpoint.post("forgotPassword", "/auth/forgot-password", {
+      payload: ForgotPasswordInput,
+      success: HttpApiSchema.NoContent,
+    }),
+  )
+  .add(
+    // Sets the new password, signs out every session and signs in here.
+    HttpApiEndpoint.post("resetPassword", "/auth/reset-password", {
+      payload: ResetPasswordInput,
+      success: SessionUser,
+      error: InvalidInput,
+    }),
+  )
   .add(
     // The signed-in user, or null. Never 401, so pages can ask without handling an error.
     HttpApiEndpoint.get("me", "/auth/me", { success: Schema.NullOr(SessionUser) }),

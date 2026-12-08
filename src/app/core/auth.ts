@@ -1,5 +1,10 @@
 import { computed, inject, Injectable, linkedSignal } from "@angular/core";
-import type { LoginInput, RegisterInput, SessionUser } from "../../../shared/domain";
+import type {
+  LoginInput,
+  RegisterInput,
+  ResetPasswordInput,
+  SessionUser,
+} from "../../../shared/domain";
 import { Api } from "./api";
 import { apiResource } from "./api-resource";
 
@@ -28,6 +33,18 @@ export class Auth {
 
   async register(payload: RegisterInput): Promise<SessionUser> {
     const user = await this.api.run((client) => client.auth.register({ payload }));
+    this.user.set(user);
+    return user;
+  }
+
+  /** Email a reset link. Succeeds whether or not the email has an account. */
+  async forgotPassword(email: string): Promise<void> {
+    await this.api.run((client) => client.auth.forgotPassword({ payload: { email } }));
+  }
+
+  /** Set a new password from a reset link; this signs in. */
+  async resetPassword(payload: ResetPasswordInput): Promise<SessionUser> {
+    const user = await this.api.run((client) => client.auth.resetPassword({ payload }));
     this.user.set(user);
     return user;
   }

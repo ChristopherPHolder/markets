@@ -3,7 +3,9 @@ import { HttpServerRequest } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { MarketsApi } from "../../shared/api";
 import { Authentication, CurrentUser, sessionCookie } from "../../shared/auth";
-import { Conflict, Unauthorized } from "../../shared/domain";
+import { Conflict, InvalidInput, Unauthorized } from "../../shared/domain";
+import { passwordResetEmail } from "../emails";
+import { Mailer, requestOrigin } from "../mailer";
 import { AccountsRepo, SESSION_DAYS } from "../repos/accounts";
 import { hashPassword, newSessionToken, sessionId, verifyPassword } from "./crypto";
 
@@ -29,6 +31,7 @@ const currentToken = Effect.map(
 export const AuthLive = HttpApiBuilder.group(MarketsApi, "auth", (handlers) =>
   Effect.gen(function* () {
     const accounts = yield* AccountsRepo;
+    const mailer = yield* Mailer;
 
     const startSession = Effect.fn("auth.startSession")(function* (userId: string) {
       const token = newSessionToken();
@@ -87,6 +90,41 @@ export const AuthLive = HttpApiBuilder.group(MarketsApi, "auth", (handlers) =>
             maxAge: 0,
           });
         }).pipe(Effect.orDie),
+      )
+      .handle("forgotPassword", ({ payload }) =>
+        Effect.gen(function* () {
+          const found = yield* accounts.findByEmail(payload.email);
+          // Imported sellers have no email or password yet; there is nothing to reset.
+          if (Option.isNone(found) || !found.value.user.email) return;
+          const { user } = found.value;
+          const token = newSessionToken();
+          const issued = yield* accounts.createPasswordReset(
+            yield* promise(() => sessionId(token)),
+            user.id,
+          );
+          if (!issued) return;
+          const link = `${yield* requestOrigin}/recuperar-contrasena?token=${encodeURIComponent(token)}`;
+          yield* mailer.send(passwordResetEmail({ name: user.name, email: user.email }, link));
+        }).pipe(Effect.orDie),
+      )
+      .handle("resetPassword", ({ payload }) =>
+        Effect.gen(function* () {
+          const userId = yield* accounts
+            .consumePasswordReset(yield* promise(() => sessionId(payload.token)))
+            .pipe(Effect.orDie);
+          if (Option.isNone(userId)) {
+            return yield* Effect.fail(
+              new InvalidInput({
+                message: "El enlace para restablecer tu contraseña no es válido o ya venció.",
+              }),
+            );
+          }
+          const hash = yield* promise(() => hashPassword(payload.password));
+          // Signs out every session, wherever it is, then signs in here.
+          yield* accounts.setPassword(userId.value, hash, null).pipe(Effect.orDie);
+          yield* startSession(userId.value).pipe(Effect.orDie);
+          return yield* accounts.sessionUser(userId.value).pipe(Effect.orDie);
+        }),
       )
       .handle("me", () =>
         Effect.gen(function* () {

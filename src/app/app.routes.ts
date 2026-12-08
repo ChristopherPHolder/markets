@@ -25,6 +25,10 @@ export const routes: Routes = [
     loadComponent: () => import("./pages/login").then((m) => m.Login),
   },
   {
+    path: "recuperar-contrasena",
+    loadComponent: () => import("./pages/password-reset").then((m) => m.PasswordReset),
+  },
+  {
     path: "favoritos",
     loadComponent: () => import("./pages/favorites").then((m) => m.FavoritesPage),
   },

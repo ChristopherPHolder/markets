@@ -4,8 +4,12 @@ import type { InboxMessage, ListingMessageInput } from "../../shared/domain";
 
 interface SellerContactRow {
   readonly listingId: number;
+  readonly slug: string;
   readonly title: string;
   readonly sellerId: string;
+  readonly sellerName: string;
+  /** Null for imported sellers who haven't claimed their account. */
+  readonly email: string | null;
   readonly phone: string | null;
   readonly whatsapp: number;
 }
@@ -16,7 +20,8 @@ const make = Effect.gen(function* () {
 
   const sellerContact = Effect.fn("InboxRepo.sellerContact")(function* (slug: string) {
     const rows = yield* sql<SellerContactRow>`
-      SELECT l.id AS listing_id, l.title, u.id AS seller_id, u.phone, u.whatsapp
+      SELECT l.id AS listing_id, l.slug, l.title, u.id AS seller_id, u.name AS seller_name,
+        u.email, u.phone, u.whatsapp
       FROM listings l JOIN users u ON u.id = l.user_id
       WHERE l.slug = ${slug} AND l.status = 'published'`;
     return Option.fromNullishOr(rows[0]);

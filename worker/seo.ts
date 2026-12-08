@@ -19,7 +19,14 @@ const STATIC_PATHS = [
 ];
 
 /** Private or per-visitor pages that crawlers should skip. */
-const DISALLOWED_PATHS = ["/api/", "/panel", "/favoritos", "/comparar", "/login-and-register"];
+const DISALLOWED_PATHS = [
+  "/api/",
+  "/panel",
+  "/favoritos",
+  "/comparar",
+  "/login-and-register",
+  "/recuperar-contrasena",
+];
 
 /** Sitemaps change when listings do; a short cache keeps crawls cheap without going stale. */
 const SITEMAP_CACHE = "public, max-age=900";
