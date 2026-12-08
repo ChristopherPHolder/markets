@@ -1,4 +1,5 @@
 import type { Routes } from "@angular/router";
+import { LANDING_PAGES } from "../../shared/landing-pages";
 import { authGuard } from "./core/auth-guard";
 
 export const routes: Routes = [
@@ -56,6 +57,17 @@ export const routes: Routes = [
     ],
   },
   { path: "contacto", loadComponent: () => import("./pages/contact").then((m) => m.Contact) },
+  {
+    path: "contacto-banner",
+    data: { variant: "banner" },
+    loadComponent: () => import("./pages/contact").then((m) => m.Contact),
+  },
+  // SEO landing pages from the original site (`/yates-en-venta`, ...): search with fixed filters.
+  ...LANDING_PAGES.map((page) => ({
+    path: page.slug,
+    data: { landing: page.slug },
+    loadComponent: () => import("./pages/search").then((m) => m.Search),
+  })),
   // Blog posts live at the root (`/el-muelle-mas-largo-del-mundo`), like the original site.
   // Keep this after every fixed route.
   { path: ":slug", loadComponent: () => import("./pages/blog-post").then((m) => m.BlogPost) },

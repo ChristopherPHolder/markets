@@ -13,6 +13,7 @@ import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import type { FacetOption, ListingQuery, ListingSort } from "../../../shared/domain";
 import { categoryLabel, LISTING_TYPE_LABELS } from "../../../shared/labels";
+import { landingPage } from "../../../shared/landing-pages";
 import { apiResource } from "../core/api-resource";
 import { formatNumber } from "../core/format";
 import { injectResponseStatus } from "../core/response-status";
@@ -93,7 +94,7 @@ type Draft = Pick<
             />
           </div>
 
-          @if (!section()) {
+          @if (!fixed().type) {
             <div class="field">
               <label for="f-type">Tipo de Anuncio</label>
               <select
@@ -139,6 +140,21 @@ type Draft = Pick<
                   (click)="set('condition', c.value)"
                 >
                   {{ c.label }}
+                </button>
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Tipo de oferta</legend>
+            <div class="segmented">
+              @for (o of saleStatuses; track o.value) {
+                <button
+                  type="button"
+                  [class.active]="(query().saleStatus ?? '') === o.value"
+                  (click)="set('saleStatus', o.value)"
+                >
+                  {{ o.label }}
                 </button>
               }
             </div>
@@ -243,7 +259,15 @@ type Draft = Pick<
           </div>
         </div>
 
-        <h1>{{ total() }} Resultados <small>{{ heading() }}</small></h1>
+        @if (landingPage(); as lp) {
+          <header class="landing">
+            <span class="eyebrow">{{ lp.eyebrow }}</span>
+            <h1>{{ lp.title }} <small>{{ total() }} resultados</small></h1>
+            <p>{{ lp.description }}</p>
+          </header>
+        } @else {
+          <h1>{{ total() }} Resultados <small>{{ heading() }}</small></h1>
+        }
 
         @if (results.error()) {
           <p class="empty">No pudimos cargar los resultados. Intenta de nuevo.</p>
@@ -409,6 +433,15 @@ type Draft = Pick<
       color: var(--navy);
       font-size: 1.4rem;
     }
+    .landing {
+      margin-bottom: 20px;
+    }
+    .landing h1 {
+      margin: 6px 0 8px;
+    }
+    .landing p {
+      color: var(--muted);
+    }
     h1 small {
       margin-left: 8px;
       color: var(--blue);
@@ -491,6 +524,8 @@ type Draft = Pick<
 export class Search {
   /** Section from `/clasificados/:section` (embarcaciones-venta, motores, articulos-marinos). */
   readonly section = input<string>();
+  /** Route data on SEO landing pages (`/yates-en-venta`, ...): see `shared/landing-pages.ts`. */
+  readonly landing = input<string>();
 
   private readonly router = inject(Router);
   private readonly seo = inject(Seo);
@@ -502,6 +537,11 @@ export class Search {
     { value: "", label: "Todas" },
     { value: "nuevo", label: "Nuevo" },
     { value: "usado", label: "Usado" },
+  ] as const;
+  protected readonly saleStatuses = [
+    { value: "", label: "Todas" },
+    { value: "en-venta", label: "En venta" },
+    { value: "vendido", label: "Vendido" },
   ] as const;
   /** Min/max inputs; like the original, motors get power and hours instead of length. */
   protected readonly ranges = computed(() => {
@@ -526,10 +566,18 @@ export class Search {
     return s === undefined || s in SECTION_FILTERS;
   });
 
-  /** The effective query: URL filters plus the section's fixed filters. */
+  protected readonly landingPage = computed(() => landingPage(this.landing()));
+
+  /** Filters set by the path (a section or a landing page) rather than the query string. */
+  protected readonly fixed = computed<Partial<ListingQuery>>(() => ({
+    ...SECTION_FILTERS[this.section() ?? ""],
+    ...this.landingPage()?.filters,
+  }));
+
+  /** The effective query: URL filters plus the path's fixed filters. */
   protected readonly query = computed<ListingQuery>(() => ({
     ...queryFromParams(this.params()),
-    ...SECTION_FILTERS[this.section() ?? ""],
+    ...this.fixed(),
   }));
 
   protected readonly view = computed(() => (this.params()["vista"] === "lista" ? "list" : "card"));
@@ -597,9 +645,9 @@ export class Search {
   });
 
   protected readonly activeFilters = computed(() => {
-    const { sort: _sort, page: _page, perPage: _perPage, type, ...rest } = this.query();
-    const fromSection = this.section() !== undefined;
-    return Object.keys(rest).length + (type && !fromSection ? 1 : 0);
+    const { sort: _sort, page: _page, perPage: _perPage, ...rest } = this.query();
+    const fixed = this.fixed() as Record<string, unknown>;
+    return Object.keys(rest).filter((key) => !(key in fixed)).length;
   });
 
   protected readonly heading = computed(() => {
@@ -612,6 +660,8 @@ export class Search {
   protected readonly crumbs = computed<Crumb[]>(() => {
     const q = this.query();
     const crumbs: Crumb[] = [{ label: "Resultados de Busqueda", path: "/clasificados" }];
+    const lp = this.landingPage();
+    if (lp) return [...crumbs, { label: lp.title }];
     if (q.type)
       crumbs.push({ label: LISTING_TYPE_LABELS[q.type], path: `/clasificados/${q.type}` });
     if (q.category) crumbs.push({ label: categoryLabel(q.category) });
@@ -627,6 +677,16 @@ export class Search {
       }
       const q = this.query();
       const filtered = Object.keys(queryFromParams(this.params())).some((k) => k !== "page");
+      const lp = this.landingPage();
+      if (lp) {
+        this.seo.set({
+          title: lp.title,
+          description: lp.description,
+          path: `/${lp.slug}`,
+          noindex: filtered,
+        });
+        return;
+      }
       this.seo.set({
         title: this.heading() === "Venta Embarcaciones" ? "Resultados de Busqueda" : this.heading(),
         description: `${this.heading()} en México: ${this.results.data()?.total ?? ""} publicaciones de lanchas, yates, veleros, motores y artículos marinos.`,
@@ -647,10 +707,18 @@ export class Search {
   }
 
   private navigate(query: ListingQuery): void {
-    const params = paramsFromQuery(query);
-    // The section's fixed filter lives in the path, not the query string.
-    if (this.section()) delete params["tipo-de-anuncio"];
+    const fixed = Object.entries(this.fixed()) as Array<[keyof ListingQuery, unknown]>;
+    const keepsPath = fixed.every(([key, value]) => query[key] === value);
+    // A path's fixed filters live in the path, not the query string. Changing one of them
+    // leaves the section or landing page for the general search.
+    const params = paramsFromQuery(
+      keepsPath
+        ? (Object.fromEntries(
+            Object.entries(query).filter(([key]) => !fixed.some(([k]) => k === key)),
+          ) as ListingQuery)
+        : query,
+    );
     if (this.params()["vista"]) params["vista"] = this.params()["vista"];
-    void this.router.navigate([], { queryParams: params });
+    void this.router.navigate(keepsPath ? [] : ["/clasificados"], { queryParams: params });
   }
 }

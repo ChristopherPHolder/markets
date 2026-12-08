@@ -1,5 +1,6 @@
 import { handleApi } from "./api";
 import { handleMedia, MEDIA_PATH } from "./media";
+import { handleLegacyRedirect } from "./redirects";
 import { handleRobots, handleSitemap } from "./seo";
 import { handlePage } from "./ssr";
 
@@ -24,6 +25,8 @@ export default {
     if (import.meta.env.DEV && isViteDevRequest(url.pathname)) {
       return env.ASSETS.fetch(request);
     }
+    const redirect = handleLegacyRedirect(url);
+    if (redirect) return redirect;
     return handlePage(request, env, (req) => handleApi(req, env));
   },
 } satisfies ExportedHandler<Env>;

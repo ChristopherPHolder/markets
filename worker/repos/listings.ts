@@ -165,6 +165,7 @@ const make = Effect.gen(function* () {
     if (query.boatType) clauses.push(sql`l.boat_type = ${query.boatType} COLLATE NOCASE`);
     if (query.state) clauses.push(sql`l.state = ${query.state} COLLATE NOCASE`);
     if (query.condition) clauses.push(sql`l.condition = ${query.condition}`);
+    if (query.saleStatus) clauses.push(sql`l.sale_status = ${query.saleStatus}`);
     if (query.currency) clauses.push(sql`l.currency = ${query.currency}`);
     if (query.seller) clauses.push(sql`u.slug = ${query.seller}`);
     if (query.featured === "true") clauses.push(sql`l.featured = 1`);

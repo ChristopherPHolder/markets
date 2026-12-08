@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+import { LANDING_PAGES } from "../shared/landing-pages";
 import { handleRobots, handleSitemap } from "./seo";
 import { createTestDb } from "./test/d1";
 import { FIXTURES } from "./test/fixtures";
@@ -42,7 +43,10 @@ describe("sitemap.xml", () => {
         "https://example.mx/brokers",
         "https://example.mx/blog",
         "https://example.mx/contacto",
+        "https://example.mx/contacto-banner",
         "https://example.mx/terminos-aviso",
+        "https://example.mx/yates-en-venta",
+        "https://example.mx/lanchas-en-venta-yucatan",
         "https://example.mx/clasificado/sea-ray-1",
         "https://example.mx/clasificado/velero-4",
         "https://example.mx/user/marina-azul",
@@ -52,7 +56,7 @@ describe("sitemap.xml", () => {
         "https://example.mx/mercury-600",
       ]),
     );
-    expect(urls).toHaveLength(9 + 4 + 3 + 2);
+    expect(urls).toHaveLength(10 + LANDING_PAGES.length + 4 + 3 + 2);
     expect(new Set(urls).size).toBe(urls.length);
   });
 

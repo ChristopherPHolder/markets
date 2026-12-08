@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  type OnInit,
+  signal,
+} from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
 import type { ContactInput } from "../../../shared/domain";
@@ -11,6 +19,8 @@ import { Icon } from "../ui/icon";
 type Field = "name" | "email" | "message";
 type Status = "idle" | "sending" | "sent" | "error";
 
+const BANNER_SUBJECT = "Banner publicitario";
+
 /** Same rule as the `Email` schema in `shared/domain.ts`. */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -21,8 +31,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   template: `
     <section class="page-band">
       <div class="container">
-        <app-breadcrumbs [items]="[{ label: 'Contacto' }]" />
-        <h1>Contacto</h1>
+        <app-breadcrumbs [items]="[{ label: banner() ? 'Banner publicitario' : 'Contacto' }]" />
+        <h1>{{ banner() ? "Banner publicitario" : "Contacto" }}</h1>
       </div>
     </section>
 
@@ -30,11 +40,28 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       <div class="container layout">
         <aside class="info">
           <span class="eyebrow">Contactanos</span>
-          <h2>¡Con gusto <em>respondemos</em> cualquier duda!</h2>
-          <p class="lead">
-            Todo lo que necesitas saber para tu nueva embarcacion. Escríbenos y te responderemos lo
-            antes posible.
-          </p>
+          @if (banner()) {
+            <h2>¿Te gustaría <em>anunciarte</em> en México Marino?</h2>
+            <p class="lead">
+              Contamos con espacios publicitarios en el banner principal del sitio, ideales para:
+            </p>
+            <ul class="audience">
+              <li>Marinas</li>
+              <li>Servicios náuticos</li>
+              <li>Brokers</li>
+              <li>Marcas y productos relacionados con el mar</li>
+            </ul>
+            <p class="lead">
+              Aumenta tu visibilidad y llega a miles de usuarios interesados en el mundo náutico.
+              Escríbenos para conocer tarifas y disponibilidad.
+            </p>
+          } @else {
+            <h2>¡Con gusto <em>respondemos</em> cualquier duda!</h2>
+            <p class="lead">
+              Todo lo que necesitas saber para tu nueva embarcacion. Escríbenos y te responderemos
+              lo antes posible.
+            </p>
+          }
           <ul class="details">
             <li>
               <span class="ico"><app-icon name="phone" [size]="18" /></span>
@@ -205,6 +232,14 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       font-style: normal;
       color: var(--blue);
     }
+    .audience {
+      display: grid;
+      gap: 6px;
+      margin: 0 0 14px;
+      padding-left: 20px;
+      color: var(--navy);
+      font-weight: 500;
+    }
     .lead {
       margin: 0 0 28px;
       color: var(--muted);
@@ -338,8 +373,13 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     }
   `,
 })
-export class Contact {
+export class Contact implements OnInit {
+  /** Route data: the "Banner publicitario" variant at `/contacto-banner`. */
+  readonly variant = input<"banner">();
+  protected readonly banner = computed(() => this.variant() === "banner");
+
   private readonly api = inject(Api);
+  private readonly seo = inject(Seo);
   protected readonly site = SITE;
 
   protected readonly name = signal("");
@@ -378,8 +418,19 @@ export class Contact {
 
   private readonly valid = computed(() => Object.values(this.errors()).every((e) => !e));
 
-  constructor() {
-    inject(Seo).set({
+  /** Runs once route-data inputs are set (they aren't yet in the constructor). */
+  ngOnInit(): void {
+    if (this.banner()) {
+      this.subject.set(BANNER_SUBJECT);
+      this.seo.set({
+        title: "Banner publicitario",
+        description:
+          "Anúnciate en el banner principal de Mexico Marino: espacios publicitarios para marinas, servicios náuticos, brokers y marcas del mundo náutico.",
+        path: "/contacto-banner",
+      });
+      return;
+    }
+    this.seo.set({
       title: "Contacto",
       description: `Contáctanos: ${SITE.phone} · ${SITE.email}. Con gusto respondemos cualquier duda sobre comprar o vender tu embarcación en Mexico Marino.`,
       path: "/contacto",
@@ -438,6 +489,7 @@ export class Contact {
     for (const field of [this.name, this.email, this.phone, this.subject, this.message]) {
       field.set("");
     }
+    if (this.banner()) this.subject.set(BANNER_SUBJECT);
     this.touched.set(new Set());
     this.submitted.set(false);
     this.status.set("idle");
