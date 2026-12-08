@@ -34,6 +34,16 @@ migrations/  D1 migrations (schema and data import)
 - `/panel` is guarded by `authGuard`. Photos are resized to WebP in the browser, uploaded to R2 (`MEDIA` binding) and served by the Worker from `/media/*`.
 - Buyers' messages from listing pages land in the seller's inbox (`/panel/mensajes`). Seller phone numbers and emails are never rendered publicly; WhatsApp links are fetched on click.
 
+## Email
+
+- `worker/mailer.ts` sends through [Cloudflare Email Service](https://developers.cloudflare.com/email-service/) using a `send_email` binding named `EMAIL`. It sends:
+  - password reset links (`/recuperar-contrasena`)
+  - contact form messages, to `CONTACT_EMAIL`
+  - buyers' messages, to the seller, with Reply-To set to the buyer
+- Without the binding and `MAIL_FROM`, nothing is sent. In `vp dev`, the mail (reset links included) is logged to the console instead. In production, a warning is logged without the message body.
+- A failed send is logged and never fails the request. The message is still stored in D1.
+- Reset links: only the SHA-256 of the token is stored (`password_resets`). A link is single use and expires after an hour, and at most one is emailed per account every 2 minutes. Resetting signs out every session.
+
 ## Develop
 
 ```sh
@@ -54,7 +64,7 @@ vp preview       # serve the production build in workerd
 
 ## Deploy
 
-Once, create the D1 database (`wrangler d1 create markets`, then put its id in `wrangler.jsonc`) and the photo bucket (`wrangler r2 bucket create markets-media`). Then run:
+Once, create the D1 database (`wrangler d1 create markets`, then put its id in `wrangler.jsonc`) and the photo bucket (`wrangler r2 bucket create markets-media`). To send email, onboard the sending domain to Email Service, then add `"send_email": [{ "name": "EMAIL" }]` and a `MAIL_FROM` var (e.g. `no-reply@mexicomarino.com`) to `wrangler.jsonc`. Then run:
 
 ```sh
 pnpm deploy      # build, apply remote migrations, wrangler deploy

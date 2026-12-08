@@ -5,6 +5,8 @@ import { MarketsApi } from "../shared/api";
 import { NotFound } from "../shared/domain";
 import { AuthenticationLive, AuthLive } from "./auth/live";
 import { DatabaseLive } from "./db";
+import { contactEmail, listingMessageEmail } from "./emails";
+import { Mailer, type MailEnv, requestOrigin } from "./mailer";
 import { Media } from "./media";
 import { PanelLive } from "./panel";
 import { SellerListingsRepo } from "./repos/seller-listings";
@@ -38,6 +40,7 @@ const ListingsLive = HttpApiBuilder.group(MarketsApi, "listings", (handlers) =>
   Effect.gen(function* () {
     const listings = yield* ListingsRepo;
     const inbox = yield* InboxRepo;
+    const mailer = yield* Mailer;
     const notFound = () => new NotFound({ message: "Publicación no encontrada" });
     return handlers
       .handle("search", ({ query }) => listings.search(query).pipe(Effect.orDie))
@@ -63,6 +66,18 @@ const ListingsLive = HttpApiBuilder.group(MarketsApi, "listings", (handlers) =>
           const target = yield* inbox.sellerContact(params.slug).pipe(Effect.orDie);
           if (Option.isNone(target)) return yield* Effect.fail(notFound());
           yield* inbox.send(target.value, payload).pipe(Effect.orDie);
+          const { email, sellerName, title, slug } = target.value;
+          if (email) {
+            const origin = yield* requestOrigin;
+            yield* mailer.send(
+              listingMessageEmail(
+                { name: sellerName, email },
+                { title, url: `${origin}/clasificado/${slug}` },
+                payload,
+                `${origin}/panel/mensajes`,
+              ),
+            );
+          }
         }),
       )
       .handle("whatsapp", ({ params }) =>
@@ -114,8 +129,12 @@ const PostsLive = HttpApiBuilder.group(MarketsApi, "posts", (handlers) =>
 const ContactLive = HttpApiBuilder.group(MarketsApi, "contact", (handlers) =>
   Effect.gen(function* () {
     const messages = yield* MessagesRepo;
+    const mailer = yield* Mailer;
     return handlers.handle("send", ({ payload }) =>
-      messages.createContact(payload).pipe(Effect.orDie),
+      Effect.gen(function* () {
+        yield* messages.createContact(payload).pipe(Effect.orDie);
+        if (mailer.contactAddress) yield* mailer.send(contactEmail(mailer.contactAddress, payload));
+      }),
     );
   }),
 );
@@ -144,7 +163,11 @@ const makeHandler = (env: Env) =>
       ]),
       Layer.provide(AuthenticationLive),
       Layer.provide(ReposLive),
-      Layer.provide([DatabaseLive(env.DB), Media.layer(env.MEDIA)]),
+      Layer.provide([
+        DatabaseLive(env.DB),
+        Media.layer(env.MEDIA),
+        Mailer.layer(env as Env & MailEnv),
+      ]),
       Layer.provide(HttpServer.layerServices),
     ),
     { disableLogger: true },

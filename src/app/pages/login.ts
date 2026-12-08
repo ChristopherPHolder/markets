@@ -108,6 +108,7 @@ const ACCOUNT_TYPES: ReadonlyArray<{ value: AccountType; label: string }> = [
                   [(ngModel)]="password"
                 />
               </label>
+              <a class="forgot" routerLink="/recuperar-contrasena">¿Olvidaste la contraseña?</a>
               @if (error()) {
                 <p class="form-error" role="alert">{{ error() }}</p>
               }
@@ -340,6 +341,12 @@ const ACCOUNT_TYPES: ReadonlyArray<{ value: AccountType; label: string }> = [
     .check a {
       color: #d9a800;
       font-weight: 500;
+    }
+    .forgot {
+      justify-self: end;
+      margin-top: -4px;
+      font-size: 0.875rem;
+      color: var(--blue);
     }
     .switch {
       margin: 4px 0 0;

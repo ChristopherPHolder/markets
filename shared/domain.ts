@@ -411,6 +411,17 @@ export const LoginInput = Schema.Struct({
 });
 export type LoginInput = typeof LoginInput.Type;
 
+/** "¿Olvidaste la contraseña?": email a reset link if an account exists. */
+export const ForgotPasswordInput = Schema.Struct({ email: Email });
+export type ForgotPasswordInput = typeof ForgotPasswordInput.Type;
+
+/** Set a new password with the token from the reset link. */
+export const ResetPasswordInput = Schema.Struct({
+  token: Schema.String.pipe(Schema.check(Schema.isMinLength(1), Schema.isMaxLength(200))),
+  password: Schema.String.pipe(Schema.check(Schema.isMinLength(8), Schema.isMaxLength(200))),
+});
+export type ResetPasswordInput = typeof ResetPasswordInput.Type;
+
 /* ------------------------------------------------------------------------------------------------
  * Errors
  * ---------------------------------------------------------------------------------------------- */

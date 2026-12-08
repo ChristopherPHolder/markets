@@ -7,6 +7,12 @@ import { toBool } from "../db";
 /** How long a login lasts. */
 export const SESSION_DAYS = 30;
 
+/** How long a password reset link works. */
+export const RESET_MINUTES = 60;
+
+/** At most one reset email per account in this window, so the form can't flood an inbox. */
+export const RESET_COOLDOWN_MINUTES = 2;
+
 interface AccountRow {
   readonly id: string;
   readonly slug: string;
@@ -175,10 +181,51 @@ const make = Effect.gen(function* () {
   ) {
     yield* sql`UPDATE users SET password_hash = ${hash} WHERE id = ${userId}`;
     yield* sql`DELETE FROM sessions WHERE user_id = ${userId} AND id IS NOT ${keepSessionId}`;
+    yield* sql`DELETE FROM password_resets WHERE user_id = ${userId}`;
+  });
+
+  /** Store a reset token (by hash), unless one was issued moments ago. Returns false then. */
+  const createPasswordReset = Effect.fn("AccountsRepo.createPasswordReset")(function* (
+    id: string,
+    userId: string,
+  ) {
+    const now = Date.now();
+    const recent = yield* sql<{ n: number }>`
+      SELECT COUNT(*) AS n FROM password_resets
+      WHERE user_id = ${userId}
+        AND created_at > ${new Date(now - RESET_COOLDOWN_MINUTES * 60_000).toISOString()}`;
+    if ((recent[0]?.n ?? 0) > 0) return false;
+    yield* sql`DELETE FROM password_resets WHERE user_id = ${userId}`;
+    yield* sql`
+      INSERT INTO password_resets (id, user_id, expires_at, created_at)
+      VALUES (${id}, ${userId}, ${new Date(now + RESET_MINUTES * 60_000).toISOString()},
+        ${new Date(now).toISOString()})`;
+    return true;
+  });
+
+  /** Use up a reset token: the account it belongs to, if it's still valid. */
+  const consumePasswordReset = Effect.fn("AccountsRepo.consumePasswordReset")(function* (
+    id: string,
+  ) {
+    const rows = yield* sql<{ userId: string }>`
+      DELETE FROM password_resets
+      WHERE id = ${id} AND expires_at > ${new Date().toISOString()}
+      RETURNING user_id`;
+    return Option.fromNullishOr(rows[0]?.userId);
+  });
+
+  /** The account's public user, by id. */
+  const sessionUser = Effect.fn("AccountsRepo.sessionUser")(function* (userId: string) {
+    const rows = yield* sql<AccountRow>`
+      SELECT ${sql.literal(ACCOUNT_COLUMNS)}, NULL AS password_hash FROM users u WHERE u.id = ${userId}`;
+    return toSessionUser(rows[0]!);
   });
 
   return {
     findByEmail,
+    createPasswordReset,
+    consumePasswordReset,
+    sessionUser,
     create,
     createSession,
     userForSession,
