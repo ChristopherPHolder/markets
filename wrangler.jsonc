@@ -13,13 +13,14 @@
     {
       "binding": "DB",
       "database_name": "markets",
-      // Replace with the id from `wrangler d1 create markets` before deploying.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "64d9be6f-fb3d-438f-a5dd-07fb92f47187",
       "migrations_dir": "migrations",
     },
   ],
-  // Photos uploaded from the seller panel, served by the Worker at /media/<key>.
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "markets-media" }],
+  // Photos uploaded from the seller panel, served by the Worker at /media/<key>. Optional:
+  // without it, photo uploads are refused. Once R2 is enabled on the account, create the
+  // bucket (`wrangler r2 bucket create markets-media`) and add:
+  //   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "markets-media" }],
   "vars": {
     // Contact form messages are emailed here (once email is set up; see "Email" in the README).
     "CONTACT_EMAIL": "contacto.mexicomarino@gmail.com",

@@ -2,6 +2,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getPlatformProxy } from "wrangler";
+import type { MediaEnv } from "../media";
 
 const MIGRATIONS_DIR = join(import.meta.dirname, "../../migrations");
 
@@ -54,7 +55,7 @@ export async function createTestDb(
     }),
   );
   writeFileSync(join(dir, ".dev.vars"), "");
-  const proxy = await getPlatformProxy<Env>({
+  const proxy = await getPlatformProxy<Env & Required<MediaEnv>>({
     configPath: join(dir, "wrangler.json"),
     persist: false,
   });
