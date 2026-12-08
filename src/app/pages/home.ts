@@ -335,15 +335,36 @@ const RECENT_TABS: ReadonlyArray<RecentTab> = [
         width: 100%;
         border-radius: var(--radius-sm);
       }
+      /* One row per section that scrolls sideways, instead of a column of full-width cards
+         (that made the page ~19,000px tall on phones). The next card peeks in at the edge. */
       .grid-4,
       .grid-5 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: 45%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 16px;
+        margin-inline: -16px;
+        padding: 4px 16px 12px;
+        scrollbar-width: none;
+      }
+      .grid-4::-webkit-scrollbar,
+      .grid-5::-webkit-scrollbar {
+        display: none;
+      }
+      .grid > * {
+        scroll-snap-align: start;
+      }
+      .center {
+        margin-top: 24px;
       }
     }
     @media (max-width: 480px) {
       .grid-4,
       .grid-5 {
-        grid-template-columns: 1fr;
+        grid-auto-columns: 82%;
       }
       .cta-band .btn {
         white-space: normal;
