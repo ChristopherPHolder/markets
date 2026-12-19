@@ -1,4 +1,5 @@
 import { Context, Schema } from "effect";
+import { MAX_PHOTOS } from "./limits";
 import { HttpApiMiddleware, HttpApiSecurity } from "effect/http-api";
 import {
   Category,
@@ -29,10 +30,7 @@ import {
  * seller who made it, and only they can change it.
  */
 
-/** Most photos on one listing, horse or product. */
-export const MAX_PHOTOS = 12;
-/** Largest photo the upload endpoint takes. The browser resizes to 1600 px JPEG first. */
-export const MAX_UPLOAD_BYTES = 600 * 1024;
+export { MAX_PHOTOS, MAX_UPLOAD_BYTES } from "./limits";
 /** Where uploaded photos are served from: `/api/uploads/<id>`. */
 export const UPLOADS_PATH = "/api/uploads/";
 

@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
-import { type CompareItem, MAX_COMPARE } from "../../../shared/buyers";
+import type { CompareItem } from "../../../shared/buyers";
+import { MAX_COMPARE } from "../../../shared/limits";
 import { convert } from "../../../shared/currency";
 import { breedName } from "../../../shared/vocabulary";
 import { apiResource } from "../core/api-resource";

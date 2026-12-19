@@ -10,7 +10,8 @@ import {
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
-import { type EnquiryThread, MAX_MESSAGE } from "../../../../shared/buyers";
+import type { EnquiryThread } from "../../../../shared/buyers";
+import { MAX_MESSAGE } from "../../../../shared/limits";
 import { Api } from "../../core/api";
 import { apiResource } from "../../core/api-resource";
 import { SizedPipe } from "../../core/image";

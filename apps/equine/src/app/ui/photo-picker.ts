@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, model, signal } from "@angular/core";
-import { MAX_PHOTOS } from "../../../shared/account";
+import { MAX_PHOTOS } from "../../../shared/limits";
 import { Api } from "../core/api";
 import { SizedPipe } from "../core/image";
 import { resizePhoto } from "../core/photos";

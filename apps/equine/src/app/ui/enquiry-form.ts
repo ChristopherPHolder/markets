@@ -9,7 +9,8 @@ import {
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router, RouterLink } from "@angular/router";
-import { type EnquiryKind, type EnquirySent, MAX_MESSAGE } from "../../../shared/buyers";
+import type { EnquiryKind, EnquirySent } from "../../../shared/buyers";
+import { MAX_MESSAGE } from "../../../shared/limits";
 import { Api } from "../core/api";
 import { Auth, errorTag } from "../core/auth";
 import { I18n } from "../i18n/i18n";
