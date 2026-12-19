@@ -8,7 +8,7 @@ import { I18n } from "../../i18n/i18n";
 
 /**
  * The store being shown, shared by the store layout and its tabs. Provided by the layout,
- * so it reads the layout's route (`/sellers/:slug`).
+ * so it reads the layout's route (`/stables/:slug`).
  */
 @Injectable()
 export class StoreContext {
@@ -23,8 +23,8 @@ export class StoreContext {
   });
   readonly missing = computed(() => isNotFound(this.store.error()));
 
-  /** A path inside the store: `path("horses", "ramira")` → `/de/sellers/heidetal/horses/ramira`. */
+  /** A path inside the store: `path("horses", "ramira")` → `/de/stables/heidetal/horses/ramira`. */
   path(...segments: ReadonlyArray<string>): string {
-    return this.i18n.path("sellers", this.slug(), ...segments);
+    return this.i18n.path("stables", this.slug(), ...segments);
   }
 }

@@ -25,7 +25,7 @@ import { I18n } from "../i18n/i18n";
           }
         </p>
         <h3>
-          <a [routerLink]="i18n.path('sellers', seller(), 'news', p.slug)">{{ p.title }}</a>
+          <a [routerLink]="i18n.path('stables', seller(), 'news', p.slug)">{{ p.title }}</a>
         </h3>
         <p class="excerpt">{{ p.excerpt }}</p>
       </div>

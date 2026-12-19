@@ -61,6 +61,7 @@ export class I18n {
   private readonly dates = new Intl.DateTimeFormat(this.tag, { dateStyle: "medium" });
   private readonly months = new Intl.DateTimeFormat(this.tag, { month: "long", year: "numeric" });
   private readonly money = new Map<Currency, Intl.NumberFormat>();
+  private readonly cents = new Map<Currency, Intl.NumberFormat>();
 
   constructor() {
     this.document.documentElement.lang = this.locale;
@@ -85,6 +86,22 @@ export class I18n {
     return format.format(amount);
   }
 
+  /** An exact amount, with cents when it has any: "€24.90", "€1,450". For the village. */
+  amount(amount: number, currency: Currency = "EUR"): string {
+    if (Number.isInteger(amount)) return this.price(amount, currency);
+    let format = this.cents.get(currency);
+    if (!format) {
+      format = new Intl.NumberFormat(this.tag, {
+        style: "currency",
+        currency,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+      this.cents.set(currency, format);
+    }
+    return format.format(amount);
+  }
+
   /**
    * The price in the visitor's currency, when it differs from the seller's: "≈ £10,050".
    * Undefined when there is nothing to convert.
@@ -96,6 +113,13 @@ export class I18n {
     // Round to 2–3 significant figures: the rate is only indicative.
     const magnitude = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(value, 1))) - 2);
     return `≈ ${this.price(Math.round(value / magnitude) * magnitude, target)}`;
+  }
+
+  /** A class height: 140 → "1.40 m" ("1,40 m" in German). */
+  jump(cm: number): string {
+    return this.m.common.metres(
+      new Intl.NumberFormat(this.tag, { minimumFractionDigits: 2 }).format(cm / 100),
+    );
   }
 
   height(cm: number): string {

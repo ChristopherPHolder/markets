@@ -14,20 +14,25 @@ import {
   BREEDS,
   type Category,
   CONDITIONS,
-  DISCIPLINES,
-  LEVELS,
+  JUMP_HEIGHTS,
+  LEVEL_BANDS,
+  type LevelBand,
+  LIVING,
   SEXES,
   SORTS,
   SUITABILITIES,
+  TRAITS,
+  VEHICLE_TYPES,
 } from "../../../shared/vocabulary";
 import { apiResource } from "../core/api-resource";
 import { formText } from "../core/forms";
-import { hasFilters, parseSearch } from "../core/search-query";
+import { bandQuery, hasFilters, parseSearch } from "../core/search-query";
 import { Seo } from "../core/seo";
 import { I18n } from "../i18n/i18n";
 import { Icon } from "../ui/icon";
 import { ListingCard } from "../ui/listing-card";
 import { Pagination } from "../ui/pagination";
+import { VehicleIcon } from "../ui/vehicle-icon";
 
 interface Option {
   readonly value: string;
@@ -35,10 +40,14 @@ interface Option {
 }
 
 const AGES = Array.from({ length: 26 }, (_, i) => i);
+const CAPACITIES = [1, 2, 3, 4, 5, 6] as const;
+const THIS_YEAR = new Date().getUTCFullYear();
+const YEARS = Array.from({ length: 21 }, (_, i) => THIS_YEAR - i);
+const MILEAGES = [25_000, 50_000, 100_000, 150_000, 200_000, 300_000] as const;
 
 @Component({
   selector: "app-search",
-  imports: [RouterLink, Icon, ListingCard, Pagination],
+  imports: [RouterLink, Icon, ListingCard, Pagination, VehicleIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let query = this.query();
@@ -46,6 +55,7 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
     <div class="page-head">
       <div class="container">
         <h1>{{ m.categoryTitles[category()] }}</h1>
+        <p class="lead">{{ m.categoryLeads[category()] }}</p>
         <form class="searchbar q" role="search" (submit)="submitQ($event)">
           <label class="sr-only" for="search-q">{{ m.search.searchLabel }}</label>
           <input
@@ -60,6 +70,37 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
             <app-icon name="search" [size]="18" />
           </button>
         </form>
+        @if (horses) {
+          <nav class="quick" [attr.aria-label]="m.search.levelCompeted">
+            @for (b of bands; track b.slug) {
+              <a
+                class="pill"
+                [class.on]="band() === b.slug"
+                [attr.aria-current]="band() === b.slug ? 'true' : null"
+                [routerLink]="[]"
+                [queryParams]="bandParams(b.slug)"
+                queryParamsHandling="merge"
+                >{{ m.levelBands[b.slug] }}</a
+              >
+            }
+          </nav>
+        } @else {
+          <nav class="quick vehicles" [attr.aria-label]="m.search.vehicleType">
+            @for (v of vehicleTypes; track v) {
+              <a
+                class="vehicle"
+                [class.on]="query.vehicleType === v"
+                [attr.aria-current]="query.vehicleType === v ? 'true' : null"
+                [routerLink]="[]"
+                [queryParams]="{ vehicleType: query.vehicleType === v ? null : v, page: null }"
+                queryParamsHandling="merge"
+              >
+                <app-vehicle-icon [type]="v" [width]="72" />
+                <span>{{ m.vehicleTypes[v] }}</span>
+              </a>
+            }
+          </nav>
+        }
       </div>
     </div>
 
@@ -78,8 +119,37 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
         </button>
         <div class="fields" id="search-filters">
           @if (horses) {
+            <fieldset class="field">
+              <legend>{{ m.search.levelCompeted }}</legend>
+              <div class="range">
+                <select
+                  class="select"
+                  [attr.aria-label]="m.search.from"
+                  (change)="set('levelMin', $event)"
+                >
+                  <option value="">{{ m.search.from }}</option>
+                  @for (h of jumpHeights; track h) {
+                    <option [value]="h" [selected]="h === query.levelMin">
+                      {{ i18n.jump(h) }}
+                    </option>
+                  }
+                </select>
+                <select
+                  class="select"
+                  [attr.aria-label]="m.search.to"
+                  (change)="set('levelMax', $event)"
+                >
+                  <option value="">{{ m.search.to }}</option>
+                  @for (h of jumpHeights; track h) {
+                    <option [value]="h" [selected]="h === query.levelMax">
+                      {{ i18n.jump(h) }}
+                    </option>
+                  }
+                </select>
+              </div>
+            </fieldset>
             <label class="field">
-              <span>{{ m.search.breed }}</span>
+              <span>{{ m.search.studbook }}</span>
               <select class="select" (change)="set('breed', $event)">
                 <option value="">{{ m.common.any }}</option>
                 @for (b of breeds(); track b.value) {
@@ -90,15 +160,20 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
               </select>
             </label>
             <label class="field">
-              <span>{{ m.search.discipline }}</span>
-              <select class="select" (change)="set('discipline', $event)">
-                <option value="">{{ m.common.any }}</option>
-                @for (d of disciplines(); track d.value) {
-                  <option [value]="d.value" [selected]="d.value === query.discipline">
-                    {{ d.label }}
-                  </option>
+              <span>{{ m.search.sire }}</span>
+              <input
+                class="input"
+                type="search"
+                list="search-sires"
+                [placeholder]="m.search.sirePlaceholder"
+                [value]="query.sire ?? ''"
+                (change)="set('sire', $event)"
+              />
+              <datalist id="search-sires">
+                @for (s of sires(); track s) {
+                  <option [value]="s"></option>
                 }
-              </select>
+              </datalist>
             </label>
             <label class="field">
               <span>{{ m.search.sex }}</span>
@@ -163,6 +238,91 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
                 </select>
               </div>
             </fieldset>
+            <label class="field">
+              <span>{{ m.search.rider }}</span>
+              <select class="select" (change)="set('suitability', $event)">
+                <option value="">{{ m.common.any }}</option>
+                @for (s of suitabilities; track s) {
+                  <option [value]="s" [selected]="s === query.suitability">
+                    {{ m.suitabilities[s] }}
+                  </option>
+                }
+              </select>
+            </label>
+            <label class="field">
+              <span>{{ m.search.character }}</span>
+              <select class="select" (change)="set('trait', $event)">
+                <option value="">{{ m.common.any }}</option>
+                @for (t of traits; track t) {
+                  <option [value]="t" [selected]="t === query.trait">{{ m.traits[t] }}</option>
+                }
+              </select>
+            </label>
+          } @else {
+            <label class="field">
+              <span>{{ m.search.vehicleType }}</span>
+              <select class="select" (change)="set('vehicleType', $event)">
+                <option value="">{{ m.common.any }}</option>
+                @for (v of vehicleTypes; track v) {
+                  <option [value]="v" [selected]="v === query.vehicleType">
+                    {{ m.vehicleTypes[v] }}
+                  </option>
+                }
+              </select>
+            </label>
+            <label class="field">
+              <span>{{ m.search.capacity }}</span>
+              <select class="select" (change)="set('capacityMin', $event)">
+                <option value="">{{ m.common.any }}</option>
+                @for (n of capacities; track n) {
+                  <option [value]="n" [selected]="n === query.capacityMin">
+                    {{ m.search.capacityAtLeast(n) }}
+                  </option>
+                }
+              </select>
+            </label>
+            <label class="field">
+              <span>{{ m.search.living }}</span>
+              <select class="select" (change)="set('living', $event)">
+                <option value="">{{ m.common.any }}</option>
+                @for (l of livings; track l) {
+                  <option [value]="l" [selected]="l === query.living">{{ m.living[l] }}</option>
+                }
+              </select>
+            </label>
+            <div class="range">
+              <label class="field">
+                <span>{{ m.search.yearMin }}</span>
+                <select class="select" (change)="set('yearMin', $event)">
+                  <option value="">{{ m.common.any }}</option>
+                  @for (y of years; track y) {
+                    <option [value]="y" [selected]="y === query.yearMin">{{ y }}</option>
+                  }
+                </select>
+              </label>
+              <label class="field">
+                <span>{{ m.search.mileageMax }}</span>
+                <select class="select" (change)="set('mileageMax', $event)">
+                  <option value="">{{ m.common.any }}</option>
+                  @for (km of mileages; track km) {
+                    <option [value]="km" [selected]="km === query.mileageMax">
+                      {{ i18n.number(km) }}
+                    </option>
+                  }
+                </select>
+              </label>
+            </div>
+            <label class="field">
+              <span>{{ m.search.condition }}</span>
+              <select class="select" (change)="set('condition', $event)">
+                <option value="">{{ m.common.any }}</option>
+                @for (c of conditions; track c) {
+                  <option [value]="c" [selected]="c === query.condition">
+                    {{ m.conditions[c] }}
+                  </option>
+                }
+              </select>
+            </label>
           }
 
           <fieldset class="field">
@@ -204,33 +364,13 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
           </label>
 
           @if (horses) {
-            <label class="field">
-              <span>{{ m.search.suitability }}</span>
-              <select class="select" (change)="set('suitability', $event)">
-                <option value="">{{ m.common.any }}</option>
-                @for (s of suitabilities; track s) {
-                  <option [value]="s" [selected]="s === query.suitability">
-                    {{ m.suitabilities[s] }}
-                  </option>
-                }
-              </select>
-            </label>
-            <label class="field">
-              <span>{{ m.search.level }}</span>
-              <select class="select" (change)="set('level', $event)">
-                <option value="">{{ m.common.any }}</option>
-                @for (l of levels; track l) {
-                  <option [value]="l" [selected]="l === query.level">{{ m.levels[l] }}</option>
-                }
-              </select>
-            </label>
             <label class="check">
               <input
                 type="checkbox"
-                [checked]="query.video === 'true'"
-                (change)="toggle('video', $event)"
+                [checked]="query.trial === 'true'"
+                (change)="toggle('trial', $event)"
               />
-              {{ m.search.withVideo }}
+              {{ m.search.withTrial }}
             </label>
             <label class="check">
               <input
@@ -240,17 +380,13 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
               />
               {{ m.search.withXrays }}
             </label>
-          } @else {
-            <label class="field">
-              <span>{{ m.search.condition }}</span>
-              <select class="select" (change)="set('condition', $event)">
-                <option value="">{{ m.common.any }}</option>
-                @for (c of conditions; track c) {
-                  <option [value]="c" [selected]="c === query.condition">
-                    {{ m.conditions[c] }}
-                  </option>
-                }
-              </select>
+            <label class="check">
+              <input
+                type="checkbox"
+                [checked]="query.video === 'true'"
+                (change)="toggle('video', $event)"
+              />
+              {{ m.search.withVideo }}
             </label>
           }
           <label class="check">
@@ -278,7 +414,7 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
           <label class="sort">
             <span>{{ m.search.sort }}</span>
             <select class="select" (change)="set('sort', $event)">
-              @for (s of sorts; track s) {
+              @for (s of sortsFor(); track s) {
                 <option
                   [value]="s === 'newest' ? '' : s"
                   [selected]="s === (query.sort ?? 'newest')"
@@ -319,6 +455,53 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
     .q {
       max-width: 680px;
       margin-block-start: 20px;
+    }
+    .quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-block-start: 18px;
+    }
+    .vehicles {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 10px;
+      padding-block-end: 4px;
+      scrollbar-width: thin;
+    }
+    .vehicle {
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+      flex: none;
+      min-width: 124px;
+      padding: 12px 14px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--card);
+      color: var(--ink-2);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      text-align: center;
+      transition:
+        border-color 0.2s,
+        color 0.2s,
+        background-color 0.2s;
+    }
+    .vehicle app-vehicle-icon {
+      color: var(--brand);
+    }
+    .vehicle:hover,
+    .vehicle.on {
+      border-color: var(--brand);
+      color: var(--ink);
+    }
+    .vehicle.on {
+      background: var(--brand);
+      color: #fff;
+    }
+    .vehicle.on app-vehicle-icon {
+      color: #fff;
     }
     .q > .btn {
       padding-inline: 16px;
@@ -465,10 +648,24 @@ export class Search {
   private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
 
   protected readonly sexes = SEXES;
-  protected readonly levels = LEVELS;
+  protected readonly bands = LEVEL_BANDS;
+  protected readonly jumpHeights = JUMP_HEIGHTS;
+  protected readonly traits = TRAITS;
+  protected readonly vehicleTypes = VEHICLE_TYPES;
+  protected readonly livings = LIVING;
+  protected readonly capacities = CAPACITIES;
+  protected readonly years = YEARS;
+  protected readonly mileages = MILEAGES;
   protected readonly suitabilities = SUITABILITIES;
   protected readonly conditions = CONDITIONS;
-  protected readonly sorts = SORTS;
+  /** Sorting by level only makes sense for horses. */
+  protected readonly sortsFor = computed(() =>
+    this.category() === "horses"
+      ? SORTS
+      : SORTS.filter(
+          (s) => s !== "level-desc" && s !== "age-asc" && s !== "age-desc" && s !== "height-desc",
+        ),
+  );
   protected readonly ages = AGES;
   /** On phones the filters fold away behind a button; on wide screens they are a sidebar. */
   protected readonly filtersOpen = signal(false);
@@ -497,11 +694,24 @@ export class Search {
       .sort((a, b) => a.label.localeCompare(b.label, this.i18n.locale));
   });
 
-  protected readonly disciplines = computed<ReadonlyArray<Option>>(() =>
-    DISCIPLINES.map((d) => ({ value: d, label: this.m.disciplines[d] })).sort((a, b) =>
-      a.label.localeCompare(b.label, this.i18n.locale),
-    ),
-  );
+  /** The level band the URL's level filters match exactly, if any. */
+  protected readonly band = computed<LevelBand | null>(() => {
+    const q = this.query();
+    for (const b of LEVEL_BANDS) {
+      const want = bandQuery(b.slug);
+      if (
+        q.levelMin === want.levelMin &&
+        q.levelMax === want.levelMax &&
+        q.ageMax === want.ageMax
+      ) {
+        return b.slug;
+      }
+    }
+    return null;
+  });
+
+  /** The most common sires among the horses for sale, offered as the sire field's suggestions. */
+  protected readonly sires = computed(() => (this.facets.data()?.sires ?? []).map((s) => s.value));
 
   /** Countries that have listings, by name in the page's language. */
   protected readonly countries = computed<ReadonlyArray<Option>>(() => {
@@ -539,6 +749,12 @@ export class Search {
         noindex: query.q !== undefined || (query.page ?? 1) > 1,
       });
     });
+  }
+
+  /** A band's link: set its filters, or clear them when it is already chosen. */
+  protected bandParams(band: LevelBand): Readonly<Record<string, number | null>> {
+    const clear = { levelMin: null, levelMax: null, ageMax: null, page: null };
+    return this.band() === band ? clear : { ...clear, ...bandQuery(band) };
   }
 
   protected set(key: string, event: Event): void {

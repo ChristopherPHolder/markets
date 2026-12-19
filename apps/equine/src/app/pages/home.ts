@@ -1,28 +1,32 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
-import { breedName, CATEGORIES, type Category } from "../../../shared/vocabulary";
-import { LOCALES } from "../../../shared/locales";
+import type { Facets } from "../../../shared/domain";
+import {
+  breedName,
+  LEVEL_BANDS,
+  LICENCES,
+  type LevelBand,
+  VEHICLE_TYPES,
+} from "../../../shared/vocabulary";
 import { apiResource } from "../core/api-resource";
 import { formText } from "../core/forms";
+import { bandQuery } from "../core/search-query";
 import { Seo } from "../core/seo";
-import { SHOWCASE, type ShowcasePhoto, srcset } from "../core/showcase";
+import { SHOWCASE, srcset } from "../core/showcase";
 import { flag, I18n } from "../i18n/i18n";
 import { headerOverPhoto } from "../layout/header-theme";
 import { Icon } from "../ui/icon";
 import { ListingCard } from "../ui/listing-card";
+import { ProductCard } from "../ui/product-card";
 import { StoreCard } from "../ui/store-card";
+import { VehicleIcon } from "../ui/vehicle-icon";
 
-/** The category tiles, in the order they are laid out (the first is the big one). */
-const TILES = [
-  { key: "horses", photo: SHOWCASE.horses },
-  { key: "tack", photo: SHOWCASE.tack },
-  { key: "transport", photo: SHOWCASE.transport },
-  { key: "property", photo: SHOWCASE.property },
-] as const satisfies ReadonlyArray<{ key: Category; photo: ShowcasePhoto }>;
+/** Budgets offered in the opening search, in the visitor's currency. */
+const BUDGETS = [10_000, 25_000, 50_000, 100_000, 250_000] as const;
 
 @Component({
   selector: "app-home",
-  imports: [RouterLink, Icon, ListingCard, StoreCard],
+  imports: [RouterLink, Icon, ListingCard, ProductCard, StoreCard, VehicleIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="hero under-header">
@@ -40,7 +44,7 @@ const TILES = [
         <p class="kicker">{{ m.home.kicker }}</p>
         <h1>{{ m.home.title }}</h1>
         <p class="lead">{{ m.home.lead }}</p>
-        <form class="searchbar" role="search" (submit)="search($event)">
+        <form class="searchbar finder" role="search" (submit)="search($event)">
           <label class="sr-only" for="home-q">{{ m.home.searchLabel }}</label>
           <input
             id="home-q"
@@ -49,10 +53,18 @@ const TILES = [
             type="search"
             [placeholder]="m.home.searchPlaceholder"
           />
-          <label class="sr-only" for="home-category">{{ m.search.filters }}</label>
-          <select id="home-category" name="category" class="select">
-            @for (c of categories; track c) {
-              <option [value]="c">{{ m.categories[c] }}</option>
+          <label class="sr-only" for="home-level">{{ m.home.level }}</label>
+          <select id="home-level" name="band" class="select">
+            <option value="">{{ m.home.anyLevel }}</option>
+            @for (b of bands; track b.slug) {
+              <option [value]="b.slug">{{ m.levelBands[b.slug] }}</option>
+            }
+          </select>
+          <label class="sr-only" for="home-budget">{{ m.home.budget }}</label>
+          <select id="home-budget" name="budget" class="select">
+            <option value="">{{ m.home.anyBudget }}</option>
+            @for (amount of budgets; track amount) {
+              <option [value]="amount">{{ m.home.upTo(i18n.price(amount, currency())) }}</option>
             }
           </select>
           <button class="btn btn-primary" type="submit">
@@ -65,60 +77,47 @@ const TILES = [
       >
     </section>
 
-    <section class="container stats" [attr.aria-label]="m.home.kicker">
-      <dl>
-        <div>
-          <dd>{{ i18n.number(listingTotal()) }}</dd>
-          <dt>{{ m.home.stats.listings }}</dt>
-        </div>
-        <div>
-          <dd>{{ i18n.number(storeTotal()) }}</dd>
-          <dt>{{ m.home.stats.sellers }}</dt>
-        </div>
-        <div>
-          <dd>{{ i18n.number(countryTotal()) }}</dd>
-          <dt>{{ m.home.stats.countries }}</dt>
-        </div>
-        <div>
-          <dd>{{ i18n.number(languageTotal) }}</dd>
-          <dt>{{ m.home.stats.languages }}</dt>
-        </div>
-      </dl>
-      <p class="notice">{{ m.home.demoNotice }}</p>
-    </section>
+    <p class="container notice demo">{{ m.home.demoNotice }}</p>
 
-    <section class="section container">
+    <!-- Browse by height: one fence per band, more poles the higher it goes -->
+    <section class="section container heights">
       <div class="section-head reveal">
         <div>
           <p class="eyebrow">01</p>
-          <h2>{{ m.home.browse }}</h2>
+          <h2>{{ m.home.byHeight }}</h2>
+          <p>{{ m.home.byHeightLead }}</p>
         </div>
       </div>
-      <ul class="tiles">
-        @for (t of tiles; track t.key; let first = $first) {
-          <li class="reveal" [class.big]="first">
-            <a class="tile" [routerLink]="i18n.path(t.key)">
-              <img
-                [src]="first ? t.photo.medium : t.photo.small"
-                alt=""
-                width="1280"
-                height="853"
-                loading="lazy"
-              />
-              <span class="label">{{ m.categories[t.key] }}</span>
-              <span class="count">{{ m.common.listings(categoryCount(t.key)) }}</span>
-              <span class="go"><app-icon name="arrow-right" [size]="18" /></span>
+      <ul class="fences">
+        @for (b of bands; track b.slug; let i = $index) {
+          <li class="reveal">
+            <a
+              class="fence"
+              [class.cross]="b.slug === 'young'"
+              [routerLink]="i18n.path('horses')"
+              [queryParams]="query(b.slug)"
+              [style.--poles]="i === 0 ? 2 : i + 1"
+            >
+              <span class="jump" aria-hidden="true">
+                <span class="wing"></span>
+                <span class="poles">
+                  @for (p of poles(b.slug, i); track p) {
+                    <span class="pole" [style.--i]="p"></span>
+                  }
+                </span>
+                <span class="wing"></span>
+              </span>
+              <span class="band">{{ m.levelBands[b.slug] }}</span>
+              <span class="count">
+                @if (facets.data()) {
+                  {{ m.home.heightCount(bandCount(b.slug)) }}
+                } @else {
+                  &nbsp;
+                }
+              </span>
             </a>
           </li>
         }
-        <li class="reveal">
-          <a class="tile" [routerLink]="i18n.path('sellers')">
-            <img [src]="photos.sellers.small" alt="" width="500" height="333" loading="lazy" />
-            <span class="label">{{ m.nav.sellers }}</span>
-            <span class="count">{{ m.sellers.results(storeTotal()) }}</span>
-            <span class="go"><app-icon name="arrow-right" [size]="18" /></span>
-          </a>
-        </li>
       </ul>
     </section>
 
@@ -145,47 +144,159 @@ const TILES = [
       </div>
     </section>
 
-    @if (breedNames().length) {
-      <div class="marquee" aria-hidden="true">
-        <div class="track">
-          @for (round of [0, 1]; track round) {
-            @for (b of breedNames(); track b) {
-              <span>{{ b }}</span>
-              <span class="star">✦</span>
-            }
-          }
-        </div>
-      </div>
-    }
-
-    @if (stores().length) {
-      <section class="section dark stores">
+    @if (stallions().length) {
+      <section class="section dark studs">
         <div class="container">
           <div class="section-head reveal">
             <div>
               <p class="eyebrow">03</p>
-              <h2>{{ m.nav.sellers }}</h2>
-              <p>{{ m.sellers.lead }}</p>
+              <h2>{{ m.home.stallions }}</h2>
+              <p>{{ m.home.stallionsLead }}</p>
             </div>
-            <a class="link" [routerLink]="i18n.path('sellers')"
+            <a class="link" [routerLink]="i18n.path('stallions')"
               >{{ m.home.viewAll }} <app-icon name="arrow-right" [size]="16"
             /></a>
           </div>
           <div class="rail">
-            @for (s of stores(); track s.slug) {
-              <app-store-card [store]="s" />
+            @for (s of stallions(); track s.stable.slug + s.slug) {
+              <a class="stud" [routerLink]="i18n.path('stables', s.stable.slug, 'horses', s.slug)">
+                <span class="portrait">
+                  @if (s.image) {
+                    <img [src]="s.image" [alt]="s.name" width="480" height="600" loading="lazy" />
+                  }
+                  @if (s.levelCm) {
+                    <span class="level">{{ i18n.jump(s.levelCm) }}</span>
+                  }
+                </span>
+                <span class="name">{{ s.name }}</span>
+                @if (s.sire) {
+                  <span class="by"
+                    >{{ s.sire }}
+                    @if (s.damSire) {
+                      <span class="x">×</span> {{ s.damSire }}
+                    }
+                  </span>
+                }
+                <span class="fee">
+                  {{
+                    s.studFee === null
+                      ? m.stallions.feeOnRequest
+                      : m.stallions.fee + " " + i18n.price(s.studFee, s.studCurrency ?? "EUR")
+                  }}
+                </span>
+              </a>
             }
           </div>
         </div>
       </section>
     }
 
+    @if (stores().length) {
+      <section class="section container">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow">04</p>
+            <h2>{{ m.home.stables }}</h2>
+            <p>{{ m.home.stablesLead }}</p>
+          </div>
+          <a class="link" [routerLink]="i18n.path('stables')"
+            >{{ m.home.viewAll }} <app-icon name="arrow-right" [size]="16"
+          /></a>
+        </div>
+        <div class="rail yards">
+          @for (s of stores(); track s.slug) {
+            <app-store-card [store]="s" />
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Transport by kind, from a trailer behind the car to a lorry you live in -->
+    <section class="section container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">05</p>
+          <h2>{{ m.home.transport }}</h2>
+          <p>{{ m.home.transportLead }}</p>
+        </div>
+        <a class="link" [routerLink]="i18n.path('transport')"
+          >{{ m.home.viewAll }} <app-icon name="arrow-right" [size]="16"
+        /></a>
+      </div>
+      <div class="road">
+        <a class="road-photo reveal" [routerLink]="i18n.path('transport')">
+          <img [src]="photos.transport.medium" alt="" width="1280" height="853" loading="lazy" />
+          <span class="label">{{ m.categories.transport }}</span>
+          <span class="count">{{ m.common.listings(transportTotal()) }}</span>
+        </a>
+        @for (v of vehicles; track v) {
+          <a
+            class="vehicle reveal"
+            [routerLink]="i18n.path('transport')"
+            [queryParams]="{ vehicleType: v }"
+          >
+            <app-vehicle-icon [type]="v" [width]="132" />
+            <span class="v-label">{{ m.vehicleTypes[v] }}</span>
+            <span class="v-meta">
+              <span class="chip">{{ m.listing.licence }} {{ licences[v] }}</span>
+              <span>{{ m.common.listings(vehicleCount(v)) }}</span>
+            </span>
+          </a>
+        }
+      </div>
+    </section>
+
+    <!-- The show village: a striped awning over the stands -->
+    <section class="village">
+      <div class="awning" aria-hidden="true"><span></span></div>
+      <div class="container village-in">
+        <div class="village-copy reveal">
+          <p class="eyebrow">06</p>
+          <h2>{{ m.home.village }}</h2>
+          <p>{{ m.home.villageLead }}</p>
+          <a class="btn btn-primary" [routerLink]="i18n.path('village')"
+            >{{ m.home.villageCta }} <app-icon name="arrow-right" [size]="16"
+          /></a>
+        </div>
+        @if (village.data(); as v) {
+          <ul class="departments reveal">
+            @for (d of v.departments.slice(0, 8); track d.department) {
+              <li>
+                <a
+                  [routerLink]="i18n.path('village', 'products')"
+                  [queryParams]="{ department: d.department }"
+                >
+                  <span class="thumb">
+                    @if (d.image) {
+                      <img [src]="d.image" alt="" width="160" height="160" loading="lazy" />
+                    }
+                  </span>
+                  <span>{{ m.departments[d.department] }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      @if (village.data(); as v) {
+        @if (v.picks.length) {
+          <div class="container">
+            <div class="grid rail-sm picks">
+              @for (p of v.picks.slice(0, 4); track p.shop.slug + p.slug) {
+                <app-product-card class="reveal" [product]="p" />
+              }
+            </div>
+          </div>
+        }
+      }
+    </section>
+
     <section class="section container split">
       <figure class="reveal">
         <img [src]="photos.trust.medium" alt="" width="1280" height="853" loading="lazy" />
       </figure>
       <div class="trust">
-        <p class="eyebrow">04</p>
+        <p class="eyebrow">07</p>
         <h2>{{ m.home.trustTitle }}</h2>
         <ol>
           @for (point of m.home.trust; track $index; let i = $index) {
@@ -204,7 +315,7 @@ const TILES = [
     @if (facets.data(); as f) {
       <section class="container browse-by reveal">
         <div>
-          <h2>{{ m.home.breeds }}</h2>
+          <h2>{{ m.home.studbooks }}</h2>
           <ul class="links">
             @for (b of f.breeds.slice(0, 8); track b.value) {
               <li>
@@ -216,12 +327,12 @@ const TILES = [
           </ul>
         </div>
         <div>
-          <h2>{{ m.home.disciplines }}</h2>
+          <h2>{{ m.home.sires }}</h2>
           <ul class="links">
-            @for (d of f.disciplines.slice(0, 8); track d.value) {
+            @for (s of f.sires.slice(0, 8); track s.value) {
               <li>
-                <a [routerLink]="i18n.path('horses')" [queryParams]="{ discipline: d.value }">
-                  <span>{{ disciplineLabel(d.value) }}</span> <span class="n">{{ d.count }}</span>
+                <a [routerLink]="i18n.path('horses')" [queryParams]="{ sire: s.value }">
+                  <span>{{ s.value }}</span> <span class="n">{{ s.count }}</span>
                 </a>
               </li>
             }
@@ -261,7 +372,7 @@ const TILES = [
       position: relative;
       display: grid;
       align-items: end;
-      min-height: clamp(620px, 100svh, 960px);
+      min-height: clamp(640px, 100svh, 980px);
       color: #fff;
       isolation: isolate;
       overflow: hidden;
@@ -274,16 +385,7 @@ const TILES = [
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: 50% 30%;
-      animation: settle 2.4s var(--ease) both;
-    }
-    @keyframes settle {
-      from {
-        transform: scale(1.06);
-      }
-      to {
-        transform: none;
-      }
+      object-position: 50% 35%;
     }
     .hero::before {
       content: "";
@@ -295,19 +397,24 @@ const TILES = [
           180deg,
           rgb(10 18 14 / 55%) 0%,
           rgb(10 18 14 / 0%) 26%,
-          rgb(10 18 14 / 8%) 40%,
-          rgb(10 18 14 / 78%) 100%
+          rgb(10 18 14 / 10%) 42%,
+          rgb(10 18 14 / 82%) 100%
         ),
-        linear-gradient(90deg, rgb(10 18 14 / 50%), rgb(10 18 14 / 0%) 65%);
+        linear-gradient(90deg, rgb(10 18 14 / 55%), rgb(10 18 14 / 0%) 65%);
     }
     .content {
-      padding-block: calc(var(--header-h) + 40px) clamp(48px, 8vw, 96px);
+      padding-block: calc(var(--header-h) + 40px) clamp(56px, 8vw, 104px);
       animation: rise 1.2s var(--ease) 0.15s both;
     }
     @keyframes rise {
       from {
         opacity: 0;
         transform: translateY(24px);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .content {
+        animation: none;
       }
     }
     .kicker {
@@ -319,17 +426,20 @@ const TILES = [
       text-shadow: 0 1px 18px rgb(0 0 0 / 45%);
     }
     h1 {
-      max-width: 11ch;
+      max-width: 12ch;
       font-size: var(--display-xl);
       line-height: 0.92;
       letter-spacing: -0.025em;
       text-shadow: 0 2px 30px rgb(0 0 0 / 25%);
     }
     .lead {
-      max-width: 46ch;
+      max-width: 48ch;
       margin: 24px 0 32px;
       font-size: clamp(1.05rem, 1.5vw, 1.25rem);
       color: rgb(255 255 255 / 88%);
+    }
+    .finder {
+      max-width: 880px;
     }
     .credit {
       position: absolute;
@@ -348,151 +458,120 @@ const TILES = [
         inset-block-end: 10px;
       }
     }
-
-    /* The numbers under the photo */
-    .stats {
-      display: grid;
-      gap: 28px;
-      padding-block: clamp(32px, 5vw, 56px) 0;
-    }
-    dl {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      margin: 0;
-      border-block-end: 1px solid var(--line-strong);
-    }
-    dl div {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 8px 24px 28px;
-      border-inline-start: 1px solid var(--line-strong);
-    }
-    dl div:first-child {
-      padding-inline-start: 0;
-      border-inline-start: 0;
-    }
-    dd {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: clamp(2.6rem, 5vw, 4.2rem);
-      line-height: 1;
-      letter-spacing: -0.02em;
-      font-variant-numeric: lining-nums;
-    }
-    dt {
-      font-size: var(--text-sm);
-      color: var(--muted);
-    }
-    @media (max-width: 640px) {
-      dl {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      dl div:nth-child(3) {
-        padding-inline-start: 0;
-        border-inline-start: 0;
-      }
+    .demo {
+      margin-block-start: clamp(24px, 3vw, 40px);
     }
 
-    /* Category tiles */
-    .tiles {
+    /* Fences, one per band */
+    .fences {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-auto-rows: clamp(200px, 19vw, 280px);
-      gap: 16px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
       margin: 0;
       padding: 0;
       list-style: none;
     }
-    .tiles .big {
-      grid-column: span 2;
-      grid-row: span 2;
-    }
-    @media (max-width: 860px) {
-      .tiles {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-auto-rows: 190px;
-        gap: 10px;
+    @media (max-width: 960px) {
+      .fences {
+        grid-auto-flow: column;
+        grid-template-columns: none;
+        grid-auto-columns: minmax(200px, 1fr);
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-block-end: 8px;
       }
-      .tiles .big {
-        grid-row: span 1;
-      }
-      .tiles :not(.big) .label {
-        padding-inline-end: 0;
-        font-size: 1.3rem;
-      }
-      .tiles :not(.big) .go {
-        display: none;
+      .fences li {
+        scroll-snap-align: start;
       }
     }
-    .tile {
-      position: relative;
+    .fence {
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
       height: 100%;
-      padding: clamp(16px, 2vw, 26px);
-      overflow: hidden;
+      padding: 22px 20px 20px;
+      border: 1px solid var(--line-strong);
       border-radius: var(--radius-lg);
-      color: #fff;
-      isolation: isolate;
-      background: var(--night-2);
+      background: var(--surface);
+      transition:
+        border-color 0.3s,
+        transform 0.4s var(--ease),
+        box-shadow 0.4s var(--ease);
     }
-    .tile img {
+    .fence:hover {
+      border-color: var(--brand);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+    .jump {
+      display: grid;
+      grid-template-columns: 10px minmax(0, 1fr) 10px;
+      align-items: end;
+      height: 128px;
+      margin-block-end: 16px;
+      /* The ground the fence stands on. */
+      border-block-end: 2px solid var(--line-strong);
+    }
+    .wing {
+      height: calc(36px + var(--poles) * 16px);
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(180deg, var(--brand), var(--brand-600));
+    }
+    .poles {
+      position: relative;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 9px;
+      padding-block-end: 10px;
+    }
+    .pole {
+      height: 8px;
+      border-radius: 4px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--pole, var(--accent)) 0 22px,
+        #fff 22px 44px
+      );
+      box-shadow: 0 1px 2px rgb(0 0 0 / 18%);
+      transition: transform 0.4s var(--ease);
+      transition-delay: calc(var(--i) * 40ms);
+    }
+    .pole:nth-child(even) {
+      --pole: var(--brand);
+    }
+    .fence:hover .pole {
+      transform: translateY(-3px);
+    }
+    .cross .poles {
+      height: 70px;
+      gap: 0;
+    }
+    .cross .pole {
       position: absolute;
-      inset: 0;
-      z-index: -2;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.8s var(--ease);
+      inset-inline: 0;
+      inset-block-end: 30px;
     }
-    .tile::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: linear-gradient(180deg, rgb(10 18 14 / 0%) 30%, rgb(10 18 14 / 78%) 100%);
+    .cross .pole:first-child {
+      transform: rotate(14deg);
     }
-    .tile:hover img {
-      transform: scale(1.06);
+    .cross .pole:last-child {
+      transform: rotate(-14deg);
+      --pole: var(--brand);
     }
-    .label {
+    .cross:hover .pole:first-child {
+      transform: rotate(14deg) translateY(-3px);
+    }
+    .cross:hover .pole:last-child {
+      transform: rotate(-14deg) translateY(-3px);
+    }
+    .band {
       font-family: var(--font-display);
-      font-size: clamp(1.5rem, 2.6vw, 2.2rem);
-      line-height: 1;
-      hyphens: auto;
-      padding-inline-end: 44px;
-    }
-    .big .label {
-      font-size: clamp(2rem, 4.4vw, 3.6rem);
+      font-size: clamp(1.35rem, 1.8vw, 1.65rem);
+      line-height: 1.05;
     }
     .count {
-      margin-block-start: 6px;
+      margin-block-start: 4px;
       font-size: var(--text-sm);
-      color: rgb(255 255 255 / 80%);
-    }
-    .go {
-      position: absolute;
-      inset-inline-end: clamp(14px, 2vw, 22px);
-      inset-block-end: clamp(14px, 2vw, 22px);
-      display: grid;
-      place-items: center;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: rgb(255 255 255 / 18%);
-      border: 1px solid rgb(255 255 255 / 40%);
-      backdrop-filter: blur(8px);
-      transition:
-        background-color 0.3s,
-        color 0.3s,
-        transform 0.3s var(--ease);
-    }
-    .tile:hover .go {
-      background: #fff;
-      color: var(--ink);
-      transform: translateX(3px);
+      color: var(--muted);
     }
 
     .latest {
@@ -502,50 +581,275 @@ const TILES = [
       aspect-ratio: 4 / 3;
     }
 
-    /* The breeds ribbon */
-    .marquee {
-      overflow: hidden;
-      padding-block: 26px;
-      border-block: 1px solid var(--line-strong);
-      mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    /* Stallions on the dark band */
+    .studs .rail {
+      grid-auto-columns: minmax(230px, 1fr);
     }
-    .track {
+    .stud {
       display: flex;
-      gap: 32px;
-      width: max-content;
-      animation: marquee 60s linear infinite;
+      flex-direction: column;
+      gap: 4px;
     }
-    .track span {
-      flex: none;
+    .portrait {
+      position: relative;
+      display: block;
+      aspect-ratio: 4 / 5;
+      margin-block-end: 10px;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: var(--night-2);
+    }
+    .portrait::after {
+      content: "";
+      position: absolute;
+      inset: 55% 0 0;
+      background: linear-gradient(transparent, rgb(0 0 0 / 55%));
+    }
+    .portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s var(--ease);
+    }
+    .stud:hover img {
+      transform: scale(1.05);
+    }
+    .level {
+      position: absolute;
+      z-index: 1;
+      inset-block-end: 12px;
+      inset-inline-start: 14px;
       font-family: var(--font-display);
-      font-style: italic;
-      font-size: clamp(2rem, 4vw, 3.4rem);
+      font-size: 1.8rem;
       line-height: 1;
-      white-space: nowrap;
+      color: #fff;
     }
-    .track .star {
-      font-style: normal;
-      font-size: 1.2rem;
-      align-self: center;
+    .name {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      line-height: 1.05;
+    }
+    .stud:hover .name {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+    .by {
+      color: rgb(255 255 255 / 82%);
+      font-weight: 500;
+    }
+    .x {
       color: var(--accent);
     }
-    @keyframes marquee {
-      to {
-        transform: translateX(-50%);
-      }
+    .fee {
+      font-size: var(--text-sm);
+      color: rgb(255 255 255 / 62%);
     }
-    @media (prefers-reduced-motion: reduce) {
-      .track {
-        animation: none;
+
+    .yards {
+      grid-auto-columns: minmax(300px, 1fr);
+    }
+
+    /* Transport */
+    .road {
+      display: grid;
+      grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(190px, auto));
+      gap: 14px;
+    }
+    .road-photo {
+      position: relative;
+      grid-row: span 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: clamp(18px, 2vw, 28px);
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      color: #fff;
+      isolation: isolate;
+      background: var(--night-2);
+    }
+    .road-photo img {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.8s var(--ease);
+    }
+    .road-photo::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, transparent 35%, rgb(10 18 14 / 80%));
+    }
+    .road-photo:hover img {
+      transform: scale(1.05);
+    }
+    .road-photo .label {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.6vw, 3rem);
+      line-height: 1;
+    }
+    .road-photo .count {
+      color: rgb(255 255 255 / 80%);
+    }
+    .vehicle {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 20px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      color: var(--ink);
+      transition:
+        border-color 0.3s,
+        background-color 0.3s;
+    }
+    .vehicle app-vehicle-icon {
+      margin-block-end: auto;
+      padding-block-end: 12px;
+      color: var(--brand);
+      transition: transform 0.6s var(--ease);
+    }
+    .vehicle:hover {
+      border-color: var(--brand);
+      background: var(--bg);
+    }
+    .vehicle:hover app-vehicle-icon {
+      transform: translateX(-6px);
+    }
+    .v-label {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      line-height: 1.1;
+    }
+    .v-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 8px;
+      white-space: nowrap;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+    .chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    @media (max-width: 960px) {
+      .road {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: none;
+      }
+      .road-photo {
+        grid-column: 1 / -1;
+        grid-row: auto;
+        min-height: 260px;
       }
     }
 
-    /* Stores on the dark band */
-    .stores {
-      margin-block-start: clamp(56px, 9vw, 120px);
+    /* The village, under an awning */
+    .village {
+      position: relative;
+      margin-block: clamp(24px, 4vw, 56px) clamp(56px, 9vw, 120px);
+      padding-block: 0 clamp(48px, 6vw, 80px);
+      background: var(--surface);
     }
-    .stores .rail {
-      grid-auto-columns: minmax(300px, 1fr);
+    /* Green and white canvas with a scalloped edge, like a stand's awning. */
+    .awning {
+      filter: drop-shadow(0 6px 6px rgb(0 0 0 / 14%));
+    }
+    .awning span {
+      display: block;
+      height: 52px;
+      background:
+        linear-gradient(var(--brand-600), var(--brand-600)) 0 0 / 100% 6px no-repeat,
+        repeating-linear-gradient(90deg, var(--brand) 0 56px, #fff 56px 112px);
+      mask:
+        radial-gradient(28px 18px at 28px 34px, #000 98%, transparent) 0 0 / 56px 52px repeat-x,
+        linear-gradient(#000, #000) 0 0 / 100% 34px no-repeat;
+    }
+    .village-in {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(32px, 6vw, 80px);
+      align-items: center;
+      padding-block: clamp(40px, 6vw, 72px) clamp(32px, 4vw, 48px);
+    }
+    @media (max-width: 860px) {
+      .village-in {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .village-copy h2 {
+      margin-block: 14px 16px;
+      font-size: var(--display-lg);
+      line-height: 0.95;
+    }
+    .village-copy p:not(.eyebrow) {
+      max-width: 44ch;
+      margin: 0 0 28px;
+      color: var(--ink-2);
+      font-size: 1.1rem;
+    }
+    .departments {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 22px 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    @media (max-width: 520px) {
+      .departments {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .departments a {
+      display: grid;
+      justify-items: center;
+      gap: 10px;
+      min-width: 0;
+      text-align: center;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+      font-size: var(--text-sm);
+      font-weight: 500;
+    }
+    .thumb {
+      display: block;
+      width: min(100%, 120px);
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: 50%;
+      background: var(--bg);
+      box-shadow: 0 0 0 1px var(--line-strong);
+      transition: box-shadow 0.3s;
+    }
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s var(--ease);
+    }
+    .departments a:hover .thumb {
+      box-shadow: 0 0 0 2px var(--brand);
+    }
+    .departments a:hover img {
+      transform: scale(1.08);
+    }
+    .picks {
+      padding-block-start: 8px;
     }
 
     /* Photo and promises */
@@ -579,7 +883,6 @@ const TILES = [
     }
     .trust ol {
       display: grid;
-      gap: 0;
       margin: 0;
       padding: 0;
       list-style: none;
@@ -606,7 +909,7 @@ const TILES = [
       color: var(--muted);
     }
 
-    /* Browse by breed, discipline, country */
+    /* Browse by studbook, sire, country */
     .browse-by {
       display: grid;
       gap: 48px;
@@ -656,18 +959,16 @@ const TILES = [
 export class Home {
   protected readonly i18n = inject(I18n);
   protected readonly m = this.i18n.m;
-  protected readonly categories = CATEGORIES;
   protected readonly flagOf = flag;
   protected readonly photos = SHOWCASE;
   protected readonly heroSrcset = srcset(SHOWCASE.hero);
-  protected readonly tiles = TILES;
+  protected readonly bands = LEVEL_BANDS;
+  protected readonly budgets = BUDGETS;
+  protected readonly vehicles = VEHICLE_TYPES;
+  protected readonly licences = LICENCES;
   /** Every photo on the page but the opening one, which carries its own credit. */
-  protected readonly creditedPhotos = [
-    ...TILES.map((t) => t.photo),
-    SHOWCASE.sellers,
-    SHOWCASE.trust,
-  ];
-  protected readonly languageTotal = LOCALES.length;
+  protected readonly creditedPhotos = [SHOWCASE.transport, SHOWCASE.trust];
+  protected readonly currency = computed(() => this.i18n.preferences().currency);
   private readonly router = inject(Router);
 
   protected readonly latest = apiResource({
@@ -682,20 +983,19 @@ export class Home {
     params: () => true,
     load: (client) => client.sellers.list({ query: {} }),
   });
+  protected readonly studs = apiResource({
+    params: () => true,
+    load: (client) => client.sellers.stallions(),
+  });
+  protected readonly village = apiResource({
+    params: () => true,
+    load: (client) => client.village.overview(),
+  });
 
-  /** The first few stores, to show the stores exist. */
-  protected readonly stores = computed(() => (this.storePage.data()?.items ?? []).slice(0, 6));
-  protected readonly storeTotal = computed(() => this.storePage.data()?.total ?? 0);
-  protected readonly listingTotal = computed(() =>
-    (this.facets.data()?.categories ?? []).reduce((sum, c) => sum + c.count, 0),
-  );
-  protected readonly countryTotal = computed(() => this.facets.data()?.countries.length ?? 0);
-  protected readonly breedNames = computed(() =>
-    (this.facets.data()?.breeds ?? []).map((b) => breedName(b.value)),
-  );
-
-  private readonly counts = computed(
-    () => new Map((this.facets.data()?.categories ?? []).map((c) => [c.value, c.count])),
+  protected readonly stores = computed(() => (this.storePage.data()?.items ?? []).slice(0, 8));
+  protected readonly stallions = computed(() => (this.studs.data() ?? []).slice(0, 8));
+  protected readonly transportTotal = computed(
+    () => this.facets.data()?.categories.find((c) => c.value === "transport")?.count ?? 0,
   );
 
   constructor() {
@@ -703,23 +1003,48 @@ export class Home {
     headerOverPhoto();
   }
 
-  protected categoryCount(category: Category): number {
-    return this.counts().get(category) ?? 0;
+  protected query(band: LevelBand): Readonly<Record<string, number>> {
+    return bandQuery(band);
+  }
+
+  /** Pole indexes for a fence: a cross-rail for the young horses, then one more per band. */
+  protected poles(band: LevelBand, index: number): ReadonlyArray<number> {
+    return Array.from({ length: band === "young" ? 2 : index + 1 }, (_, i) => i);
+  }
+
+  protected bandCount(band: LevelBand): number {
+    const facets: Facets | undefined = this.facets.data();
+    if (!facets) return 0;
+    if (band === "young") return facets.young;
+    const { min, max } = LEVEL_BANDS.find((b) => b.slug === band)!;
+    return facets.levels
+      .filter((l) => {
+        const cm = Number(l.value);
+        return (min === null || cm >= min) && (max === null || cm <= max);
+      })
+      .reduce((sum, l) => sum + l.count, 0);
+  }
+
+  protected vehicleCount(type: string): number {
+    return this.facets.data()?.vehicleTypes.find((v) => v.value === type)?.count ?? 0;
   }
 
   protected breedLabel(slug: string): string {
     return breedName(slug);
   }
 
-  protected disciplineLabel(value: string): string {
-    return (this.m.disciplines as Readonly<Record<string, string>>)[value] ?? value;
-  }
-
   protected search(event: Event): void {
     event.preventDefault();
     const data = new FormData(event.target as HTMLFormElement);
     const q = formText(data, "q");
-    const category = formText(data, "category") || "horses";
-    void this.router.navigate([this.i18n.path(category)], { queryParams: q ? { q } : {} });
+    const band = LEVEL_BANDS.find((b) => b.slug === formText(data, "band"))?.slug;
+    const budget = Number(formText(data, "budget"));
+    void this.router.navigate([this.i18n.path("horses")], {
+      queryParams: {
+        ...(q ? { q } : {}),
+        ...(band ? bandQuery(band) : {}),
+        ...(budget > 0 ? { priceMax: budget, currency: this.currency() } : {}),
+      },
+    });
   }
 }

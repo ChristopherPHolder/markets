@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from "@an
 import { RouterLink } from "@angular/router";
 import type { HorseSummary } from "../../../shared/domain";
 import { breedName } from "../../../shared/vocabulary";
-import { age } from "../core/listing-text";
+import { age, sireLine } from "../core/listing-text";
 import { I18n } from "../i18n/i18n";
 import { Icon } from "./icon";
 
@@ -13,7 +13,7 @@ import { Icon } from "./icon";
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let h = horse();
-    <a class="tile" [routerLink]="i18n.path('sellers', seller(), 'horses', h.slug)">
+    <a class="tile" [routerLink]="i18n.path('stables', seller(), 'horses', h.slug)">
       <div class="media">
         @if (h.image) {
           <img [src]="h.image" [alt]="h.name" width="500" height="375" loading="lazy" />
@@ -30,6 +30,11 @@ import { Icon } from "./icon";
             </svg>
           </span>
         }
+        @if (h.levelCm) {
+          <span class="level"
+            ><span class="sr-only">{{ m.listing.competed }}: </span>{{ i18n.jump(h.levelCm) }}</span
+          >
+        }
         <div class="badges">
           <span class="badge">{{ m.roles[h.role] }}</span>
           @if (h.offer) {
@@ -39,10 +44,13 @@ import { Icon } from "./icon";
       </div>
       <div class="body">
         <h3>{{ h.name }}</h3>
+        @if (pedigree(); as p) {
+          <p class="sires">{{ p }}</p>
+        }
         @if (facts().length) {
           <p class="facts">{{ facts().join(" · ") }}</p>
         }
-        @if (h.resultCount || h.offer) {
+        @if (h.resultCount || h.offer || h.studFee !== null) {
           <p class="foot">
             @if (h.resultCount) {
               <span class="record">
@@ -52,6 +60,11 @@ import { Icon } from "./icon";
                   · {{ m.horse.wins(h.wins) }}
                 }
               </span>
+            }
+            @if (!h.offer && h.studFee !== null) {
+              <span class="price"
+                >{{ m.stallions.fee }} {{ i18n.price(h.studFee, h.studCurrency ?? "EUR") }}</span
+              >
             }
             @if (h.offer; as offer) {
               <span class="price">
@@ -110,6 +123,22 @@ import { Icon } from "./icon";
       flex-wrap: wrap;
       gap: 6px;
     }
+    .level {
+      position: absolute;
+      inset-inline-start: 12px;
+      inset-block-end: 12px;
+      padding: 4px 10px 3px;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      line-height: 1.1;
+    }
+    .sires {
+      font-weight: 600;
+      color: var(--ink-2);
+    }
     .body {
       display: grid;
       gap: 2px;
@@ -161,6 +190,7 @@ export class HorseCard {
   readonly seller = input.required<string>();
   protected readonly i18n = inject(I18n);
   protected readonly m = this.i18n.m;
+  protected readonly pedigree = computed(() => sireLine(this.horse()));
   protected readonly facts = computed(() => {
     const h = this.horse();
     return [

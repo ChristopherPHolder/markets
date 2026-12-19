@@ -10,6 +10,7 @@ import type {
   Post,
   PostSummary,
   SellerQuery,
+  Stallion,
   SellerSummary,
   Store,
   StoreCard,
@@ -22,6 +23,7 @@ import type {
   Discipline,
   HorseRole,
   SaleStatus,
+  Semen,
   SellerType,
   Sex,
 } from "../../shared/vocabulary";
@@ -69,6 +71,14 @@ interface HorseRow {
   readonly sire: string | null;
   readonly dam: string | null;
   readonly damSire: string | null;
+  readonly sireSire: string | null;
+  readonly sireDam: string | null;
+  readonly damDam: string | null;
+  readonly damLine: string | null;
+  readonly levelCm: number | null;
+  readonly studFee: number | null;
+  readonly studCurrency: Currency | null;
+  readonly semen: string;
   readonly disciplines: string;
   readonly description: string;
   readonly language: Locale;
@@ -175,6 +185,12 @@ const toHorseSummary = (row: HorseRow): HorseSummary => ({
       : null,
   resultCount: row.resultCount,
   wins: row.wins,
+  sire: row.sire,
+  damSire: row.damSire,
+  levelCm: row.levelCm,
+  studFee: row.studFee,
+  studCurrency: row.studCurrency,
+  semen: parseJson<Semen[]>(row.semen, []),
 });
 
 /** The first paragraph, cut at a word near 220 characters. */
@@ -266,9 +282,11 @@ const make = Effect.gen(function* () {
     return Option.some<Horse>({
       ...toHorseSummary(row),
       studbook: row.studbook,
-      sire: row.sire,
       dam: row.dam,
-      damSire: row.damSire,
+      sireSire: row.sireSire,
+      sireDam: row.sireDam,
+      damDam: row.damDam,
+      damLine: row.damLine,
       description: row.description,
       language: row.language,
       images: parseJson<string[]>(row.images, []),
@@ -309,7 +327,38 @@ const make = Effect.gen(function* () {
     });
   });
 
-  return { list, findStore, horses, horse, results, posts, post } as const;
+  /** Stallions at stud across the stables: the highest level first. */
+  const stallions = Effect.fn("SellersRepo.stallions")(function* () {
+    const rows = yield* sql<
+      HorseRow & {
+        readonly stableSlug: string;
+        readonly stableName: string;
+        readonly stableCountry: string | null;
+        readonly stableAvatar: string | null;
+      }
+    >`
+      SELECT h.*,
+        (SELECT COUNT(*) FROM horse_results r WHERE r.horse_id = h.id) AS result_count,
+        (SELECT COUNT(*) FROM horse_results r WHERE r.horse_id = h.id AND r.placing = 1) AS wins,
+        NULL AS offer_slug, NULL AS offer_price, NULL AS offer_currency, NULL AS offer_sale_status,
+        u.slug AS stable_slug, u.name AS stable_name, u.country AS stable_country,
+        u.avatar AS stable_avatar
+      FROM horses h JOIN users u ON u.id = h.user_id
+      WHERE h.role = 'stallion'
+      ORDER BY h.level_cm IS NULL, h.level_cm DESC, h.name`;
+    return rows.map((row): Stallion => ({
+      ...toHorseSummary(row),
+      studbook: row.studbook,
+      stable: {
+        slug: row.stableSlug,
+        name: row.stableName,
+        country: row.stableCountry,
+        avatar: row.stableAvatar,
+      },
+    }));
+  });
+
+  return { list, findStore, horses, horse, results, posts, post, stallions } as const;
 });
 
 const sellerOf = (store: Store): SellerSummary => ({

@@ -8,8 +8,19 @@ import {
   ListingPage,
   ListingQuery,
   ListingSummary,
+  InvalidInput,
   NotFound,
+  Order,
+  OrderRequest,
   Post,
+  Product,
+  ProductPage,
+  ProductQuery,
+  Quote,
+  QuoteRequest,
+  Shop,
+  Stallion,
+  VillageOverview,
   PostSummary,
   SellerQuery,
   Store,
@@ -54,6 +65,7 @@ const seller = { slug: Schema.String };
 /** Sellers' stores: the directory, a store, its horses, their results, and its news. */
 export class SellersApi extends HttpApiGroup.make("sellers")
   .add(HttpApiEndpoint.get("list", "/sellers", { query: SellerQuery, success: StorePage }))
+  .add(HttpApiEndpoint.get("stallions", "/stallions", { success: Schema.Array(Stallion) }))
   .add(
     HttpApiEndpoint.get("get", "/sellers/:slug", {
       params: seller,
@@ -97,8 +109,47 @@ export class SellersApi extends HttpApiGroup.make("sellers")
     }),
   ) {}
 
+/** The village: its stands, their products, pricing a bag and placing an order (test mode). */
+export class VillageApi extends HttpApiGroup.make("village")
+  .add(HttpApiEndpoint.get("overview", "/village", { success: VillageOverview }))
+  .add(
+    HttpApiEndpoint.get("shop", "/village/shops/:slug", {
+      params: { slug: Schema.String },
+      success: Shop,
+      error: NotFound,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("products", "/village/products", {
+      query: ProductQuery,
+      success: ProductPage,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("product", "/village/shops/:slug/products/:product", {
+      params: { slug: Schema.String, product: Schema.String },
+      success: Product,
+      error: NotFound,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("quote", "/village/quote", {
+      payload: QuoteRequest,
+      success: Quote,
+      error: InvalidInput,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("order", "/village/orders", {
+      payload: OrderRequest,
+      success: Order,
+      error: InvalidInput,
+    }),
+  ) {}
+
 export class EquineApi extends HttpApi.make("equine")
   .add(SystemApi)
   .add(ListingsApi)
   .add(SellersApi)
+  .add(VillageApi)
   .prefix("/api") {}

@@ -25,11 +25,20 @@ export const routes: Routes = [
         loadComponent: () => import("./pages/listing").then((m) => m.ListingPage),
       },
       {
-        path: "sellers",
+        path: "stables",
         loadComponent: () => import("./pages/sellers").then((m) => m.Sellers),
       },
       {
-        path: "sellers/:slug",
+        path: "stallions",
+        loadComponent: () => import("./pages/stallions").then((m) => m.Stallions),
+      },
+      // Stores used to live under /sellers.
+      { path: "sellers", redirectTo: "stables" },
+      { path: "sellers/:slug", redirectTo: "stables/:slug" },
+      { path: "sellers/:slug/:tab", redirectTo: "stables/:slug/:tab" },
+      { path: "sellers/:slug/:tab/:item", redirectTo: "stables/:slug/:tab/:item" },
+      {
+        path: "stables/:slug",
         loadComponent: () => import("./pages/store/layout").then((m) => m.StoreLayout),
         children: [
           {
@@ -61,6 +70,31 @@ export const routes: Routes = [
             loadComponent: () => import("./pages/store/post").then((m) => m.PostPage),
           },
         ],
+      },
+      {
+        path: "village",
+        loadComponent: () => import("./pages/village/village").then((m) => m.Village),
+      },
+      {
+        path: "village/products",
+        loadComponent: () => import("./pages/village/products").then((m) => m.VillageProducts),
+      },
+      {
+        path: "village/stands/:slug",
+        loadComponent: () => import("./pages/village/stand").then((m) => m.Stand),
+      },
+      {
+        path: "village/stands/:slug/:product",
+        loadComponent: () => import("./pages/village/product").then((m) => m.ProductPage),
+      },
+      { path: "bag", loadComponent: () => import("./pages/bag").then((m) => m.BagPage) },
+      {
+        path: "checkout",
+        loadComponent: () => import("./pages/checkout").then((m) => m.Checkout),
+      },
+      {
+        path: "orders/:number",
+        loadComponent: () => import("./pages/order").then((m) => m.OrderPage),
       },
       {
         matcher: categoryPage,

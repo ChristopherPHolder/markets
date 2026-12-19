@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import type { ListingSummary } from "../../../shared/domain";
-import { cardFacts, place } from "../core/listing-text";
+import { cardFacts, place, sireLine } from "../core/listing-text";
 import { flag, I18n } from "../i18n/i18n";
 import { Icon } from "./icon";
 
@@ -29,6 +29,12 @@ import { Icon } from "./icon";
             <span class="badge sample">{{ m.common.sample }}</span>
           }
         </div>
+        @if (l.levelCompetedCm) {
+          <span class="level"
+            ><span class="sr-only">{{ m.listing.competed }}: </span
+            >{{ i18n.jump(l.levelCompetedCm) }}</span
+          >
+        }
         @if (l.imageCount > 1 || l.hasVideo) {
           <span class="count">
             @if (l.hasVideo) {
@@ -42,6 +48,9 @@ import { Icon } from "./icon";
       </div>
       <div class="body">
         <h3>{{ l.title }}</h3>
+        @if (pedigree(); as p) {
+          <p class="sires">{{ p }}</p>
+        }
         @if (facts().length) {
           <p class="facts">{{ facts().join(" · ") }}</p>
         }
@@ -58,6 +67,9 @@ import { Icon } from "./icon";
             <span class="on-request">{{ m.common.priceOnRequest }}</span>
           } @else {
             <strong>{{ i18n.price(l.price, l.currency) }}</strong>
+            @if (l.plusVat) {
+              <span class="vat">{{ m.common.plusVat }}</span>
+            }
             @if (converted(); as c) {
               <span class="converted">{{ c }}</span>
             }
@@ -105,6 +117,19 @@ import { Icon } from "./icon";
       flex-wrap: wrap;
       gap: 6px;
     }
+    .level {
+      position: absolute;
+      inset-inline-start: 12px;
+      inset-block-end: 12px;
+      padding: 4px 10px 3px;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      line-height: 1.1;
+      box-shadow: 0 2px 10px rgb(0 0 0 / 25%);
+    }
     .count {
       position: absolute;
       inset-inline-end: 12px;
@@ -143,6 +168,16 @@ import { Icon } from "./icon";
     p {
       margin: 0;
     }
+    .sires {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .vat {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--muted);
+    }
     .facts,
     .place {
       font-size: var(--text-sm);
@@ -179,6 +214,7 @@ export class ListingCard {
   protected readonly m = this.i18n.m;
   protected readonly flagOf = flag;
   protected readonly facts = computed(() => cardFacts(this.i18n, this.listing()));
+  protected readonly pedigree = computed(() => sireLine(this.listing()));
   protected readonly where = computed(() => place(this.i18n, this.listing()));
   protected readonly converted = computed(() =>
     this.i18n.converted(this.listing().price, this.listing().currency),

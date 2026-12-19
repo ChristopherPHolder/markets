@@ -4,8 +4,11 @@
  * their own names, which are proper nouns).
  */
 
-/** What a listing sells. Also the search page's path: `/en/horses`, `/en/tack`... */
-export const CATEGORIES = ["horses", "tack", "transport", "property"] as const;
+/**
+ * What a listing sells: a horse, or a trailer or horsebox to take it to shows. Also the search
+ * page's path: `/en/horses`, `/en/transport`. (Tack and gear are sold by the village's stands.)
+ */
+export const CATEGORIES = ["horses", "transport"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const isCategory = (value: unknown): value is Category =>
@@ -52,7 +55,7 @@ export const DISCIPLINES = [
 ] as const;
 export type Discipline = (typeof DISCIPLINES)[number];
 
-/** How far the horse's training has come. */
+/** How far the horse's training has come. (Older listings; jumpers use heights instead.) */
 export const LEVELS = [
   "unbroken",
   "green",
@@ -63,9 +66,95 @@ export const LEVELS = [
 ] as const;
 export type Level = (typeof LEVELS)[number];
 
-/** Who the horse suits. */
-export const SUITABILITIES = ["beginner", "children", "amateur", "professional"] as const;
+/** The riders a horse suits, as jumping sales describe them. */
+export const SUITABILITIES = [
+  "children",
+  "junior",
+  "amateur",
+  "young-rider",
+  "professional",
+] as const;
 export type Suitability = (typeof SUITABILITIES)[number];
+
+/** Class heights in centimetres, from a first show to Grand Prix. */
+export const JUMP_HEIGHTS = [80, 90, 100, 110, 120, 130, 135, 140, 145, 150, 155, 160] as const;
+
+/** Up to this age (in years) a jumper counts as a young horse. */
+export const YOUNG_MAX_AGE = 6;
+
+/** How the jumping market groups horses by level: the bands on the home page and in search. */
+export const LEVEL_BANDS = [
+  { slug: "young", max: null, min: null },
+  { slug: "up-to-110", min: null, max: 110 },
+  { slug: "115-130", min: 115, max: 130 },
+  { slug: "135-145", min: 135, max: 145 },
+  { slug: "150-plus", min: 150, max: null },
+] as const;
+export type LevelBand = (typeof LEVEL_BANDS)[number]["slug"];
+
+/** What sellers say about a jumper: in the ring, and around the yard. */
+export const TRAITS = [
+  "careful",
+  "scopey",
+  "brave",
+  "rideable",
+  "fast",
+  "consistent",
+  "loads",
+  "clips",
+  "farrier",
+  "hacks",
+  "turnout",
+  "vice-free",
+] as const;
+export type Trait = (typeof TRAITS)[number];
+
+/**
+ * Horse transport, as buyers search for it: by hitch in North America, by what you may drive
+ * in Europe (up to 3.5 t on a car licence, 7.5 t on C1, heavier on C).
+ */
+export const VEHICLE_TYPES = [
+  "trailer",
+  "gooseneck",
+  "lq-trailer",
+  "box-35",
+  "box-75",
+  "truck",
+] as const;
+export type VehicleType = (typeof VEHICLE_TYPES)[number];
+
+/** The European licence a vehicle needs (a trailer counts with the car that pulls it). */
+export const LICENCES: Readonly<Record<VehicleType, string>> = {
+  trailer: "B / BE",
+  gooseneck: "BE",
+  "lq-trailer": "BE",
+  "box-35": "B",
+  "box-75": "C1",
+  truck: "C",
+};
+
+export const LIVING = ["none", "day", "full"] as const;
+export type Living = (typeof LIVING)[number];
+
+export const VEHICLE_FEATURES = [
+  "front-unload",
+  "side-ramp",
+  "rear-facing",
+  "slant-load",
+  "tack-room",
+  "camera",
+  "air-con",
+  "shower",
+  "toilet",
+  "slide-out",
+  "generator",
+  "awning",
+] as const;
+export type VehicleFeature = (typeof VEHICLE_FEATURES)[number];
+
+/** How a stallion's semen is sent. */
+export const SEMEN = ["fresh", "frozen"] as const;
+export type Semen = (typeof SEMEN)[number];
 
 /** The badge on a listing: still for sale, reserved for a buyer, or sold. */
 export const SALE_STATUSES = ["available", "reserved", "sold"] as const;
@@ -87,6 +176,7 @@ export type Condition = (typeof CONDITIONS)[number];
 
 export const SORTS = [
   "newest",
+  "level-desc",
   "price-asc",
   "price-desc",
   "age-asc",

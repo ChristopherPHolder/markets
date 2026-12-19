@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import type { Listing } from "../../../shared/domain";
-import { breedName } from "../../../shared/vocabulary";
+import { breedName, LICENCES } from "../../../shared/vocabulary";
 import { apiResource } from "../core/api-resource";
 import { age, place } from "../core/listing-text";
 import { isNotFound } from "../core/not-found";
@@ -62,10 +62,40 @@ interface Fact {
               </dl>
             </section>
 
+            @if (l.traits.length) {
+              <section>
+                <h2>{{ m.listing.character }}</h2>
+                <ul class="chips">
+                  @for (t of l.traits; track t) {
+                    <li><app-icon name="check" [size]="14" /> {{ m.traits[t] }}</li>
+                  }
+                </ul>
+              </section>
+            }
+
+            @if (l.features.length) {
+              <section>
+                <h2>{{ m.listing.features }}</h2>
+                <ul class="chips">
+                  @for (f of l.features; track f) {
+                    <li><app-icon name="check" [size]="14" /> {{ m.features[f] }}</li>
+                  }
+                </ul>
+              </section>
+            }
+
             @if (l.sire || l.dam) {
               <section>
                 <h2>{{ m.listing.pedigree }}</h2>
-                <app-pedigree [sire]="l.sire" [dam]="l.dam" [damSire]="l.damSire" />
+                <app-pedigree
+                  [sire]="l.sire"
+                  [dam]="l.dam"
+                  [sireSire]="l.sireSire"
+                  [sireDam]="l.sireDam"
+                  [damSire]="l.damSire"
+                  [damDam]="l.damDam"
+                  [damLine]="l.damLine"
+                />
               </section>
             }
 
@@ -76,7 +106,7 @@ interface Fact {
                   <app-results-table [results]="h.results.slice(0, 8)" />
                   <a
                     class="link more"
-                    [routerLink]="i18n.path('sellers', l.seller.slug, 'horses', h.slug)"
+                    [routerLink]="i18n.path('stables', l.seller.slug, 'horses', h.slug)"
                     >{{ m.listing.horseProfile }}</a
                   >
                 </section>
@@ -112,11 +142,24 @@ interface Fact {
                 }
               </div>
               <h1 [attr.lang]="l.language">{{ l.title }}</h1>
+              @if (keyFigures().length) {
+                <dl class="key">
+                  @for (k of keyFigures(); track k.label) {
+                    <div>
+                      <dd>{{ k.value }}</dd>
+                      <dt>{{ k.label }}</dt>
+                    </div>
+                  }
+                </dl>
+              }
               <p class="price">
                 @if (l.price === null) {
                   {{ m.common.priceOnRequest }}
                 } @else {
                   {{ i18n.price(l.price, l.currency) }}
+                  @if (l.plusVat) {
+                    <span class="vat">{{ m.common.plusVat }}</span>
+                  }
                 }
               </p>
               @if (i18n.converted(l.price, l.currency); as c) {
@@ -138,7 +181,7 @@ interface Fact {
                 <app-seller-logo [name]="l.seller.name" [src]="l.seller.avatar" [size]="52" />
                 <div>
                   <p class="name">
-                    <a [routerLink]="i18n.path('sellers', l.seller.slug)">{{ l.seller.name }}</a>
+                    <a [routerLink]="i18n.path('stables', l.seller.slug)">{{ l.seller.name }}</a>
                   </p>
                   @if (l.seller.verified) {
                     <span class="verified" [title]="m.common.verified">
@@ -163,7 +206,7 @@ interface Fact {
               </p>
               <a
                 class="btn btn-outline btn-block store-link"
-                [routerLink]="i18n.path('sellers', l.seller.slug)"
+                [routerLink]="i18n.path('stables', l.seller.slug)"
               >
                 {{ m.listing.visitStore }} <app-icon name="arrow-right" [size]="16" />
               </a>
@@ -345,6 +388,61 @@ interface Fact {
       font-size: 2.6rem;
       line-height: 1;
     }
+    .vat {
+      font-family: var(--font);
+      font-size: var(--text-sm);
+      color: var(--muted);
+      vertical-align: middle;
+    }
+    .key {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 18px 0 0;
+      border-block: 1px solid var(--line);
+    }
+    .key div {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 2px;
+      padding: 12px 10px;
+      border-inline-start: 1px solid var(--line);
+    }
+    .key div:first-child {
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+    .key dd {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+    .key dt {
+      font-size: var(--text-xs);
+      color: var(--muted);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .chips li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: var(--text-sm);
+      font-weight: 500;
+    }
+    .chips app-icon {
+      color: var(--brand);
+    }
     .converted {
       margin: 4px 0 0;
       color: var(--muted);
@@ -482,6 +580,10 @@ export class ListingPage {
     const l = this.listing.data();
     return l ? this.factsOf(l) : [];
   });
+  protected readonly keyFigures = computed(() => {
+    const l = this.listing.data();
+    return l ? this.keyFiguresOf(l) : [];
+  });
 
   constructor() {
     const seo = inject(Seo);
@@ -528,10 +630,31 @@ export class ListingPage {
     });
   }
 
+  /** The three figures a buyer looks at first, big in the summary card. */
+  private keyFiguresOf(l: Listing): ReadonlyArray<Fact> {
+    const { m, i18n } = this;
+    const rows: Array<[string, string | null]> =
+      l.category === "horses"
+        ? [
+            [m.listing.competed, l.levelCompetedCm ? i18n.jump(l.levelCompetedCm) : null],
+            [m.listing.age, l.birthYear ? age(i18n, l.birthYear) : null],
+            [m.listing.height, l.heightCm ? i18n.height(l.heightCm) : null],
+          ]
+        : [
+            [m.listing.capacity, l.horseCapacity ? String(l.horseCapacity) : null],
+            [m.listing.year, l.vehicleYear ? String(l.vehicleYear) : null],
+            [m.listing.licence, l.vehicleType ? LICENCES[l.vehicleType] : null],
+          ];
+    return rows
+      .filter((row): row is [string, string] => row[1] !== null)
+      .map(([label, value]) => ({ label, value }));
+  }
+
   private factsOf(l: Listing): ReadonlyArray<Fact> {
-    const { m } = this;
+    const { m, i18n } = this;
     const yesNo = (value: boolean | null) =>
       value === null ? null : value ? m.listing.available : m.listing.notAvailable;
+    const kg = (value: number | null) => (value === null ? null : `${i18n.number(value)} kg`);
     const rows: Array<[string, string | null]> =
       l.category === "horses"
         ? [
@@ -541,22 +664,41 @@ export class ListingPage {
             [m.listing.sex, l.sex ? m.sexes[l.sex] : null],
             [
               m.listing.age,
-              l.birthYear
-                ? `${age(this.i18n, l.birthYear)} (${m.listing.born(l.birthYear)})`
-                : null,
+              l.birthYear ? `${age(i18n, l.birthYear)} (${m.listing.born(l.birthYear)})` : null,
             ],
-            [m.listing.height, l.heightCm ? this.i18n.height(l.heightCm) : null],
+            [m.listing.height, l.heightCm ? i18n.height(l.heightCm) : null],
             [m.listing.color, l.color ? m.colors[l.color] : null],
-            [m.listing.disciplines, l.disciplines.map((d) => m.disciplines[d]).join(", ") || null],
-            [m.listing.level, l.level ? m.levels[l.level] : null],
+            [m.listing.competed, l.levelCompetedCm ? i18n.jump(l.levelCompetedCm) : null],
+            [m.listing.schooled, l.levelSchooledCm ? i18n.jump(l.levelSchooledCm) : null],
             [
               m.listing.suitability,
               l.suitability.map((s) => m.suitabilities[s]).join(", ") || null,
             ],
+            [
+              m.listing.trial,
+              l.trial === null ? null : l.trial ? m.listing.possible : m.listing.notAvailable,
+            ],
             [m.listing.xrays, yesNo(l.xrays)],
             [m.listing.vetCheck, yesNo(l.vetCheck)],
+            [m.listing.breeder, l.breeder],
           ]
-        : [[m.listing.condition, l.condition ? m.conditions[l.condition] : null]];
+        : [
+            [m.listing.vehicleType, l.vehicleType ? m.vehicleType[l.vehicleType] : null],
+            [m.listing.make, l.make],
+            [m.listing.builder, l.builder],
+            [m.listing.year, l.vehicleYear ? String(l.vehicleYear) : null],
+            [
+              m.listing.mileage,
+              l.mileageKm === null ? null : m.common.km(i18n.number(l.mileageKm)),
+            ],
+            [m.listing.capacity, l.horseCapacity ? String(l.horseCapacity) : null],
+            [m.listing.licence, l.vehicleType ? LICENCES[l.vehicleType] : null],
+            [m.listing.gvw, kg(l.gvwKg)],
+            [m.listing.payload, kg(l.payloadKg)],
+            [m.listing.living, l.living ? m.living[l.living] : null],
+            [m.listing.berths, l.berths ? String(l.berths) : null],
+            [m.listing.condition, l.condition ? m.conditions[l.condition] : null],
+          ];
     return rows
       .filter((row): row is [string, string] => row[1] !== null)
       .map(([label, value]) => ({ label, value }));

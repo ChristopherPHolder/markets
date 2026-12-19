@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { RATES_DATE } from "../../../shared/currency";
 import { LOCALE_NAMES, LOCALES } from "../../../shared/locales";
-import { CATEGORIES } from "../../../shared/vocabulary";
 import { I18n } from "../i18n/i18n";
 
 @Component({
@@ -18,13 +17,20 @@ import { I18n } from "../i18n/i18n";
         <div>
           <h2>{{ m.footer.browse }}</h2>
           <ul>
-            @for (c of categories; track c) {
-              <li>
-                <a [routerLink]="i18n.path(c)">{{ m.categories[c] }}</a>
-              </li>
-            }
             <li>
-              <a [routerLink]="i18n.path('sellers')">{{ m.nav.sellers }}</a>
+              <a [routerLink]="i18n.path('horses')">{{ m.categories.horses }}</a>
+            </li>
+            <li>
+              <a [routerLink]="i18n.path('stallions')">{{ m.nav.stallions }}</a>
+            </li>
+            <li>
+              <a [routerLink]="i18n.path('transport')">{{ m.categories.transport }}</a>
+            </li>
+            <li>
+              <a [routerLink]="i18n.path('stables')">{{ m.nav.sellers }}</a>
+            </li>
+            <li>
+              <a [routerLink]="i18n.path('village')">{{ m.village.title }}</a>
             </li>
           </ul>
         </div>
@@ -128,7 +134,6 @@ import { I18n } from "../i18n/i18n";
 export class Footer {
   protected readonly i18n = inject(I18n);
   protected readonly m = this.i18n.m;
-  protected readonly categories = CATEGORIES;
   protected readonly locales = LOCALES;
   protected readonly names = LOCALE_NAMES;
   protected readonly ratesDate = RATES_DATE;

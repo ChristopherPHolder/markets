@@ -94,6 +94,17 @@ export const SHOWCASE = {
     license: "CC BY 3.0",
     source: "https://commons.wikimedia.org/wiki/File:Img2457_Pre8_(205636159).jpeg",
   },
+  village: {
+    small:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Selle_%C3%A0_piquer.JPG/500px-Selle_%C3%A0_piquer.JPG",
+    large:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Selle_%C3%A0_piquer.JPG/1920px-Selle_%C3%A0_piquer.JPG",
+    medium:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Selle_%C3%A0_piquer.JPG/1280px-Selle_%C3%A0_piquer.JPG",
+    author: "Seb35",
+    license: "CC BY-SA 3.0",
+    source: "https://commons.wikimedia.org/wiki/File:Selle_%C3%A0_piquer.JPG",
+  },
 } as const satisfies Record<string, ShowcasePhoto>;
 
 /** `srcset` for a photo, from its three widths. */

@@ -113,7 +113,7 @@ import { StoreContext } from "./context";
       <section class="container missing">
         <p class="eyebrow">404</p>
         <h1>{{ m.store.notFound }}</h1>
-        <a class="btn btn-dark" [routerLink]="i18n.path('sellers')">{{ m.sellers.title }}</a>
+        <a class="btn btn-dark" [routerLink]="i18n.path('stables')">{{ m.sellers.title }}</a>
       </section>
     } @else {
       <div class="skeleton cover-skeleton"></div>
@@ -140,12 +140,6 @@ import { StoreContext } from "./context";
       width: 100%;
       height: 100%;
       object-fit: cover;
-      animation: settle 2.4s var(--ease) both;
-    }
-    @keyframes settle {
-      from {
-        transform: scale(1.06);
-      }
     }
     .store::before {
       content: "";

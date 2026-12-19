@@ -18,7 +18,6 @@ import { flag, I18n } from "../i18n/i18n";
               <th scope="col">{{ m.horse.horse }}</th>
             }
             <th scope="col">{{ m.horse.event }}</th>
-            <th scope="col">{{ m.horse.discipline }}</th>
             <th scope="col">{{ m.horse.className }}</th>
             <th scope="col" class="num">{{ m.horse.placing }}</th>
             <th scope="col">{{ m.horse.score }}</th>
@@ -33,7 +32,7 @@ import { flag, I18n } from "../i18n/i18n";
                   @if (horseOf(r); as horse) {
                     <a
                       class="link"
-                      [routerLink]="i18n.path('sellers', seller, 'horses', horse.slug)"
+                      [routerLink]="i18n.path('stables', seller, 'horses', horse.slug)"
                       >{{ horse.name }}</a
                     >
                   }
@@ -45,7 +44,6 @@ import { flag, I18n } from "../i18n/i18n";
                 }
                 {{ r.event }}
               </td>
-              <td>{{ m.disciplines[r.discipline] }}</td>
               <td>{{ r.className ?? "" }}</td>
               <td class="num">
                 @if (r.placing !== null) {
