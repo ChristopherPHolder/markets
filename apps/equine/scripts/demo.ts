@@ -8,8 +8,8 @@
  * Photos are freely licensed Wikimedia Commons images listed in `scripts/demo/photos.json`,
  * hotlinked and credited where they appear. Each thing gets the photos whose title and
  * notes best match its photo hint, spreading the library so the same picture repeats as
- * little as possible. Products no photo matches get a studio shot drawn by
- * `scripts/demo/art.ts`, and stables and stands a crest from `scripts/demo/crest.ts`;
+ * little as possible. Products get studio shots drawn by `scripts/demo/art.ts`, one per
+ * colour, and stables and stands a crest from `scripts/demo/crest.ts`;
  * both are written to `public/images/demo/`.
  *
  *   pnpm demo-data
@@ -58,16 +58,8 @@ const words = (text: string) =>
 /** How often each photo has been used so far, to spread them out. */
 const used = new Map<string, number>();
 
-/**
- * The best `count` photos for a hint, from the first group that has any. With `strict`, only
- * photos that share a word with the hint.
- */
-function photos(
-  groups: ReadonlyArray<Group>,
-  hint: string,
-  count: number,
-  strict = false,
-): ReadonlyArray<Photo> {
+/** The best `count` photos for a hint, from the first group that has any. */
+function photos(groups: ReadonlyArray<Group>, hint: string, count: number): ReadonlyArray<Photo> {
   const pool = groups.flatMap((g) => LIBRARY[g]);
   if (pool.length === 0) return [];
   const want = words(hint);
@@ -78,11 +70,7 @@ function photos(
     const groupRank = groups.findIndex((g) => LIBRARY[g].includes(p));
     return hits * 10 - (used.get(p.key) ?? 0) * 6 - groupRank * 3;
   };
-  const matches = (p: Photo) => {
-    const haystack = new Set(words(`${p.title} ${p.notes}`));
-    return want.some((w) => haystack.has(w));
-  };
-  const candidates = strict ? pool.filter(matches) : pool;
+  const candidates = pool;
   const chosen: Photo[] = [];
   for (let i = 0; i < Math.min(count, candidates.length); i++) {
     const best = candidates
@@ -424,9 +412,9 @@ SHOPS.forEach((shop, position) => {
   const shopId = `(SELECT id FROM shops WHERE slug = ${q(shop.slug)})`;
   shop.products.forEach((p, i) => {
     productCount++;
-    // A photo when the library has one of this kind of thing, otherwise a studio shot.
-    const pics = photos(["E"], `${p.photoHint} ${p.department.replaceAll("-", " ")}`, 1, true);
-    const images = pics[0] ? [pics[0].medium] : productImages(shop, p, productCount);
+    // Studio shots, one per colour, so a stand's range looks like one catalogue. The goods
+    // photos in the library dress the stands' covers instead.
+    const images = productImages(shop, p, productCount);
     lines.push(
       insert("products", {
         shop_id: shopId,
@@ -438,7 +426,7 @@ SHOPS.forEach((shop, position) => {
         price: q(p.price),
         was_price: q(p.wasPrice),
         images: json(images),
-        photo_credits: json(pics.map(credit)),
+        photo_credits: json([]),
         options: json(p.options),
         monogram_fee: q(p.monogramFee),
         stock: q(p.stock),
