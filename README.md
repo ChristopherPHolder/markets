@@ -9,8 +9,9 @@ Online marketplaces built on one stack: Angular with server-side rendering, on a
 ## Layout
 
 ```
-apps/<name>/   One marketplace: Angular app (src/), Worker (worker/), API contract (shared/), D1 migrations
-docs/          Research and decisions
+apps/<name>/          One marketplace: Angular app (src/), Worker (worker/), API contract (shared/), D1 migrations
+packages/platform/    Plumbing every app shares: password hashing, sessions, D1, the HTML shell, email, Vite setup
+docs/                 Research and decisions
 ```
 
 Workspace-wide settings live at the root: the pnpm workspace, `tsconfig.base.json`, and the format and lint rules in `vite.config.ts`. Each app has its own `vite.config.ts` (Angular and Cloudflare plugins), `wrangler.jsonc` and `package.json`.

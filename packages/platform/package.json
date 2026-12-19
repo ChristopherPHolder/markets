@@ -1,0 +1,33 @@
+{
+  "name": "@markets/platform",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Worker and build plumbing shared by the marketplaces in apps/.",
+  "type": "module",
+  "exports": {
+    "./crypto": "./src/crypto.ts",
+    "./db": "./src/db.ts",
+    "./images": "./src/images.ts",
+    "./mailer": "./src/mailer.ts",
+    "./shell": "./src/shell.ts",
+    "./slug": "./src/slug.ts",
+    "./testing": "./src/testing.ts",
+    "./vite": "./src/vite.ts"
+  },
+  "dependencies": {
+    "@analogjs/vite-plugin-angular": "^3.0.1",
+    "@cloudflare/vite-plugin": "^1.72.1",
+    "@effect/sql-d1": "4.2.1",
+    "effect": "^4.2.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/node": "^26.6.11",
+    "vite-plus": "catalog:",
+    "wrangler": "^4.171.0"
+  },
+  "peerDependencies": {
+    "vite-plus": "*",
+    "wrangler": "*"
+  }
+}

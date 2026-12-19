@@ -1,6 +1,6 @@
 import type { ContactInput, ListingMessageInput } from "../shared/domain";
 import { RESET_MINUTES } from "./repos/accounts";
-import type { Mail } from "./mailer";
+import type { Mail } from "@markets/platform/mailer";
 
 const escapeHtml = (value: string) =>
   value.replace(

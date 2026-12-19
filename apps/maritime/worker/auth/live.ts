@@ -5,9 +5,9 @@ import { MarketsApi } from "../../shared/api";
 import { Authentication, CurrentUser, sessionCookie } from "../../shared/auth";
 import { Conflict, InvalidInput, Unauthorized } from "../../shared/domain";
 import { passwordResetEmail } from "../emails";
-import { Mailer, requestOrigin } from "../mailer";
+import { Mailer, requestOrigin } from "@markets/platform/mailer";
 import { AccountsRepo, SESSION_DAYS } from "../repos/accounts";
-import { hashPassword, newSessionToken, sessionId, verifyPassword } from "./crypto";
+import { hashPassword, newSessionToken, sessionId, verifyPassword } from "@markets/platform/crypto";
 
 const cookieOptions = {
   path: "/",

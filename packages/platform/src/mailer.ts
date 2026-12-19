@@ -10,11 +10,11 @@ export interface Mail {
   readonly replyTo?: { readonly name: string; readonly email: string };
 }
 
-/** Optional bindings and vars for sending email (see "Email" in the README). */
+/** Optional bindings and vars for sending email (see "Email" in the app's README). */
 export interface MailEnv {
   /** Cloudflare Email Service binding (`send_email` in `wrangler.jsonc`). */
   readonly EMAIL?: SendEmail;
-  /** Sender address on a domain onboarded to Email Service, e.g. `no-reply@mexicomarino.com`. */
+  /** Sender address on a domain onboarded to Email Service, e.g. `no-reply@example.com`. */
   readonly MAIL_FROM?: string;
   /** Where contact form messages go. */
   readonly CONTACT_EMAIL?: string;
@@ -38,10 +38,12 @@ export const requestOrigin = Effect.map(HttpServerRequest.HttpServerRequest, (re
 
 /** Sends email through Cloudflare Email Service, or logs it when that isn't configured. */
 export class Mailer extends Context.Service<Mailer, MailerService>()("Mailer") {
-  static readonly layer = (env: MailEnv) => Layer.succeed(this, make(env));
+  /** `senderName` is the display name on every email, e.g. the site's name. */
+  static readonly layer = (env: MailEnv, senderName: string) =>
+    Layer.succeed(this, make(env, senderName));
 }
 
-const make = (env: MailEnv): MailerService => {
+const make = (env: MailEnv, senderName: string): MailerService => {
   const binding = env.EMAIL;
   const from = env.MAIL_FROM?.trim();
   const contactAddress = env.CONTACT_EMAIL?.trim() || null;
@@ -65,7 +67,7 @@ const make = (env: MailEnv): MailerService => {
     send: (mail) =>
       Effect.tryPromise(() =>
         binding.send({
-          from: { name: "Mexico Marino", email: from },
+          from: { name: senderName, email: from },
           to: mail.to,
           subject: mail.subject,
           text: mail.text,

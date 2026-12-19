@@ -7,8 +7,8 @@ import type {
   PanelListing,
   SaleStatus,
 } from "../../shared/domain";
-import { slugify } from "../../shared/slug";
-import { parseJson } from "../db";
+import { slugify } from "@markets/platform/slug";
+import { parseJson } from "@markets/platform/db";
 import { type ListingRow, type SellerRow, SUMMARY_COLUMNS, toListing, toSummary } from "./listings";
 
 interface PanelRow extends ListingRow {
