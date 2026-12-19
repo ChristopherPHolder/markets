@@ -3,9 +3,12 @@ import { Effect, Layer, Option } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { EquineApi } from "../shared/api";
-import { NotFound } from "../shared/domain";
+import { InvalidInput, NotFound, type QuoteRequest } from "../shared/domain";
+import { MAX_LINES } from "../shared/village";
+import { orderNumber, priceBag } from "./pricing";
 import { ListingsRepo } from "./repos/listings";
 import { SellersRepo } from "./repos/sellers";
+import { VillageRepo } from "./repos/village";
 
 const orNotFound =
   (message: string) =>
@@ -53,6 +56,7 @@ const SellersLive = HttpApiBuilder.group(EquineApi, "sellers", (handlers) =>
     const store = (slug: string) => sellers.findStore(slug).pipe(orNotFound("Seller not found"));
     return handlers
       .handle("list", ({ query }) => sellers.list(query).pipe(Effect.orDie))
+      .handle("stallions", () => sellers.stallions().pipe(Effect.orDie))
       .handle("get", ({ params }) => store(params.slug).pipe(Effect.map((found) => found.store)))
       .handle("horses", ({ params }) =>
         store(params.slug).pipe(Effect.flatMap((s) => sellers.horses(s.id).pipe(Effect.orDie))),
@@ -76,11 +80,51 @@ const SellersLive = HttpApiBuilder.group(EquineApi, "sellers", (handlers) =>
   }),
 );
 
+const VillageLive = HttpApiBuilder.group(EquineApi, "village", (handlers) =>
+  Effect.gen(function* () {
+    const village = yield* VillageRepo;
+
+    /** Prices a bag from the database's prices. */
+    const quote = Effect.fn("quote")(function* (request: QuoteRequest) {
+      if (request.lines.length === 0 || request.lines.length > MAX_LINES) {
+        return yield* new InvalidInput({ message: `A bag holds 1 to ${MAX_LINES} lines` });
+      }
+      const products = yield* village.forBag(request.lines).pipe(Effect.orDie);
+      return priceBag(request.lines, products, request.delivery, request.country, new Date());
+    });
+
+    return handlers
+      .handle("overview", () => village.overview().pipe(Effect.orDie))
+      .handle("shop", ({ params }) =>
+        village.findShop(params.slug).pipe(orNotFound("Stand not found")),
+      )
+      .handle("products", ({ query }) => village.products(query).pipe(Effect.orDie))
+      .handle("product", ({ params }) =>
+        village.product(params.slug, params.product).pipe(orNotFound("Product not found")),
+      )
+      .handle("quote", ({ payload }) => quote(payload))
+      .handle("order", ({ payload }) =>
+        quote(payload).pipe(
+          Effect.flatMap((priced) =>
+            priced.ok
+              ? Effect.succeed({
+                  ...priced,
+                  number: orderNumber(),
+                  payment: payload.payment,
+                  placedAt: new Date().toISOString(),
+                })
+              : Effect.fail(new InvalidInput({ message: "Some of the bag can't be bought" })),
+          ),
+        ),
+      );
+  }),
+);
+
 const makeHandler = (env: Env) =>
   HttpRouter.toWebHandler(
     HttpApiBuilder.layer(EquineApi).pipe(
-      Layer.provide([SystemLive, ListingsLive, SellersLive]),
-      Layer.provide([ListingsRepo.layer, SellersRepo.layer]),
+      Layer.provide([SystemLive, ListingsLive, SellersLive, VillageLive]),
+      Layer.provide([ListingsRepo.layer, SellersRepo.layer, VillageRepo.layer]),
       Layer.provide(DatabaseLive(env.DB)),
       Layer.provide(HttpServer.layerServices),
     ),

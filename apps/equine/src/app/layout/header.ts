@@ -5,7 +5,7 @@ import { filter, map } from "rxjs";
 import { CURRENCIES, type Currency } from "../../../shared/currency";
 import { LOCALE_NAMES, LOCALES, switchLocale } from "../../../shared/locales";
 import { HEIGHT_UNITS, type HeightUnit } from "../../../shared/units";
-import { CATEGORIES } from "../../../shared/vocabulary";
+import { Bag } from "../core/bag";
 import { I18n } from "../i18n/i18n";
 import { Icon } from "../ui/icon";
 import { HeaderTheme } from "./header-theme";
@@ -32,62 +32,81 @@ import { HeaderTheme } from "./header-theme";
         </a>
 
         <nav class="categories" [attr.aria-label]="m.nav.menu">
-          @for (c of categories; track c) {
-            <a [routerLink]="i18n.path(c)" routerLinkActive="active">{{ m.categories[c] }}</a>
-          }
-          <a [routerLink]="i18n.path('sellers')" routerLinkActive="active">{{ m.nav.sellers }}</a>
+          <a [routerLink]="i18n.path('horses')" routerLinkActive="active">{{
+            m.categories.horses
+          }}</a>
+          <a [routerLink]="i18n.path('stallions')" routerLinkActive="active">{{
+            m.nav.stallions
+          }}</a>
+          <a [routerLink]="i18n.path('transport')" routerLinkActive="active">{{
+            m.categories.transport
+          }}</a>
+          <a [routerLink]="i18n.path('stables')" routerLinkActive="active">{{ m.nav.sellers }}</a>
+          <a [routerLink]="i18n.path('village')" routerLinkActive="active">{{ m.village.title }}</a>
         </nav>
 
-        <details class="menu">
-          <summary [attr.aria-label]="m.nav.language + ', ' + m.nav.display">
-            <app-icon name="globe" [size]="16" />
-            <span class="current">
-              {{ i18n.locale.toUpperCase() }}
-              <span class="sep" aria-hidden="true"></span>
-              {{ prefs().currency }}
-            </span>
-          </summary>
-          <div class="panel">
-            <section>
-              <h2>{{ m.nav.language }}</h2>
-              <ul class="languages">
-                @for (l of languages(); track l.code) {
-                  <li>
-                    <!-- A full page load: each language's messages are loaded at start-up. -->
-                    <a
-                      [href]="l.href"
-                      [attr.hreflang]="l.code"
-                      [attr.lang]="l.code"
-                      [attr.aria-current]="l.code === i18n.locale ? 'true' : null"
-                      >{{ l.name }}</a
-                    >
-                  </li>
-                }
-              </ul>
-            </section>
-            <section class="prefs">
-              <h2>{{ m.nav.display }}</h2>
-              <label class="field">
-                <span>{{ m.nav.currency }}</span>
-                <select class="select" (change)="setCurrency($event)">
-                  @for (c of currencies; track c) {
-                    <option [value]="c" [selected]="c === prefs().currency">{{ c }}</option>
+        <div class="tools">
+          <details class="menu">
+            <summary [attr.aria-label]="m.nav.language + ', ' + m.nav.display">
+              <app-icon name="globe" [size]="16" />
+              <span class="current">
+                {{ i18n.locale.toUpperCase() }}
+                <span class="sep" aria-hidden="true"></span>
+                {{ prefs().currency }}
+              </span>
+            </summary>
+            <div class="panel">
+              <section>
+                <h2>{{ m.nav.language }}</h2>
+                <ul class="languages">
+                  @for (l of languages(); track l.code) {
+                    <li>
+                      <!-- A full page load: each language's messages are loaded at start-up. -->
+                      <a
+                        [href]="l.href"
+                        [attr.hreflang]="l.code"
+                        [attr.lang]="l.code"
+                        [attr.aria-current]="l.code === i18n.locale ? 'true' : null"
+                        >{{ l.name }}</a
+                      >
+                    </li>
                   }
-                </select>
-              </label>
-              <label class="field">
-                <span>{{ m.nav.height }}</span>
-                <select class="select" (change)="setHeight($event)">
-                  @for (u of heightUnits; track u) {
-                    <option [value]="u" [selected]="u === prefs().height">
-                      {{ m.nav.heightUnits[u] }}
-                    </option>
-                  }
-                </select>
-              </label>
-            </section>
-          </div>
-        </details>
+                </ul>
+              </section>
+              <section class="prefs">
+                <h2>{{ m.nav.display }}</h2>
+                <label class="field">
+                  <span>{{ m.nav.currency }}</span>
+                  <select class="select" (change)="setCurrency($event)">
+                    @for (c of currencies; track c) {
+                      <option [value]="c" [selected]="c === prefs().currency">{{ c }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="field">
+                  <span>{{ m.nav.height }}</span>
+                  <select class="select" (change)="setHeight($event)">
+                    @for (u of heightUnits; track u) {
+                      <option [value]="u" [selected]="u === prefs().height">
+                        {{ m.nav.heightUnits[u] }}
+                      </option>
+                    }
+                  </select>
+                </label>
+              </section>
+            </div>
+          </details>
+          <a
+            class="bag"
+            [routerLink]="i18n.path('bag')"
+            [attr.aria-label]="bagCount() ? m.bag.count(bagCount()) : m.bag.title"
+          >
+            <app-icon name="bag" [size]="19" />
+            @if (bagCount()) {
+              <span class="count" aria-hidden="true">{{ bagCount() }}</span>
+            }
+          </a>
+        </div>
       </div>
     </header>
   `,
@@ -136,7 +155,7 @@ import { HeaderTheme } from "./header-theme";
     .bar {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
-      grid-template-areas: "logo nav menu";
+      grid-template-areas: "logo nav tools";
       align-items: center;
       gap: 0 32px;
       height: 100%;
@@ -191,12 +210,15 @@ import { HeaderTheme } from "./header-theme";
     }
     @media (max-width: 1023px) {
       .bar {
-        grid-template-columns: auto auto;
+        /* minmax(0, …) keeps the menu row, which scrolls sideways, from widening the page. */
+        grid-template-columns: minmax(0, 1fr) auto;
         grid-template-rows: 62px 44px;
         grid-template-areas:
-          "logo menu"
+          "logo tools"
           "nav nav";
-        justify-content: space-between;
+      }
+      .logo {
+        justify-self: start;
       }
       .categories {
         justify-content: start;
@@ -206,10 +228,43 @@ import { HeaderTheme } from "./header-theme";
       }
     }
 
-    .menu {
-      grid-area: menu;
-      position: relative;
+    .tools {
+      grid-area: tools;
+      display: flex;
+      align-items: center;
+      gap: 8px;
       justify-self: end;
+    }
+    .menu {
+      position: relative;
+    }
+    .bag {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+      border-radius: 50%;
+      transition: background-color 0.2s;
+    }
+    .bag:hover {
+      background: color-mix(in srgb, currentColor 9%, transparent);
+    }
+    .bag .count {
+      position: absolute;
+      inset-block-start: -4px;
+      inset-inline-end: -4px;
+      display: grid;
+      place-items: center;
+      min-width: 19px;
+      height: 19px;
+      padding-inline: 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
     }
     summary {
       display: inline-flex;
@@ -305,7 +360,7 @@ export class Header {
   protected readonly i18n = inject(I18n);
   protected readonly m = this.i18n.m;
   protected readonly prefs = this.i18n.preferences;
-  protected readonly categories = CATEGORIES;
+  protected readonly bagCount = inject(Bag).count;
   protected readonly currencies = CURRENCIES;
   protected readonly heightUnits = HEIGHT_UNITS;
 

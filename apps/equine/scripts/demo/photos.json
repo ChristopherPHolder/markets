@@ -1,0 +1,236 @@
+{
+ "A": {
+  "chestnut-jumper-rennes": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Grand_Prix_amateur_Rennes_2019.jpg/500px-Grand_Prix_amateur_Rennes_2019.jpg",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Grand_Prix_amateur_Rennes_2019.jpg/1280px-Grand_Prix_amateur_Rennes_2019.jpg",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Grand_Prix_amateur_Rennes_2019.jpg/1920px-Grand_Prix_amateur_Rennes_2019.jpg",
+   "width": 4000,
+   "height": 3000,
+   "author": "Amélie Tsaag Valren",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Grand_Prix_amateur_Rennes_2019.jpg",
+   "title": "Grand Prix amateur Rennes 2019.jpg",
+   "notes": "chestnut horse jumping, amateur grand prix, rider unnamed"
+  },
+  "jumper-contest": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Saut_d%27obstacles_02.jpg/500px-Saut_d%27obstacles_02.jpg",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Saut_d%27obstacles_02.jpg/1280px-Saut_d%27obstacles_02.jpg",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Saut_d%27obstacles_02.jpg/1920px-Saut_d%27obstacles_02.jpg",
+   "width": 4928,
+   "height": 3264,
+   "author": "BRAHIM DJELLOUL",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Saut_d%27obstacles_02.jpg",
+   "title": "Saut d'obstacles 02.jpg",
+   "notes": "horse jumping at a contest, rider unnamed"
+  },
+  "jumper-del-mar": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Del_mar_international_horse_show_2019.jpg/500px-Del_mar_international_horse_show_2019.jpg",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Del_mar_international_horse_show_2019.jpg/1280px-Del_mar_international_horse_show_2019.jpg",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Del_mar_international_horse_show_2019.jpg/1920px-Del_mar_international_horse_show_2019.jpg",
+   "width": 4417,
+   "height": 3121,
+   "author": "Ruff tuff cream puff",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Del_mar_international_horse_show_2019.jpg",
+   "title": "Del mar international horse show 2019.jpg",
+   "notes": "horse jumping at an outdoor show in California, horse wears an ear bonnet"
+  },
+  "holsteiner-portrait": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Horse_holstein.JPG/500px-Horse_holstein.JPG",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Horse_holstein.JPG/1280px-Horse_holstein.JPG",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Horse_holstein.JPG/1920px-Horse_holstein.JPG",
+   "width": 3802,
+   "height": 2535,
+   "author": "Biso",
+   "license": "CC BY 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Horse_holstein.JPG",
+   "title": "Horse holstein.JPG",
+   "notes": "Holsteiner warmblood"
+  },
+  "holsteiner-hunter": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Holsteiner-hunter.jpg/500px-Holsteiner-hunter.jpg",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Holsteiner-hunter.jpg/1280px-Holsteiner-hunter.jpg",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Holsteiner-hunter.jpg/1920px-Holsteiner-hunter.jpg",
+   "width": 3499,
+   "height": 2332,
+   "author": "dregsplod from Tulsa, Oklahoma, USA",
+   "license": "CC BY 2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Holsteiner-hunter.jpg",
+   "title": "Holsteiner-hunter.jpg",
+   "notes": "Holsteiner horse at a hunter show"
+  },
+  "belgian-warmblood": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Belgian_Warmblood.jpg/500px-Belgian_Warmblood.jpg",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Belgian_Warmblood.jpg/1280px-Belgian_Warmblood.jpg",
+   "large": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Belgian_Warmblood.jpg",
+   "width": 1841,
+   "height": 1292,
+   "author": "Jean",
+   "license": "CC BY 2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Belgian_Warmblood.jpg",
+   "title": "Belgian Warmblood.jpg",
+   "notes": "Belgian Warmblood (BWP)"
+  },
+  "sf-broodmare": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/SF_pouliniere_gestation.JPG/500px-SF_pouliniere_gestation.JPG",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/SF_pouliniere_gestation.JPG/1280px-SF_pouliniere_gestation.JPG",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/SF_pouliniere_gestation.JPG/1920px-SF_pouliniere_gestation.JPG",
+   "width": 3456,
+   "height": 2592,
+   "author": "Eponimm",
+   "license": "CC BY 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:SF_pouliniere_gestation.JPG",
+   "title": "SF pouliniere gestation.JPG",
+   "notes": "Selle Français broodmare, in foal"
+  },
+  "sf-grey-young-gelding": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Male_SF_gris.JPG/500px-Male_SF_gris.JPG",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Male_SF_gris.JPG/1280px-Male_SF_gris.JPG",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Male_SF_gris.JPG/1920px-Male_SF_gris.JPG",
+   "width": 3456,
+   "height": 2592,
+   "author": "Eponimm",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Male_SF_gris.JPG",
+   "title": "Male SF gris.JPG",
+   "notes": "grey three-year-old male Selle Français"
+  },
+  "sf-chestnut-head": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Selle_fran%C3%A7ais_t%C3%AAte2.jpg/500px-Selle_fran%C3%A7ais_t%C3%AAte2.jpg",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Selle_fran%C3%A7ais_t%C3%AAte2.jpg/1280px-Selle_fran%C3%A7ais_t%C3%AAte2.jpg",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Selle_fran%C3%A7ais_t%C3%AAte2.jpg/1920px-Selle_fran%C3%A7ais_t%C3%AAte2.jpg",
+   "width": 1944,
+   "height": 1292,
+   "author": "Just Chaos (Jean)",
+   "license": "CC BY 2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Selle_fran%C3%A7ais_t%C3%AAte2.jpg",
+   "title": "Selle français tête2.jpg",
+   "notes": "head of a chestnut Selle Français"
+  },
+  "young-mare-jump-training": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Qualixe_saut2007_10.jpg/500px-Qualixe_saut2007_10.jpg",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Qualixe_saut2007_10.jpg/1280px-Qualixe_saut2007_10.jpg",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Qualixe_saut2007_10.jpg/1920px-Qualixe_saut2007_10.jpg",
+   "width": 2048,
+   "height": 1536,
+   "author": "Karlyne",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Qualixe_saut2007_10.jpg",
+   "title": "Qualixe saut2007 10.jpg",
+   "notes": "3-year-old mare being schooled over fences"
+  },
+  "jumper-mannheim-1": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Maimarkt_Mannheim_2015_-_52._Maimarkt-Turnier-001.JPG/500px-Maimarkt_Mannheim_2015_-_52._Maimarkt-Turnier-001.JPG",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Maimarkt_Mannheim_2015_-_52._Maimarkt-Turnier-001.JPG/1280px-Maimarkt_Mannheim_2015_-_52._Maimarkt-Turnier-001.JPG",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Maimarkt_Mannheim_2015_-_52._Maimarkt-Turnier-001.JPG/1920px-Maimarkt_Mannheim_2015_-_52._Maimarkt-Turnier-001.JPG",
+   "width": 2050,
+   "height": 1477,
+   "author": "Radosław Drożdżewski (Zwiadowca21)",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Maimarkt_Mannheim_2015_-_52._Maimarkt-Turnier-001.JPG",
+   "title": "Maimarkt Mannheim 2015 - 52. Maimarkt-Turnier-001.JPG",
+   "notes": "horse jumping at the Mannheim show, rider unnamed"
+  },
+  "jumper-mannheim-2": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Maimarkt_Mannheim_2015_-_52._Maimarkt-Turnier-003.JPG/500px-Maimarkt_Mannheim_2015_-_52._Maimarkt-Turnier-003.JPG",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Maimarkt_Mannheim_2015_-_52._Maimarkt-Turnier-003.JPG/1280px-Maimarkt_Mannheim_2015_-_52._Maimarkt-Turnier-003.JPG",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Maimarkt_Mannheim_2015_-_52._Maimarkt-Turnier-003.JPG/1920px-Maimarkt_Mannheim_2015_-_52._Maimarkt-Turnier-003.JPG",
+   "width": 2106,
+   "height": 1526,
+   "author": "Radosław Drożdżewski (Zwiadowca21)",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Maimarkt_Mannheim_2015_-_52._Maimarkt-Turnier-003.JPG",
+   "title": "Maimarkt Mannheim 2015 - 52. Maimarkt-Turnier-003.JPG",
+   "notes": "horse jumping at the Mannheim show, rider unnamed"
+  },
+  "jumper-prague": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/%C4%8Cesk%C3%BD_skokov%C3%BD_poh%C3%A1r_02.jpg/500px-%C4%8Cesk%C3%BD_skokov%C3%BD_poh%C3%A1r_02.jpg",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/%C4%8Cesk%C3%BD_skokov%C3%BD_poh%C3%A1r_02.jpg/1280px-%C4%8Cesk%C3%BD_skokov%C3%BD_poh%C3%A1r_02.jpg",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/%C4%8Cesk%C3%BD_skokov%C3%BD_poh%C3%A1r_02.jpg/1920px-%C4%8Cesk%C3%BD_skokov%C3%BD_poh%C3%A1r_02.jpg",
+   "width": 4608,
+   "height": 3456,
+   "author": "Šaryčník",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%C4%8Cesk%C3%BD_skokov%C3%BD_poh%C3%A1r_02.jpg",
+   "title": "Český skokový pohár 02.jpg",
+   "notes": "horse jumping at Chuchle Arena Prague, rider unnamed"
+  }
+ },
+ "B": {
+  "warmup-arena-morning": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Campo_prova.JPG/500px-Campo_prova.JPG",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Campo_prova.JPG/1280px-Campo_prova.JPG",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Campo_prova.JPG/1920px-Campo_prova.JPG",
+   "width": 3888,
+   "height": 2592,
+   "author": "Fioravante Patrone",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Campo_prova.JPG",
+   "title": "Campo prova.JPG",
+   "notes": "show jumping warm-up arena at the start of the day"
+  },
+  "jump-field-fences": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Gymkhana_practice_jump_field_fences%2C_Stansted_Mountfitchet%2C_Essex%2C_England_02.jpg/500px-Gymkhana_practice_jump_field_fences%2C_Stansted_Mountfitchet%2C_Essex%2C_England_02.jpg",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Gymkhana_practice_jump_field_fences%2C_Stansted_Mountfitchet%2C_Essex%2C_England_02.jpg/1280px-Gymkhana_practice_jump_field_fences%2C_Stansted_Mountfitchet%2C_Essex%2C_England_02.jpg",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Gymkhana_practice_jump_field_fences%2C_Stansted_Mountfitchet%2C_Essex%2C_England_02.jpg/1920px-Gymkhana_practice_jump_field_fences%2C_Stansted_Mountfitchet%2C_Essex%2C_England_02.jpg",
+   "width": 4608,
+   "height": 2592,
+   "author": "Acabashi",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Gymkhana_practice_jump_field_fences,_Stansted_Mountfitchet,_Essex,_England_02.jpg",
+   "title": "Gymkhana practice jump field fences, Stansted Mountfitchet, Essex, England 02.jpg",
+   "notes": "grass jump field with coloured fences"
+  },
+  "training-field": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Hillgroven_springfeld.JPG/500px-Hillgroven_springfeld.JPG",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Hillgroven_springfeld.JPG/1280px-Hillgroven_springfeld.JPG",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Hillgroven_springfeld.JPG/1920px-Hillgroven_springfeld.JPG",
+   "width": 3052,
+   "height": 1524,
+   "author": "Dirk Ingo Franke",
+   "license": "CC BY-SA 2.0 de",
+   "source": "https://commons.wikimedia.org/wiki/File:Hillgroven_springfeld.JPG",
+   "title": "Hillgroven springfeld.JPG",
+   "notes": "wide horse training field with jumps"
+  }
+ },
+ "C": {
+  "stable-boxes-saumur": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Deux_chevaux_dans_leur_box.jpg/500px-Deux_chevaux_dans_leur_box.jpg",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Deux_chevaux_dans_leur_box.jpg/1280px-Deux_chevaux_dans_leur_box.jpg",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Deux_chevaux_dans_leur_box.jpg/1920px-Deux_chevaux_dans_leur_box.jpg",
+   "width": 2597,
+   "height": 1460,
+   "author": "Philippe Alès",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Deux_chevaux_dans_leur_box.jpg",
+   "title": "Deux chevaux dans leur box.jpg",
+   "notes": "two horses in their boxes, Saumur riding school"
+  },
+  "club-sand-arena-brazil": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Clube_h%C3%ADpico_de_Santo_Amaro.JPG/500px-Clube_h%C3%ADpico_de_Santo_Amaro.JPG",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Clube_h%C3%ADpico_de_Santo_Amaro.JPG/1280px-Clube_h%C3%ADpico_de_Santo_Amaro.JPG",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Clube_h%C3%ADpico_de_Santo_Amaro.JPG/1920px-Clube_h%C3%ADpico_de_Santo_Amaro.JPG",
+   "width": 3264,
+   "height": 2448,
+   "author": "Onjacktallcuca",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Clube_h%C3%ADpico_de_Santo_Amaro.JPG",
+   "title": "Clube hípico de Santo Amaro.JPG",
+   "notes": "equestrian club sand arena, São Paulo"
+  },
+  "indoor-arena-fence": {
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Hindernis_Gut_Neuhaus_Indoors1.JPG/500px-Hindernis_Gut_Neuhaus_Indoors1.JPG",
+   "medium": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Hindernis_Gut_Neuhaus_Indoors1.JPG/1280px-Hindernis_Gut_Neuhaus_Indoors1.JPG",
+   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Hindernis_Gut_Neuhaus_Indoors1.JPG/1920px-Hindernis_Gut_Neuhaus_Indoors1.JPG",
+   "width": 3372,
+   "height": 2342,
+   "author": "Nordlicht8",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Hindernis_Gut_Neuhaus_Indoors1.JPG",
+   "title": "Hindernis Gut Neuhaus Indoors1.JPG",
+   "notes": "fence in an indoor jumping arena"
+  }
+ }
+}

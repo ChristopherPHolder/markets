@@ -4,7 +4,9 @@
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["../worker-configuration.d.ts", "vite/client"]
+    "types": ["../worker-configuration.d.ts", "vite/client"],
+    // Tests read the demo data from scripts/demo, whose imports carry `.ts` (they run on node).
+    "allowImportingTsExtensions": true
   },
   "include": ["./**/*.ts", "../shared/**/*.ts"]
 }

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input } f
 import { RouterLink } from "@angular/router";
 import { breedName } from "../../../../shared/vocabulary";
 import { apiResource } from "../../core/api-resource";
-import { age } from "../../core/listing-text";
+import { age, sireLine } from "../../core/listing-text";
 import { isNotFound } from "../../core/not-found";
 import { injectResponseStatus } from "../../core/response-status";
 import { I18n } from "../../i18n/i18n";
@@ -67,6 +67,21 @@ import { storeSeo } from "./seo";
             </section>
           }
 
+          @if (h.sire || h.dam) {
+            <section>
+              <h2>{{ m.listing.pedigree }}</h2>
+              <app-pedigree
+                [sire]="h.sire"
+                [dam]="h.dam"
+                [sireSire]="h.sireSire"
+                [sireDam]="h.sireDam"
+                [damSire]="h.damSire"
+                [damDam]="h.damDam"
+                [damLine]="h.damLine"
+              />
+            </section>
+          }
+
           <section>
             <h2>{{ m.horse.record }}</h2>
             @if (h.results.length) {
@@ -97,6 +112,26 @@ import { storeSeo } from "./seo";
             } @else {
               <span class="badge">{{ m.horse.notForSale }}</span>
             }
+            @if (h.role === "stallion" && (h.studFee !== null || h.semen.length)) {
+              <dl class="stud">
+                <div>
+                  <dt>{{ m.stallions.fee }}</dt>
+                  <dd>
+                    {{
+                      h.studFee === null
+                        ? m.stallions.feeOnRequest
+                        : i18n.price(h.studFee, h.studCurrency ?? "EUR")
+                    }}
+                  </dd>
+                </div>
+                @if (h.semen.length) {
+                  <div>
+                    <dt>{{ m.stallions.semen }}</dt>
+                    <dd>{{ semen() }}</dd>
+                  </div>
+                }
+              </dl>
+            }
             @if (h.resultCount) {
               <p class="stats">
                 <span>{{ m.horse.starts(h.resultCount) }}</span>
@@ -116,13 +151,6 @@ import { storeSeo } from "./seo";
               }
             </dl>
           </section>
-
-          @if (h.sire || h.dam) {
-            <section class="details">
-              <h2 class="eyebrow">{{ m.listing.pedigree }}</h2>
-              <app-pedigree [sire]="h.sire" [dam]="h.dam" [damSire]="h.damSire" />
-            </section>
-          }
         </aside>
       </div>
     } @else if (missing()) {
@@ -273,6 +301,25 @@ import { storeSeo } from "./seo";
       font-size: var(--text-xs);
       letter-spacing: 0.08em;
     }
+    .stud {
+      display: grid;
+      gap: 8px;
+      margin: 16px 0 0;
+      padding-block-start: 14px;
+      border-block-start: 1px solid var(--line);
+    }
+    .stud div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .stud dt {
+      color: var(--muted);
+    }
+    .stud dd {
+      margin: 0;
+      font-weight: 600;
+    }
     .facts {
       display: grid;
       gap: 0;
@@ -334,6 +381,7 @@ export class HorsePage {
     const h = this.horse.data();
     if (!h) return "";
     return [
+      sireLine(h),
       h.breed ? breedName(h.breed) : null,
       h.sex ? this.m.sexes[h.sex] : null,
       h.birthYear ? age(this.i18n, h.birthYear) : null,
@@ -342,6 +390,9 @@ export class HorsePage {
       .filter(Boolean)
       .join(" · ");
   });
+  protected readonly semen = computed(() =>
+    (this.horse.data()?.semen ?? []).map((kind) => this.m.semen[kind]).join(" · "),
+  );
   protected readonly facts = computed(() => {
     const h = this.horse.data();
     if (!h) return [];
@@ -356,7 +407,7 @@ export class HorsePage {
       ],
       [m.listing.height, h.heightCm ? this.i18n.height(h.heightCm) : null],
       [m.listing.color, h.color ? m.colors[h.color] : null],
-      [m.listing.disciplines, h.disciplines.map((d) => m.disciplines[d]).join(", ") || null],
+      [m.listing.competed, h.levelCm ? this.i18n.jump(h.levelCm) : null],
     ];
     return rows
       .filter((row): row is [string, string] => row[1] !== null)

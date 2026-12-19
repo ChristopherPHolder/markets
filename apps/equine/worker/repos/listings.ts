@@ -19,9 +19,14 @@ import type {
   Level,
   SaleStatus,
   SellerType,
+  Living,
   Sex,
   Suitability,
+  Trait,
+  VehicleFeature,
+  VehicleType,
 } from "../../shared/vocabulary";
+import { YOUNG_MAX_AGE } from "../../shared/vocabulary";
 
 export interface ListingRow {
   readonly id: number;
@@ -52,6 +57,27 @@ export interface ListingRow {
   readonly damSire: string | null;
   readonly xrays: number | null;
   readonly vetCheck: number | null;
+  readonly levelCompetedCm: number | null;
+  readonly levelSchooledCm: number | null;
+  readonly sireSire: string | null;
+  readonly sireDam: string | null;
+  readonly damDam: string | null;
+  readonly damLine: string | null;
+  readonly breeder: string | null;
+  readonly traits: string;
+  readonly trial: number | null;
+  readonly plusVat: number | null;
+  readonly vehicleType: VehicleType | null;
+  readonly horseCapacity: number | null;
+  readonly vehicleYear: number | null;
+  readonly mileageKm: number | null;
+  readonly gvwKg: number | null;
+  readonly payloadKg: number | null;
+  readonly make: string | null;
+  readonly builder: string | null;
+  readonly living: Living | null;
+  readonly berths: number | null;
+  readonly features: string;
   readonly condition: Condition | null;
   readonly images: string;
   readonly videos: string;
@@ -102,7 +128,16 @@ export const toSummary = (row: ListingRow): ListingSummary => {
     heightCm: row.heightCm,
     color: row.color,
     disciplines: parseJson<Discipline[]>(row.disciplines, []),
+    levelCompetedCm: row.levelCompetedCm,
+    sire: row.sire,
+    damSire: row.damSire,
+    plusVat: row.plusVat === 1,
     condition: row.condition,
+    vehicleType: row.vehicleType,
+    horseCapacity: row.horseCapacity,
+    vehicleYear: row.vehicleYear,
+    mileageKm: row.mileageKm,
+    living: row.living,
     createdAt: row.createdAt,
   };
 };
@@ -118,11 +153,23 @@ export const toListing = (
   studbook: row.studbook,
   level: row.level,
   suitability: parseJson<Suitability[]>(row.suitability, []),
-  sire: row.sire,
+  levelSchooledCm: row.levelSchooledCm,
   dam: row.dam,
-  damSire: row.damSire,
+  sireSire: row.sireSire,
+  sireDam: row.sireDam,
+  damDam: row.damDam,
+  damLine: row.damLine,
+  breeder: row.breeder,
+  traits: parseJson<Trait[]>(row.traits, []),
   xrays: nullableBool(row.xrays),
   vetCheck: nullableBool(row.vetCheck),
+  trial: nullableBool(row.trial),
+  gvwKg: row.gvwKg,
+  payloadKg: row.payloadKg,
+  make: row.make,
+  builder: row.builder,
+  berths: row.berths,
+  features: parseJson<VehicleFeature[]>(row.features, []),
   images: parseJson<string[]>(row.images, []),
   videos: parseJson<string[]>(row.videos, []),
   photoCredits: parseJson<PhotoCredit[]>(row.photoCredits, []),
@@ -168,7 +215,8 @@ const make = Effect.gen(function* () {
       clauses.push(
         sql`(l.title LIKE ${like} OR l.description LIKE ${like} OR l.horse_name LIKE ${like}
           OR l.breed LIKE ${like} OR l.sire LIKE ${like} OR l.dam LIKE ${like}
-          OR l.studbook LIKE ${like} OR l.region LIKE ${like} OR l.city LIKE ${like})`,
+          OR l.studbook LIKE ${like} OR l.region LIKE ${like} OR l.city LIKE ${like}
+          OR l.dam_sire LIKE ${like} OR l.make LIKE ${like} OR l.builder LIKE ${like})`,
       );
     }
     if (query.category) clauses.push(sql`l.category = ${query.category}`);
@@ -189,6 +237,20 @@ const make = Effect.gen(function* () {
     if (query.country) clauses.push(sql`l.country = ${query.country}`);
     if (query.condition) clauses.push(sql`l.condition = ${query.condition}`);
     if (query.seller) clauses.push(sql`u.slug = ${query.seller}`);
+    if (query.sire?.trim()) clauses.push(sql`l.sire LIKE ${`%${query.sire.trim()}%`}`);
+    if (query.levelMin !== undefined) clauses.push(sql`l.level_competed_cm >= ${query.levelMin}`);
+    if (query.levelMax !== undefined) clauses.push(sql`l.level_competed_cm <= ${query.levelMax}`);
+    if (query.trait) {
+      clauses.push(sql`EXISTS (SELECT 1 FROM json_each(l.traits) WHERE value = ${query.trait})`);
+    }
+    if (query.trial === "true") clauses.push(sql`l.trial = 1`);
+    if (query.vehicleType) clauses.push(sql`l.vehicle_type = ${query.vehicleType}`);
+    if (query.capacityMin !== undefined) {
+      clauses.push(sql`l.horse_capacity >= ${query.capacityMin}`);
+    }
+    if (query.living) clauses.push(sql`l.living = ${query.living}`);
+    if (query.yearMin !== undefined) clauses.push(sql`l.vehicle_year >= ${query.yearMin}`);
+    if (query.mileageMax !== undefined) clauses.push(sql`l.mileage_km <= ${query.mileageMax}`);
     // Age in years from the birth year: at least `ageMin` years old means born no later
     // than this year minus `ageMin`.
     if (query.ageMin !== undefined) clauses.push(sql`l.birth_year <= ${year - query.ageMin}`);
@@ -217,6 +279,10 @@ const make = Effect.gen(function* () {
         return sql.literal("l.birth_year IS NULL, l.birth_year DESC, l.id DESC");
       case "age-desc":
         return sql.literal("l.birth_year IS NULL, l.birth_year ASC, l.id DESC");
+      case "level-desc":
+        return sql.literal(
+          "l.level_competed_cm IS NULL, l.level_competed_cm DESC, l.featured DESC, l.id DESC",
+        );
       case "height-desc":
         return sql.literal("l.height_cm IS NULL, l.height_cm DESC, l.id DESC");
       case "newest":
@@ -272,14 +338,16 @@ const make = Effect.gen(function* () {
   const recordView = (id: number) =>
     sql`UPDATE listings SET views = views + 1 WHERE id = ${id}`.pipe(Effect.asVoid);
 
-  /** Similar listings: same category, then same breed and shared disciplines first. */
+  /** Similar listings: same category, then same type, level and breed first. */
   const related = Effect.fn("ListingsRepo.related")(function* (listing: Listing, limit = 4) {
     const disciplines = JSON.stringify(listing.disciplines);
     const rows = yield* sql<ListingRow>`
       SELECT l.* FROM listings l
       WHERE l.status = 'published' AND l.sale_status != 'sold' AND l.id != ${listing.id}
         AND l.category = ${listing.category}
-      ORDER BY (l.breed IS ${listing.breed}) DESC,
+      ORDER BY (l.vehicle_type IS ${listing.vehicleType}) DESC,
+        ABS(COALESCE(l.level_competed_cm, 0) - ${listing.levelCompetedCm ?? 0}) ASC,
+        (l.breed IS ${listing.breed}) DESC,
         (SELECT COUNT(*) FROM json_each(l.disciplines) d
           WHERE d.value IN (SELECT value FROM json_each(${disciplines}))) DESC,
         (l.country = ${listing.country}) DESC, l.featured DESC, l.created_at DESC
@@ -294,20 +362,43 @@ const make = Effect.gen(function* () {
         SELECT ${sql.literal(column)} AS value, COUNT(*) AS count FROM listings l
         WHERE ${sql.literal(visible)} AND ${sql.literal(column)} IS NOT NULL
         GROUP BY 1 ORDER BY count DESC, value ASC`;
-    const [categories, breeds, countries, disciplines] = yield* Effect.all(
-      [
-        count("l.category"),
-        count("l.breed"),
-        count("l.country"),
-        sql<CountRow>`
+    const youngFrom = new Date().getUTCFullYear() - YOUNG_MAX_AGE;
+    const [categories, breeds, countries, disciplines, levels, sires, vehicleTypes, young] =
+      yield* Effect.all(
+        [
+          count("l.category"),
+          count("l.breed"),
+          count("l.country"),
+          sql<CountRow>`
           SELECT d.value AS value, COUNT(*) AS count
           FROM listings l, json_each(l.disciplines) d
           WHERE ${sql.literal(visible)}
           GROUP BY 1 ORDER BY count DESC, value ASC`,
-      ],
-      { concurrency: "unbounded" },
-    );
-    return { categories, breeds, disciplines, countries } satisfies Facets;
+          sql<CountRow>`
+          SELECT CAST(l.level_competed_cm AS TEXT) AS value, COUNT(*) AS count FROM listings l
+          WHERE ${sql.literal(visible)} AND l.level_competed_cm IS NOT NULL
+          GROUP BY 1 ORDER BY l.level_competed_cm`,
+          sql<CountRow>`
+          SELECT l.sire AS value, COUNT(*) AS count FROM listings l
+          WHERE ${sql.literal(visible)} AND l.sire IS NOT NULL AND l.category = 'horses'
+          GROUP BY 1 ORDER BY count DESC, value ASC LIMIT 12`,
+          count("l.vehicle_type"),
+          sql<{ readonly count: number }>`
+          SELECT COUNT(*) AS count FROM listings l
+          WHERE ${sql.literal(visible)} AND l.category = 'horses' AND l.birth_year >= ${youngFrom}`,
+        ],
+        { concurrency: "unbounded" },
+      );
+    return {
+      categories,
+      breeds,
+      disciplines,
+      countries,
+      levels,
+      sires,
+      vehicleTypes,
+      young: young[0]?.count ?? 0,
+    } satisfies Facets;
   });
 
   return { search, findBySlug, recordView, related, facets } as const;

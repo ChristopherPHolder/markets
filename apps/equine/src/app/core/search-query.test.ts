@@ -8,12 +8,17 @@ describe("parseSearch", () => {
     expect(
       parseSearch(
         "horses",
-        params("breed=friesian&discipline=dressage&ageMax=10&heightMin=160&sort=price-asc&page=2"),
+        params(
+          "breed=holsteiner&sire=Cornet&levelMin=135&trait=careful&trial=true&ageMax=10&heightMin=160&sort=price-asc&page=2",
+        ),
       ),
     ).toEqual({
       category: "horses",
-      breed: "friesian",
-      discipline: "dressage",
+      breed: "holsteiner",
+      sire: "Cornet",
+      levelMin: 135,
+      trait: "careful",
+      trial: "true",
       ageMax: 10,
       heightMin: 160,
       sort: "price-asc",
@@ -28,8 +33,29 @@ describe("parseSearch", () => {
     ).toEqual({ category: "horses", perPage: PER_PAGE });
   });
 
+  it("reads transport filters", () => {
+    expect(
+      parseSearch(
+        "transport",
+        params("vehicleType=box-75&capacityMin=3&living=day&yearMin=2015&mileageMax=150000"),
+      ),
+    ).toEqual({
+      category: "transport",
+      vehicleType: "box-75",
+      capacityMin: 3,
+      living: "day",
+      yearMin: 2015,
+      mileageMax: 150000,
+      perPage: PER_PAGE,
+    });
+    expect(parseSearch("transport", params("vehicleType=boat&living=castle"))).toEqual({
+      category: "transport",
+      perPage: PER_PAGE,
+    });
+  });
+
   it("knows when filters are set", () => {
-    expect(hasFilters(parseSearch("tack", params("sort=newest&page=3")))).toBe(false);
-    expect(hasFilters(parseSearch("tack", params("country=FR")))).toBe(true);
+    expect(hasFilters(parseSearch("transport", params("sort=newest&page=3")))).toBe(false);
+    expect(hasFilters(parseSearch("transport", params("country=FR")))).toBe(true);
   });
 });

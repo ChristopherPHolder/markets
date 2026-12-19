@@ -7,10 +7,16 @@ import {
   DISCIPLINES,
   isBreed,
   isCountry,
+  LEVEL_BANDS,
+  type LevelBand,
   LEVELS,
+  LIVING,
   SEXES,
   SORTS,
   SUITABILITIES,
+  TRAITS,
+  VEHICLE_TYPES,
+  YOUNG_MAX_AGE,
 } from "../../../shared/vocabulary";
 
 /** The search page's URL query parameters, read with `get` (like Angular's `ParamMap`). */
@@ -40,6 +46,7 @@ const flag = (value: string | null): "true" | undefined => (value === "true" ? "
  */
 export function parseSearch(category: Category, params: QueryParams): ListingQuery {
   const q = params.get("q")?.trim();
+  const sire = params.get("sire")?.trim();
   const breed = params.get("breed");
   const country = params.get("country");
   const currency = params.get("currency");
@@ -55,6 +62,16 @@ export function parseSearch(category: Category, params: QueryParams): ListingQue
     suitability: oneOf(SUITABILITIES)(params.get("suitability")),
     country: isCountry(country) ? country : undefined,
     condition: oneOf(CONDITIONS)(params.get("condition")),
+    sire: sire || undefined,
+    levelMin: positive(params.get("levelMin")),
+    levelMax: positive(params.get("levelMax")),
+    trait: oneOf(TRAITS)(params.get("trait")),
+    trial: flag(params.get("trial")),
+    vehicleType: oneOf(VEHICLE_TYPES)(params.get("vehicleType")),
+    capacityMin: positive(params.get("capacityMin")),
+    living: oneOf(LIVING)(params.get("living")),
+    yearMin: positive(params.get("yearMin")),
+    mileageMax: positive(params.get("mileageMax")),
     ageMin: positive(params.get("ageMin")),
     ageMax: positive(params.get("ageMax")),
     heightMin: positive(params.get("heightMin")),
@@ -76,3 +93,14 @@ export function parseSearch(category: Category, params: QueryParams): ListingQue
 /** Whether any filter (beyond the category, sort and page) is set. */
 export const hasFilters = (query: ListingQuery): boolean =>
   Object.keys(query).some((key) => !["category", "sort", "page", "perPage"].includes(key));
+
+/** The filters that list a level band's horses: young horses by age, the rest by level jumped. */
+export function bandQuery(band: LevelBand): {
+  readonly levelMin?: number;
+  readonly levelMax?: number;
+  readonly ageMax?: number;
+} {
+  if (band === "young") return { ageMax: YOUNG_MAX_AGE };
+  const { min, max } = LEVEL_BANDS.find((b) => b.slug === band)!;
+  return { ...(min === null ? {} : { levelMin: min }), ...(max === null ? {} : { levelMax: max }) };
+}

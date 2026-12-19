@@ -12,7 +12,7 @@ import { SellerLogo } from "./seller-logo";
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let s = store();
-    <a class="card" [routerLink]="i18n.path('sellers', s.slug)">
+    <a class="card" [routerLink]="i18n.path('stables', s.slug)">
       <div class="cover" [class.empty]="!s.cover">
         @if (s.cover) {
           <img [src]="s.cover" alt="" width="560" height="240" loading="lazy" />
