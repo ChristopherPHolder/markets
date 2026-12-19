@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from "
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from "@angular/router";
 import { filter } from "rxjs";
 import { Auth } from "../core/auth";
+import { lockScrollWhile } from "../core/scroll-lock";
 import { MAIN_LINKS, SEARCH_LINKS, SITE } from "../core/site";
 import { Icon } from "../ui/icon";
 import { FavoritesLink } from "./favorites-link";
@@ -79,7 +80,7 @@ import { FavoritesLink } from "./favorites-link";
           } @else {
             <a routerLink="/login-and-register" [queryParams]="{ tab: 'login' }" class="login">
               <span class="avatar"><app-icon name="user" /></span>
-              <span>Log In</span>
+              <span>Iniciar sesión</span>
             </a>
             <span class="divider" aria-hidden="true"></span>
             <a
@@ -129,6 +130,7 @@ import { FavoritesLink } from "./favorites-link";
     </header>
 
     @if (drawerOpen()) {
+      <div class="drawer-scrim" (click)="drawerOpen.set(false)" aria-hidden="true"></div>
       <div class="drawer" id="mobile-menu">
         <a routerLink="/panel/create" class="btn btn-primary btn-block">
           ¡Anunciate! <app-icon name="plus" [size]="16" />
@@ -149,7 +151,7 @@ import { FavoritesLink } from "./favorites-link";
           <button type="button" class="drawer-link" (click)="logout()">Cerrar sesión</button>
         } @else {
           <a class="drawer-link" routerLink="/login-and-register" [queryParams]="{ tab: 'login' }"
-            >Log In</a
+            >Iniciar sesión</a
           >
           <a
             class="drawer-link"
@@ -360,14 +362,28 @@ import { FavoritesLink } from "./favorites-link";
       color: #fff;
       cursor: pointer;
     }
+    /* Over the page, below the 68px bar. dvh, not vh: on phones 100vh is the height with the
+       browser toolbar hidden, which put the end of the menu behind the toolbar. */
     .drawer {
+      position: fixed;
+      top: 68px;
+      right: 0;
+      left: 0;
       display: grid;
+      align-content: start;
       gap: 4px;
       max-height: calc(100vh - 68px);
+      max-height: calc(100dvh - 68px);
       overflow-y: auto;
-      padding: 16px;
+      overscroll-behavior: contain;
+      padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
       background: #fff;
       box-shadow: var(--shadow);
+    }
+    .drawer-scrim {
+      position: fixed;
+      inset: 68px 0 0;
+      background: rgb(0 0 0 / 40%);
     }
     .drawer-title {
       margin: 14px 0 4px;
@@ -435,6 +451,7 @@ export class Header {
   private readonly router = inject(Router);
 
   constructor() {
+    lockScrollWhile(this.drawerOpen);
     const sub = this.router.events
       .pipe(filter((e) => e instanceof NavigationEnd))
       .subscribe(() => this.closeAll());
