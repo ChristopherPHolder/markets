@@ -10,12 +10,14 @@ import { headerOverPhoto } from "../../layout/header-theme";
 import { Icon } from "../../ui/icon";
 import { ProductCard } from "../../ui/product-card";
 import { ShopCard } from "../../ui/shop-card";
+import { VillageMap } from "../../ui/village-map";
+import { livery } from "../../../../shared/livery";
 import { SizedPipe } from "../../core/image";
 
 /** The village: the show ground's stands, open all year. */
 @Component({
   selector: "app-village",
-  imports: [RouterLink, Icon, ProductCard, ShopCard, SizedPipe],
+  imports: [RouterLink, Icon, ProductCard, ShopCard, SizedPipe, VillageMap],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="hero under-header dark">
@@ -88,6 +90,7 @@ import { SizedPipe } from "../../core/image";
               <p class="sub">{{ m.village.standsLead }}</p>
             </div>
           </div>
+          <app-village-map class="map" [shops]="o.shops" />
           <div class="plan" role="list">
             @for (row of rows(); track row.kind) {
               <div class="avenue" role="listitem">
@@ -96,7 +99,12 @@ import { SizedPipe } from "../../core/image";
                   @for (s of row.shops; track s.slug) {
                     <li>
                       <a [routerLink]="i18n.path('village', 'stands', s.slug)">
-                        <span class="code">{{ s.stand }}</span>
+                        <span
+                          class="code"
+                          [style.background]="colours(s.name).ground"
+                          [style.color]="colours(s.name).accent"
+                          >{{ s.stand }}</span
+                        >
                         <span class="tent-name">{{ s.name }}</span>
                       </a>
                     </li>
@@ -283,6 +291,9 @@ import { SizedPipe } from "../../core/image";
       background:
         radial-gradient(circle at 15% 0%, rgb(163 116 58 / 18%), transparent 40%), var(--night);
     }
+    .map {
+      margin-block-end: clamp(28px, 4vw, 44px);
+    }
     .plan {
       display: grid;
       gap: 0;
@@ -360,6 +371,8 @@ export class Village {
   protected readonly i18n = inject(I18n);
   protected readonly m = this.i18n.m;
   protected readonly photo = SHOWCASE.village;
+  /** A stand's colours, as on its tent and crest. */
+  protected readonly colours = livery;
   protected readonly srcsetOf = srcset;
 
   protected readonly overview = apiResource({

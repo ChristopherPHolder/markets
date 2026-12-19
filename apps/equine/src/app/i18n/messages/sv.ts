@@ -470,6 +470,7 @@ export const sv: Messages = {
     standsLead:
       "Varje monter drivs av sin egen tillverkare eller handlare, med egna villkor för leverans och retur.",
     plan: "Karta över utställarbyn",
+    arena: "Huvudbanan",
     departments: "Handla efter avdelning",
     picks: "Utvalt i montrarna",
     allProducts: "Alla produkter",
@@ -498,6 +499,7 @@ export const sv: Messages = {
     soldBy: (name: string) => `Säljs av ${name}`,
     lowStock: (n: number) => `Bara ${n} kvar`,
     soldOut: "Slutsåld",
+    toOrder: "Beställningsvara",
     madeToOrder: (days: number) => `Tillverkas på beställning inom ${days} arbetsdagar`,
     choose: (option: string) => `Välj ${option.toLowerCase()}`,
     monogram: "Lägg till monogram",

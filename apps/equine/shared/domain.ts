@@ -488,10 +488,14 @@ export const ProductSummary = Schema.Struct({
   /** The price before a reduction, in euros; null when not reduced. */
   wasPrice: Schema.NullOr(Schema.Number),
   image: Schema.NullOr(Schema.String),
+  /** Its second photo (another colour or angle), shown when the card is hovered. */
+  altImage: Schema.NullOr(Schema.String),
   /** Units in stock; null: made to order. */
   stock: Schema.NullOr(Schema.Number),
   featured: Schema.Boolean,
   shop: Schema.Struct({ slug: Schema.String, name: Schema.String, stand: Schema.String }),
+  /** The colours it comes in, as the stand names them, for swatches on its card. */
+  colours: Schema.Array(Schema.String),
 });
 export type ProductSummary = typeof ProductSummary.Type;
 

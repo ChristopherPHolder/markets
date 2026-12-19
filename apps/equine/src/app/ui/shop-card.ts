@@ -5,11 +5,12 @@ import { flag, I18n } from "../i18n/i18n";
 import { Icon } from "./icon";
 import { SellerLogo } from "./seller-logo";
 import { SizedPipe, SrcsetPipe } from "../core/image";
+import { Awning } from "./awning";
 
 /** A stand in the village: a peek at its products, its sign, and where to find it. */
 @Component({
   selector: "app-shop-card",
-  imports: [RouterLink, Icon, SellerLogo, SizedPipe, SrcsetPipe],
+  imports: [RouterLink, Icon, SellerLogo, SizedPipe, SrcsetPipe, Awning],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let s = shop();
@@ -28,6 +29,7 @@ import { SizedPipe, SrcsetPipe } from "../core/image";
         } @empty {
           <span class="blank"></span>
         }
+        <app-awning class="awning" [name]="s.name" [stripe]="24" />
         <span class="stand"><app-icon name="tent" [size]="13" /> {{ s.stand }}</span>
       </div>
       <div class="body">
@@ -112,9 +114,15 @@ import { SizedPipe, SrcsetPipe } from "../core/image";
       grid-column: span 2;
       background: linear-gradient(150deg, var(--brand-600), var(--night));
     }
+    .awning {
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 1;
+    }
     .stand {
       position: absolute;
-      inset-block-start: 12px;
+      z-index: 2;
+      inset-block-start: 30px;
       inset-inline-start: 12px;
       display: inline-flex;
       align-items: center;

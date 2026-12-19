@@ -12,11 +12,12 @@ import { EnquiryForm } from "../../ui/enquiry-form";
 import { Icon } from "../../ui/icon";
 import { ProductCard } from "../../ui/product-card";
 import { SellerLogo } from "../../ui/seller-logo";
+import { Awning } from "../../ui/awning";
 
 /** A stand's own shop: its sign, its promises, and everything it sells. */
 @Component({
   selector: "app-stand",
-  imports: [RouterLink, Icon, ProductCard, SellerLogo, EnquiryForm],
+  imports: [RouterLink, Icon, ProductCard, SellerLogo, EnquiryForm, Awning],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (shop.data(); as s) {
@@ -61,6 +62,7 @@ import { SellerLogo } from "../../ui/seller-logo";
           </a>
         }
       </header>
+      <app-awning class="awning" [name]="s.name" [stripe]="52" />
 
       <div class="promises-bar">
         <ul class="container promises">
@@ -282,7 +284,14 @@ import { SellerLogo } from "../../ui/seller-logo";
       }
     }
 
+    /* The stand's awning, its scallops hanging over the promises below. */
+    .awning {
+      position: relative;
+      z-index: 1;
+      margin-block-end: -18px;
+    }
     .promises-bar {
+      padding-block-start: 14px;
       border-block-end: 1px solid var(--line);
       background: var(--card);
     }
@@ -338,6 +347,9 @@ import { SellerLogo } from "../../ui/seller-logo";
       display: grid;
       gap: 20px;
       align-content: start;
+    }
+    .panel {
+      padding: clamp(20px, 2.4vw, 28px);
     }
     .panel h2 {
       margin-block-end: 12px;

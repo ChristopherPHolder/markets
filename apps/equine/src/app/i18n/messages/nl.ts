@@ -476,6 +476,7 @@ export const nl: Messages = {
     standsLead:
       "Elke stand wordt gerund door de maker of handelaar zelf, met eigen verzending en eigen retourvoorwaarden.",
     plan: "Plattegrond van Het Dorp",
+    arena: "Hoofdpiste",
     departments: "Winkel per afdeling",
     picks: "Uitgekozen bij de stands",
     allProducts: "Alle producten",
@@ -504,6 +505,7 @@ export const nl: Messages = {
     soldBy: (name: string) => `Verkocht door ${name}`,
     lowStock: (n: number) => `Nog maar ${n} over`,
     soldOut: "Uitverkocht",
+    toOrder: "Op bestelling",
     madeToOrder: (days: number) => `Op bestelling gemaakt in ${days} werkdagen`,
     choose: (option: string) => `Kies ${option.toLowerCase()}`,
     monogram: "Monogram toevoegen",

@@ -10,6 +10,16 @@ import type {
 import { type DeliveryMethod, MAX_MONOGRAM, MAX_QUANTITY } from "../shared/village";
 
 /** What pricing needs to know about a product, and the stand that sells it. */
+/** The photo of the colour chosen, when the product has one per colour; else its first. */
+const imageFor = (product: PricedProduct, options: Readonly<Record<string, string>>) => {
+  const colours = product.options.find((o) => o.name === "colour")?.values ?? [];
+  const at = options["colour"] === undefined ? -1 : colours.indexOf(options["colour"]);
+  const images = product.images ?? [];
+  return at >= 0 && images.length === colours.length
+    ? (images[at] ?? product.image)
+    : product.image;
+};
+
 export interface PricedProduct {
   readonly shop: {
     readonly slug: string;
@@ -21,6 +31,8 @@ export interface PricedProduct {
   readonly slug: string;
   readonly name: string;
   readonly image: string | null;
+  /** All its photos: a product drawn in each colour has one per colour choice, in order. */
+  readonly images?: ReadonlyArray<string>;
   readonly price: number;
   readonly options: ReadonlyArray<ProductOption>;
   readonly monogramFee: number | null;
@@ -92,7 +104,7 @@ const lineOf = (line: BagLine, product: PricedProduct | undefined): QuoteLine =>
     monogram,
     quantity,
     name: product.name,
-    image: product.image,
+    image: imageFor(product, options),
     unitPrice,
     total: cents((unitPrice + extra) * quantity),
     problem,

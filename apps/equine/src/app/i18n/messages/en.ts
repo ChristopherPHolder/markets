@@ -480,6 +480,7 @@ export const en = {
     standsLead:
       "Every stand is run by its own maker or merchant, with its own delivery and returns.",
     plan: "Plan of the village",
+    arena: "Main arena",
     departments: "Shop by department",
     picks: "Picked at the stands",
     allProducts: "All products",
@@ -508,6 +509,7 @@ export const en = {
     soldBy: (name: string) => `Sold by ${name}`,
     lowStock: (n: number) => `Only ${n} left`,
     soldOut: "Sold out",
+    toOrder: "Made to order",
     madeToOrder: (days: number) => `Made to order in ${days} working days`,
     choose: (option: string) => `Choose ${option.toLowerCase()}`,
     monogram: "Add a monogram",

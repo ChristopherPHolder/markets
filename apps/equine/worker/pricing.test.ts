@@ -45,6 +45,18 @@ const products = new Map<string, PricedProduct>(
         makeDays: 15,
       },
       {
+        shop: saddler,
+        slug: "rug",
+        name: "Turnout rug",
+        image: "/rug-navy.svg",
+        images: ["/rug-navy.svg", "/rug-green.svg"],
+        price: 189,
+        options: [{ name: "colour", values: ["Navy", "Bottle green"] }],
+        monogramFee: null,
+        stock: 4,
+        makeDays: null,
+      },
+      {
         shop: feed,
         slug: "muesli",
         name: "Muesli",
@@ -89,6 +101,19 @@ describe("pricing a bag", () => {
       problem: null,
     });
     expect(quote).toMatchObject({ subtotal: 203.8, shipping: 0, total: 203.8, itemCount: 2 });
+  });
+
+  it("shows the photo of the colour chosen", () => {
+    const line = (colour: string) =>
+      priceBag(
+        [{ shop: "saddler", product: "rug", options: { colour }, quantity: 1 }],
+        products,
+        "collect",
+        undefined,
+        today,
+      ).groups[0]!.lines[0]!.image;
+    expect(line("Bottle green")).toBe("/rug-green.svg");
+    expect(line("Navy")).toBe("/rug-navy.svg");
   });
 
   it("charges each stand's shipping, free over its threshold, and needs a country", () => {
