@@ -1,7 +1,7 @@
 // The browser app. It lives next to the code so the type checker the Angular plugin runs
 // (tsrs, over LSP) finds it as the nearest tsconfig.json for every file under src/.
 {
-  "extends": "../tsconfig.base.json",
+  "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["vite/client"],
