@@ -14,7 +14,8 @@
     "postinstall": "wrangler types",
     "db:migrate": "wrangler d1 migrations apply equine --local",
     "db:migrate:remote": "wrangler d1 migrations apply equine --remote",
-    "demo-data": "node scripts/demo-data.ts"
+    "demo-data": "node scripts/demo-data.ts",
+    "demo-stores": "node scripts/demo-stores.ts"
   },
   "dependencies": {
     "@angular/common": "^22.3.2",

@@ -25,6 +25,44 @@ export const routes: Routes = [
         loadComponent: () => import("./pages/listing").then((m) => m.ListingPage),
       },
       {
+        path: "sellers",
+        loadComponent: () => import("./pages/sellers").then((m) => m.Sellers),
+      },
+      {
+        path: "sellers/:slug",
+        loadComponent: () => import("./pages/store/layout").then((m) => m.StoreLayout),
+        children: [
+          {
+            path: "",
+            loadComponent: () => import("./pages/store/overview").then((m) => m.StoreOverview),
+          },
+          {
+            path: "for-sale",
+            loadComponent: () => import("./pages/store/for-sale").then((m) => m.StoreForSale),
+          },
+          {
+            path: "horses",
+            loadComponent: () => import("./pages/store/horses").then((m) => m.StoreHorses),
+          },
+          {
+            path: "horses/:horse",
+            loadComponent: () => import("./pages/store/horse").then((m) => m.HorsePage),
+          },
+          {
+            path: "results",
+            loadComponent: () => import("./pages/store/results").then((m) => m.StoreResults),
+          },
+          {
+            path: "news",
+            loadComponent: () => import("./pages/store/news").then((m) => m.StoreNews),
+          },
+          {
+            path: "news/:post",
+            loadComponent: () => import("./pages/store/post").then((m) => m.PostPage),
+          },
+        ],
+      },
+      {
         matcher: categoryPage,
         loadComponent: () => import("./pages/search").then((m) => m.Search),
       },

@@ -145,5 +145,215 @@
     "author": "Benjamin Smith",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Saint-Laurent-d%27Aigouze_-_Camargue_horses_-_04.jpg"
+  },
+  "arabian-head": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Arabian_Horse_%28244439631%29.jpeg/500px-Arabian_Horse_%28244439631%29.jpeg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Arabian_Horse_%28244439631%29.jpeg/1280px-Arabian_Horse_%28244439631%29.jpeg",
+    "author": "Hani Draye هاني الدريعي",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Arabian_Horse_(244439631).jpeg"
+  },
+  "arabian-grey-mare": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Asil_Arabian_Mare_AC2008_0001.jpg/500px-Asil_Arabian_Mare_AC2008_0001.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Asil_Arabian_Mare_AC2008_0001.jpg/1280px-Asil_Arabian_Mare_AC2008_0001.jpg",
+    "author": "Alexander Kastler",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Asil_Arabian_Mare_AC2008_0001.jpg"
+  },
+  "arabian-mare-foal": {
+    "card": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Arabian_Simeon_Stud_%284428279955%29.jpg",
+    "full": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Arabian_Simeon_Stud_%284428279955%29.jpg",
+    "author": "Jimmy Baikovicius from Montevideo, Uruguay",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Arabian_Simeon_Stud_(4428279955).jpg"
+  },
+  "arabian-stud-cover": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Mares_and_Foals_at_Varian_Arabians_%28555302718%29.jpg/500px-Mares_and_Foals_at_Varian_Arabians_%28555302718%29.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Mares_and_Foals_at_Varian_Arabians_%28555302718%29.jpg/1280px-Mares_and_Foals_at_Varian_Arabians_%28555302718%29.jpg",
+    "author": "Lisa Andres from Riverside, USA",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mares_and_Foals_at_Varian_Arabians_(555302718).jpg"
+  },
+  "bit-closeup": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Head_of_carriage_horse_in_Chania%2C_Creta_04.jpg/500px-Head_of_carriage_horse_in_Chania%2C_Creta_04.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Head_of_carriage_horse_in_Chania%2C_Creta_04.jpg/1280px-Head_of_carriage_horse_in_Chania%2C_Creta_04.jpg",
+    "author": "Amélie Tsaag Valren",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Head_of_carriage_horse_in_Chania,_Creta_04.jpg"
+  },
+  "jump-paddock": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Horse_paddock_with_jump_fence_at_Bridge_of_Gairn_-_geograph.org.uk_-_2287723.jpg/500px-Horse_paddock_with_jump_fence_at_Bridge_of_Gairn_-_geograph.org.uk_-_2287723.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Horse_paddock_with_jump_fence_at_Bridge_of_Gairn_-_geograph.org.uk_-_2287723.jpg/1280px-Horse_paddock_with_jump_fence_at_Bridge_of_Gairn_-_geograph.org.uk_-_2287723.jpg",
+    "author": "Stanley Howe",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Horse_paddock_with_jump_fence_at_Bridge_of_Gairn_-_geograph.org.uk_-_2287723.jpg"
+  },
+  "paddock-essex": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Horses_in_paddock_at_Stapleford_Tawney%2C_Essex%2C_England.jpg/500px-Horses_in_paddock_at_Stapleford_Tawney%2C_Essex%2C_England.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Horses_in_paddock_at_Stapleford_Tawney%2C_Essex%2C_England.jpg/1280px-Horses_in_paddock_at_Stapleford_Tawney%2C_Essex%2C_England.jpg",
+    "author": "Acabashi",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Horses_in_paddock_at_Stapleford_Tawney,_Essex,_England.jpg"
+  },
+  "paddock-pony": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Good_Easter%2C_Essex%2C_England_~_horse_and_pony_in_paddock_01.JPG/500px-Good_Easter%2C_Essex%2C_England_~_horse_and_pony_in_paddock_01.JPG",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Good_Easter%2C_Essex%2C_England_~_horse_and_pony_in_paddock_01.JPG/1280px-Good_Easter%2C_Essex%2C_England_~_horse_and_pony_in_paddock_01.JPG",
+    "author": "Acabashi",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Good_Easter,_Essex,_England_~_horse_and_pony_in_paddock_01.JPG"
+  },
+  "paddock-chestnut": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Good_Easter%2C_Essex%2C_England_~_horse_and_pony_in_paddock_02.JPG/500px-Good_Easter%2C_Essex%2C_England_~_horse_and_pony_in_paddock_02.JPG",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Good_Easter%2C_Essex%2C_England_~_horse_and_pony_in_paddock_02.JPG/1280px-Good_Easter%2C_Essex%2C_England_~_horse_and_pony_in_paddock_02.JPG",
+    "author": "Acabashi",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Good_Easter,_Essex,_England_~_horse_and_pony_in_paddock_02.JPG"
+  },
+  "paddock-fields": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Fenced_horse_paddocks%2C_Pudding_Hill_-_geograph.org.uk_-_6528922.jpg/500px-Fenced_horse_paddocks%2C_Pudding_Hill_-_geograph.org.uk_-_6528922.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Fenced_horse_paddocks%2C_Pudding_Hill_-_geograph.org.uk_-_6528922.jpg/1280px-Fenced_horse_paddocks%2C_Pudding_Hill_-_geograph.org.uk_-_6528922.jpg",
+    "author": "Simon Mortimer",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fenced_horse_paddocks,_Pudding_Hill_-_geograph.org.uk_-_6528922.jpg"
+  },
+  "paddock-trees": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Paddock_off_Queen%27s_Drive_-_geograph.org.uk_-_8146330.jpg/500px-Paddock_off_Queen%27s_Drive_-_geograph.org.uk_-_8146330.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Paddock_off_Queen%27s_Drive_-_geograph.org.uk_-_8146330.jpg/1280px-Paddock_off_Queen%27s_Drive_-_geograph.org.uk_-_8146330.jpg",
+    "author": "Chris Heaton",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Paddock_off_Queen%27s_Drive_-_geograph.org.uk_-_8146330.jpg"
+  },
+  "pre-head-1": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Img2457_Pre8_%28205636159%29.jpeg/500px-Img2457_Pre8_%28205636159%29.jpeg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Img2457_Pre8_%28205636159%29.jpeg/1280px-Img2457_Pre8_%28205636159%29.jpeg",
+    "author": "Susanne Neudecker",
+    "license": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Img2457_Pre8_(205636159).jpeg"
+  },
+  "pre-head-2": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Img2519_Pre9_%28205636157%29.jpeg/500px-Img2519_Pre9_%28205636157%29.jpeg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Img2519_Pre9_%28205636157%29.jpeg/1280px-Img2519_Pre9_%28205636157%29.jpeg",
+    "author": "Susanne Neudecker",
+    "license": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Img2519_Pre9_(205636157).jpeg"
+  },
+  "school-saddle": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Selle_%C3%A0_piquer.JPG/500px-Selle_%C3%A0_piquer.JPG",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Selle_%C3%A0_piquer.JPG/1280px-Selle_%C3%A0_piquer.JPG",
+    "author": "Seb35",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Selle_%C3%A0_piquer.JPG"
+  },
+  "stud-pasture": {
+    "card": "https://upload.wikimedia.org/wikipedia/commons/7/78/Horses_on_the_stud_farm_-_geograph.org.uk_-_1693122.jpg",
+    "full": "https://upload.wikimedia.org/wikipedia/commons/7/78/Horses_on_the_stud_farm_-_geograph.org.uk_-_1693122.jpg",
+    "author": "Hugh Venables",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Horses_on_the_stud_farm_-_geograph.org.uk_-_1693122.jpg"
+  },
+  "stud-hills": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Horses_at_Lavington_Stud_Farm_-_geograph.org.uk_-_6835881.jpg/500px-Horses_at_Lavington_Stud_Farm_-_geograph.org.uk_-_6835881.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Horses_at_Lavington_Stud_Farm_-_geograph.org.uk_-_6835881.jpg/1280px-Horses_at_Lavington_Stud_Farm_-_geograph.org.uk_-_6835881.jpg",
+    "author": "Ian Hawfinch",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Horses_at_Lavington_Stud_Farm_-_geograph.org.uk_-_6835881.jpg"
+  },
+  "trailer": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Merfeld%2C_Wildpferdefang_--_2014_--_0451.jpg/500px-Merfeld%2C_Wildpferdefang_--_2014_--_0451.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Merfeld%2C_Wildpferdefang_--_2014_--_0451.jpg/1280px-Merfeld%2C_Wildpferdefang_--_2014_--_0451.jpg",
+    "author": "Dietmar Rabich",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Merfeld,_Wildpferdefang_--_2014_--_0451.jpg"
+  },
+  "trailer-row": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/20200509_Hevostrailereita.jpg/500px-20200509_Hevostrailereita.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/20200509_Hevostrailereita.jpg/1280px-20200509_Hevostrailereita.jpg",
+    "author": "Kahvilokki",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:20200509_Hevostrailereita.jpg"
+  },
+  "andalusian-grey": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Andalusian_horse.jpg/500px-Andalusian_horse.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Andalusian_horse.jpg/1280px-Andalusian_horse.jpg",
+    "author": "Katrina Swinnley",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Andalusian_horse.jpg"
+  },
+  "dehesa-reservoir": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Caballos_y_embalse_de_Arrocampo.JPG/500px-Caballos_y_embalse_de_Arrocampo.JPG",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Caballos_y_embalse_de_Arrocampo.JPG/1280px-Caballos_y_embalse_de_Arrocampo.JPG",
+    "author": "Lito Encinas",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Caballos_y_embalse_de_Arrocampo.JPG"
+  },
+  "dehesa-stream": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Dehesa_riachuelo.jpg/500px-Dehesa_riachuelo.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Dehesa_riachuelo.jpg/1280px-Dehesa_riachuelo.jpg",
+    "author": "Ibiltari",
+    "license": "CC BY-SA 3.0 es",
+    "source": "https://commons.wikimedia.org/wiki/File:Dehesa_riachuelo.jpg"
+  },
+  "lusitano-2": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Horse_December_2014-3.jpg/500px-Horse_December_2014-3.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Horse_December_2014-3.jpg/1280px-Horse_December_2014-3.jpg",
+    "author": "Alvesgaspar",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Horse_December_2014-3.jpg"
+  },
+  "lusitano-3": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Horse_December_2014-2.jpg/500px-Horse_December_2014-2.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Horse_December_2014-2.jpg/1280px-Horse_December_2014-2.jpg",
+    "author": "Alvesgaspar",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Horse_December_2014-2.jpg"
+  },
+  "lusitano-chestnut": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Lusitano_Hengst_%28132668445%29.jpeg/500px-Lusitano_Hengst_%28132668445%29.jpeg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Lusitano_Hengst_%28132668445%29.jpeg/1280px-Lusitano_Hengst_%28132668445%29.jpeg",
+    "author": "Petra Taenzer",
+    "license": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lusitano_Hengst_(132668445).jpeg"
+  },
+  "lusitano-dapple": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Lusitano.jpg/500px-Lusitano.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Lusitano.jpg/1280px-Lusitano.jpg",
+    "author": "Hydro at German Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lusitano.jpg"
+  },
+  "mare-foal-river": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Mare_and_foal_by_the_River_Misbourne_-_geograph.org.uk_-_3724492.jpg/500px-Mare_and_foal_by_the_River_Misbourne_-_geograph.org.uk_-_3724492.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Mare_and_foal_by_the_River_Misbourne_-_geograph.org.uk_-_3724492.jpg/1280px-Mare_and_foal_by_the_River_Misbourne_-_geograph.org.uk_-_3724492.jpg",
+    "author": "Peter S",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mare_and_foal_by_the_River_Misbourne_-_geograph.org.uk_-_3724492.jpg"
+  },
+  "icelandic-mare-foal": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Iceland_Horses_Mare_and_Foal_9244.jpg/500px-Iceland_Horses_Mare_and_Foal_9244.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Iceland_Horses_Mare_and_Foal_9244.jpg/1280px-Iceland_Horses_Mare_and_Foal_9244.jpg",
+    "author": "ImagePerson",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Iceland_Horses_Mare_and_Foal_9244.jpg"
+  },
+  "mare-foal-black": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Foal_and_mare.jpg/500px-Foal_and_mare.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Foal_and_mare.jpg/1280px-Foal_and_mare.jpg",
+    "author": "Opittman",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Foal_and_mare.jpg"
+  },
+  "mare-foal-azores": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Mare_and_foal_in_the_Azores.jpg/500px-Mare_and_foal_in_the_Azores.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Mare_and_foal_in_the_Azores.jpg/1280px-Mare_and_foal_in_the_Azores.jpg",
+    "author": "Feliciano Guimarães from Guimarães, Portugal",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mare_and_foal_in_the_Azores.jpg"
+  },
+  "mare-foal-chestnut": {
+    "card": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Mare_foal_poland.jpg/500px-Mare_foal_poland.jpg",
+    "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Mare_foal_poland.jpg/1280px-Mare_foal_poland.jpg",
+    "author": "Peter.shaman",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mare_foal_poland.jpg"
   }
 }

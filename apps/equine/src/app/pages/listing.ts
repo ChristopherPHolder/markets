@@ -4,15 +4,14 @@ import type { Listing } from "../../../shared/domain";
 import { breedName } from "../../../shared/vocabulary";
 import { apiResource } from "../core/api-resource";
 import { age, place } from "../core/listing-text";
+import { isNotFound } from "../core/not-found";
 import { injectResponseStatus } from "../core/response-status";
 import { Seo } from "../core/seo";
 import { flag, I18n } from "../i18n/i18n";
 import { Gallery } from "../ui/gallery";
 import { Icon } from "../ui/icon";
 import { ListingCard } from "../ui/listing-card";
-
-const isNotFound = (error: unknown) =>
-  typeof error === "object" && error !== null && "_tag" in error && error._tag === "NotFound";
+import { ResultsTable } from "../ui/results-table";
 
 interface Fact {
   readonly label: string;
@@ -21,7 +20,7 @@ interface Fact {
 
 @Component({
   selector: "app-listing-page",
-  imports: [RouterLink, Gallery, Icon, ListingCard],
+  imports: [RouterLink, Gallery, Icon, ListingCard, ResultsTable],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (listing.data(); as l) {
@@ -81,6 +80,20 @@ interface Fact {
               </section>
             }
 
+            @if (horse.data(); as h) {
+              @if (h.results.length) {
+                <section>
+                  <h2>{{ m.listing.record }}</h2>
+                  <app-results-table [results]="h.results.slice(0, 8)" />
+                  <a
+                    class="link more"
+                    [routerLink]="i18n.path('sellers', l.seller.slug, 'horses', h.slug)"
+                    >{{ m.listing.horseProfile }}</a
+                  >
+                </section>
+              }
+            }
+
             <section>
               <h2>{{ m.listing.description }}</h2>
               @if (l.language !== i18n.locale) {
@@ -133,7 +146,7 @@ interface Fact {
             <div class="card seller">
               <p class="label">{{ m.listing.seller }}</p>
               <p class="name">
-                {{ l.seller.name }}
+                <a [routerLink]="i18n.path('sellers', l.seller.slug)">{{ l.seller.name }}</a>
                 @if (l.seller.verified) {
                   <span class="verified" [title]="m.common.verified">
                     <app-icon name="shield" [size]="16" /> {{ m.common.verified }}
@@ -154,6 +167,9 @@ interface Fact {
                 {{ m.listing.memberSince(i18n.month(l.seller.createdAt)) }} ·
                 {{ m.common.listings(l.seller.listingCount) }}
               </p>
+              <a class="link store-link" [routerLink]="i18n.path('sellers', l.seller.slug)">
+                {{ m.listing.visitStore }}
+              </a>
               <button class="btn btn-dark btn-block" type="button" disabled>
                 <app-icon name="message" [size]="16" /> {{ m.listing.contact }}
               </button>
@@ -391,6 +407,18 @@ interface Fact {
     .seller .btn {
       margin-top: 16px;
     }
+    .name a:hover {
+      text-decoration: underline;
+    }
+    .store-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    .more {
+      display: inline-block;
+      margin-top: 12px;
+    }
     .small {
       margin: 10px 0 0;
       font-size: 0.82rem;
@@ -438,6 +466,14 @@ export class ListingPage {
     load: (client, slug) => client.listings.related({ params: { slug } }),
   });
   protected readonly missing = computed(() => isNotFound(this.listing.error()));
+  /** The horse's profile in its seller's store, for its competition record. */
+  protected readonly horse = apiResource({
+    params: () => {
+      const l = this.listing.data();
+      return l?.horseSlug ? { slug: l.seller.slug, horse: l.horseSlug } : undefined;
+    },
+    load: (client, params) => client.sellers.horse({ params }),
+  });
 
   protected readonly paragraphs = computed(() =>
     (this.listing.data()?.description ?? "").split(/\n{2,}/).filter((p) => p.trim()),

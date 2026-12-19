@@ -24,6 +24,9 @@ import { I18n } from "../i18n/i18n";
                 <a [routerLink]="i18n.path(c)">{{ m.categories[c] }}</a>
               </li>
             }
+            <li>
+              <a [routerLink]="i18n.path('sellers')">{{ m.nav.sellers }}</a>
+            </li>
           </ul>
         </div>
         <div>

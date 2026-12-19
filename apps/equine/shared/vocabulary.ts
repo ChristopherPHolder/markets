@@ -74,6 +74,13 @@ export type SaleStatus = (typeof SALE_STATUSES)[number];
 export const SELLER_TYPES = ["private", "breeder", "dealer", "stable"] as const;
 export type SellerType = (typeof SELLER_TYPES)[number];
 
+/**
+ * What a horse is to the seller showing it in their store: a stallion at stud, a broodmare,
+ * a sport horse, a young horse, or retired. Not every horse in a store is for sale.
+ */
+export const HORSE_ROLES = ["stallion", "broodmare", "sport", "youngster", "retired"] as const;
+export type HorseRole = (typeof HORSE_ROLES)[number];
+
 /** Tack, transport and property can be new or used. */
 export const CONDITIONS = ["new", "used"] as const;
 export type Condition = (typeof CONDITIONS)[number];

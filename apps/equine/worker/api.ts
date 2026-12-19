@@ -5,6 +5,7 @@ import { HttpApiBuilder } from "effect/http-api";
 import { EquineApi } from "../shared/api";
 import { NotFound } from "../shared/domain";
 import { ListingsRepo } from "./repos/listings";
+import { SellersRepo } from "./repos/sellers";
 
 const orNotFound =
   (message: string) =>
@@ -46,11 +47,40 @@ const ListingsLive = HttpApiBuilder.group(EquineApi, "listings", (handlers) =>
   }),
 );
 
+const SellersLive = HttpApiBuilder.group(EquineApi, "sellers", (handlers) =>
+  Effect.gen(function* () {
+    const sellers = yield* SellersRepo;
+    const store = (slug: string) => sellers.findStore(slug).pipe(orNotFound("Seller not found"));
+    return handlers
+      .handle("list", ({ query }) => sellers.list(query).pipe(Effect.orDie))
+      .handle("get", ({ params }) => store(params.slug).pipe(Effect.map((found) => found.store)))
+      .handle("horses", ({ params }) =>
+        store(params.slug).pipe(Effect.flatMap((s) => sellers.horses(s.id).pipe(Effect.orDie))),
+      )
+      .handle("horse", ({ params }) =>
+        store(params.slug).pipe(
+          Effect.flatMap((s) => sellers.horse(s, params.horse).pipe(orNotFound("Horse not found"))),
+        ),
+      )
+      .handle("results", ({ params }) =>
+        store(params.slug).pipe(Effect.flatMap((s) => sellers.results(s.id).pipe(Effect.orDie))),
+      )
+      .handle("posts", ({ params }) =>
+        store(params.slug).pipe(Effect.flatMap((s) => sellers.posts(s.id).pipe(Effect.orDie))),
+      )
+      .handle("post", ({ params }) =>
+        store(params.slug).pipe(
+          Effect.flatMap((s) => sellers.post(s, params.post).pipe(orNotFound("Post not found"))),
+        ),
+      );
+  }),
+);
+
 const makeHandler = (env: Env) =>
   HttpRouter.toWebHandler(
     HttpApiBuilder.layer(EquineApi).pipe(
-      Layer.provide([SystemLive, ListingsLive]),
-      Layer.provide(ListingsRepo.layer),
+      Layer.provide([SystemLive, ListingsLive, SellersLive]),
+      Layer.provide([ListingsRepo.layer, SellersRepo.layer]),
       Layer.provide(DatabaseLive(env.DB)),
       Layer.provide(HttpServer.layerServices),
     ),

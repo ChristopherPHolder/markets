@@ -1,6 +1,21 @@
 import { Schema } from "effect";
 import { HttpApi, HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
-import { Facets, Listing, ListingPage, ListingQuery, ListingSummary, NotFound } from "./domain";
+import {
+  Facets,
+  Horse,
+  HorseSummary,
+  Listing,
+  ListingPage,
+  ListingQuery,
+  ListingSummary,
+  NotFound,
+  Post,
+  PostSummary,
+  SellerQuery,
+  Store,
+  StorePage,
+  StoreResult,
+} from "./domain";
 
 /**
  * The API contract shared by the Worker (implementation) and the Angular app (typed client).
@@ -34,7 +49,56 @@ export class ListingsApi extends HttpApiGroup.make("listings")
     }),
   ) {}
 
+const seller = { slug: Schema.String };
+
+/** Sellers' stores: the directory, a store, its horses, their results, and its news. */
+export class SellersApi extends HttpApiGroup.make("sellers")
+  .add(HttpApiEndpoint.get("list", "/sellers", { query: SellerQuery, success: StorePage }))
+  .add(
+    HttpApiEndpoint.get("get", "/sellers/:slug", {
+      params: seller,
+      success: Store,
+      error: NotFound,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("horses", "/sellers/:slug/horses", {
+      params: seller,
+      success: Schema.Array(HorseSummary),
+      error: NotFound,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("horse", "/sellers/:slug/horses/:horse", {
+      params: { ...seller, horse: Schema.String },
+      success: Horse,
+      error: NotFound,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("results", "/sellers/:slug/results", {
+      params: seller,
+      success: Schema.Array(StoreResult),
+      error: NotFound,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("posts", "/sellers/:slug/posts", {
+      params: seller,
+      success: Schema.Array(PostSummary),
+      error: NotFound,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("post", "/sellers/:slug/posts/:post", {
+      params: { ...seller, post: Schema.String },
+      success: Post,
+      error: NotFound,
+    }),
+  ) {}
+
 export class EquineApi extends HttpApi.make("equine")
   .add(SystemApi)
   .add(ListingsApi)
+  .add(SellersApi)
   .prefix("/api") {}
