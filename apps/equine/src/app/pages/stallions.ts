@@ -13,11 +13,12 @@ import { Seo } from "../core/seo";
 import { I18n } from "../i18n/i18n";
 import { Icon } from "../ui/icon";
 import { SellerLogo } from "../ui/seller-logo";
+import { SizedPipe, SrcsetPipe } from "../core/image";
 
 /** Stallions at stud across every stable: fee, semen, pedigree and level. */
 @Component({
   selector: "app-stallions",
-  imports: [RouterLink, Icon, SellerLogo],
+  imports: [RouterLink, Icon, SellerLogo, SizedPipe, SrcsetPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page-head">
@@ -63,7 +64,15 @@ import { SellerLogo } from "../ui/seller-logo";
                   [routerLink]="i18n.path('stables', s.stable.slug, 'horses', s.slug)"
                 >
                   @if (s.image) {
-                    <img [src]="s.image" [alt]="s.name" width="600" height="750" loading="lazy" />
+                    <img
+                      [src]="s.image | sized"
+                      [attr.srcset]="s.image | srcset"
+                      sizes="(max-width: 640px) 92vw, 360px"
+                      [alt]="s.name"
+                      width="600"
+                      height="750"
+                      loading="lazy"
+                    />
                   }
                   @if (s.studbook) {
                     <span class="badge book">{{ s.studbook }}</span>

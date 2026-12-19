@@ -213,7 +213,7 @@ export const nl: Messages = {
     viewAll: "Alles bekijken",
     stallions: "Dekhengsten",
     stallionsLead:
-      "Goedgekeurde hengsten die bij onze stallen staan, met vers en diepvriessperma naar de hele wereld.",
+      "Goedgekeurde hengsten op de stations van de fokkers die ze hier aanbieden, met vers en diepvriessperma wereldwijd.",
     stables: "Uit de stallen",
     stablesLead:
       "Fokkerijen, handelsstallen en sportstallen, elk met al hun paarden, te koop of niet.",
@@ -237,6 +237,10 @@ export const nl: Messages = {
       {
         title: "Geverifieerde stallen",
         text: "Fokkerijen en stallen kunnen laten verifiëren wie ze zijn. Let op de badge.",
+      },
+      {
+        title: "Je koopt van de verkoper",
+        text: "Equine is de marktplaats, niet de verkoper. Elk paard, voertuig en product is van de stal, handelaar of stand die het aanbiedt, en de koop sluit je met hen.",
       },
     ],
     studbooks: "Per stamboek",
@@ -359,7 +363,7 @@ export const nl: Messages = {
   },
   stallions: {
     title: "Dekhengsten",
-    lead: "Goedgekeurde springhengsten van onze stallen. Het dekgeld geldt per dekking; vers en diepvriessperma wordt over de hele wereld verstuurd.",
+    lead: "Goedgekeurde springhengsten van de stoeterijen op Equine. Het dekgeld geldt per dekking en betaal je aan de stoeterij; vers en diepvriessperma wereldwijd.",
     fee: "Dekgeld",
     feeOnRequest: "Dekgeld op aanvraag",
     semen: "Sperma",
@@ -469,7 +473,7 @@ export const nl: Messages = {
   village: {
     title: "Het Dorp",
     kicker: "Het hele jaar open",
-    lead: "De stands waar je op de wedstrijd langs loopt: zadelmakers, ruitersportzaken, voerhandelaren en kunstenaars. Koop hier bij ze, haal het op bij de stand of laat het bezorgen.",
+    lead: "De stands waar je op het concours langsloopt: zadelmakers, ruitersportzaken, voerhandelaren en kunstenaars, elk een zelfstandig bedrijf. Bestel hier bij hen en haal op bij de stand of laat het bezorgen.",
     stands: "De stands",
     standsLead:
       "Elke stand wordt gerund door de maker of handelaar zelf, met eigen verzending en eigen retourvoorwaarden.",
@@ -499,6 +503,7 @@ export const nl: Messages = {
     was: (price: string) => `Was ${price}`,
     save: (percent: number) => `−${percent}%`,
     inStock: "Op voorraad",
+    soldBy: (name: string) => `Verkocht door ${name}`,
     lowStock: (n: number) => `Nog maar ${n} over`,
     soldOut: "Uitverkocht",
     madeToOrder: (days: number) => `Op bestelling gemaakt in ${days} werkdagen`,
@@ -585,6 +590,8 @@ export const nl: Messages = {
     testCard: "Testkaart",
     redirectNote: "Normaal rond je de betaling bij hen af; in testmodus slaan we dat over.",
     summary: "Overzicht van je bestelling",
+    sellers:
+      "Je koopt bij de stands, niet bij Equine. Elke stand is de verkoper van zijn artikelen: hij bevestigt je bestelling en regelt zelf de levering en retouren.",
     place: (total: string) => `Betaal ${total}`,
     placing: "Je bestelling wordt geplaatst…",
     failed: "Er is iets veranderd in je winkelmand. Controleer hem en probeer het opnieuw.",
@@ -595,7 +602,7 @@ export const nl: Messages = {
   order: {
     title: "Bedankt!",
     number: (n: string) => `Bestelling ${n}`,
-    lead: "Je bestelling is geplaatst. Elke stand maakt zijn deel klaar en laat je weten wanneer het onderweg is.",
+    lead: "Je bestelling is naar de stands gestuurd. Elke stand is de verkoper van zijn artikelen, maakt zijn deel klaar en laat je weten wanneer het onderweg is.",
     test: "Dit was een testbestelling: er is niets afgeschreven en er wordt niets verzonden.",
     placed: (date: string) => `Geplaatst op ${date}`,
     paidWith: (method: string) => `Betaald met ${method}`,
@@ -622,7 +629,7 @@ export const nl: Messages = {
   },
   footer: {
     about:
-      "Equine is de wereldwijde markt voor springpaarden: paarden, hengsten, transport en Het Dorp, in jouw taal en jouw valuta.",
+      "Equine is de wereldwijde marktplaats voor de springsport. Stallen, handelaren en stands bieden hun paarden, hengsten, transport en artikelen aan; je handelt rechtstreeks met hen, in je eigen taal en valuta.",
     browse: "Bekijken",
     languages: "Talen",
     rates: (date: string) =>

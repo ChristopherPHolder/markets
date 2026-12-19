@@ -208,7 +208,7 @@ export const es: Messages = {
     viewAll: "Ver todo",
     stallions: "Sementales",
     stallionsLead:
-      "Sementales aprobados en nuestras cuadras, con semen fresco y congelado enviado a todo el mundo.",
+      "Sementales aprobados en las yeguadas que los anuncian, con semen fresco y congelado enviado a todo el mundo.",
     stables: "Desde las cuadras",
     stablesLead:
       "Yeguadas, cuadras de venta y cuadras de competición, cada una con todos sus caballos, estén en venta o no.",
@@ -232,6 +232,10 @@ export const es: Messages = {
       {
         title: "Cuadras verificadas",
         text: "Las yeguadas y cuadras pueden verificar su identidad. Busca la insignia.",
+      },
+      {
+        title: "Tratas con el vendedor",
+        text: "Equine es el mercado, no el vendedor. Cada caballo, vehículo y producto pertenece a la cuadra, el comerciante o el puesto que lo anuncia, y la venta es entre tú y ellos.",
       },
     ],
     studbooks: "Por libro genealógico",
@@ -354,7 +358,7 @@ export const es: Messages = {
   },
   stallions: {
     title: "Sementales",
-    lead: "Sementales de salto aprobados de nuestras cuadras. El precio es por cubrición; el semen fresco y congelado se envía a todo el mundo.",
+    lead: "Sementales de salto aprobados de las yeguadas en Equine. La tarifa es por cubrición y se paga a la yeguada; semen fresco y congelado a todo el mundo.",
     fee: "Precio de monta",
     feeOnRequest: "Precio a consultar",
     semen: "Semen",
@@ -465,7 +469,7 @@ export const es: Messages = {
   village: {
     title: "La Feria",
     kicker: "Abierta todo el año",
-    lead: "Los puestos que recorres en el concurso: guarnicioneros, tiendas de equipamiento, vendedores de piensos y artistas. Compra aquí y recógelo en el puesto o recíbelo donde quieras.",
+    lead: "Los puestos que ves en el concurso: guarnicioneros, tiendas de equipo, comerciantes de piensos y artistas, cada uno un negocio independiente. Pídeles aquí y recoge en el puesto o recíbelo en casa.",
     stands: "Los puestos",
     standsLead:
       "Cada puesto lo lleva su propio artesano o comerciante, con sus propios envíos y devoluciones.",
@@ -495,6 +499,7 @@ export const es: Messages = {
     was: (price: string) => `Antes ${price}`,
     save: (percent: number) => `−${percent} %`,
     inStock: "En stock",
+    soldBy: (name: string) => `Vendido por ${name}`,
     lowStock: (n: number) => plural("es", n, { one: "Solo queda #", other: "Solo quedan #" }),
     soldOut: "Agotado",
     madeToOrder: (days: number) => `Se hace por encargo en ${days} días laborables`,
@@ -582,6 +587,8 @@ export const es: Messages = {
     redirectNote:
       "Normalmente terminarías el pago con ellos; en modo de prueba nos saltamos ese paso.",
     summary: "Resumen del pedido",
+    sellers:
+      "Compras a los puestos, no a Equine. Cada puesto es el vendedor de sus artículos: confirma tu pedido y gestiona su propio envío y sus devoluciones.",
     place: (total: string) => `Pagar ${total}`,
     placing: "Realizando tu pedido…",
     failed: "Algo ha cambiado en tu cesta. Revísala y vuelve a intentarlo.",
@@ -592,7 +599,7 @@ export const es: Messages = {
   order: {
     title: "¡Gracias!",
     number: (n: string) => `Pedido ${n}`,
-    lead: "Tu pedido está hecho. Cada puesto prepara su parte y te avisa cuando esté en camino.",
+    lead: "Tu pedido ha llegado a los puestos. Cada uno es el vendedor de sus artículos, prepara su parte y te avisa cuando está en camino.",
     test: "Era un pedido de prueba: no se ha cobrado nada y no se enviará nada.",
     placed: (date: string) => `Realizado el ${date}`,
     paidWith: (method: string) => `Pagado con ${method}`,
@@ -619,7 +626,7 @@ export const es: Messages = {
   },
   footer: {
     about:
-      "Equine es el mercado mundial de caballos de salto: caballos, sementales, transporte y la feria del concurso, en tu idioma y en tu moneda.",
+      "Equine es el mercado mundial del salto. Cuadras, comerciantes y puestos anuncian sus caballos, sementales, transporte y productos; tú tratas directamente con ellos, en tu idioma y tu moneda.",
     browse: "Explorar",
     languages: "Idiomas",
     rates: (date: string) =>

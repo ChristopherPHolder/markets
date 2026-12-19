@@ -20,13 +20,23 @@ import { ListingCard } from "../ui/listing-card";
 import { ProductCard } from "../ui/product-card";
 import { StoreCard } from "../ui/store-card";
 import { VehicleIcon } from "../ui/vehicle-icon";
+import { SizedPipe, SrcsetPipe } from "../core/image";
 
 /** Budgets offered in the opening search, in the visitor's currency. */
 const BUDGETS = [10_000, 25_000, 50_000, 100_000, 250_000] as const;
 
 @Component({
   selector: "app-home",
-  imports: [RouterLink, Icon, ListingCard, ProductCard, StoreCard, VehicleIcon],
+  imports: [
+    RouterLink,
+    Icon,
+    ListingCard,
+    ProductCard,
+    StoreCard,
+    VehicleIcon,
+    SizedPipe,
+    SrcsetPipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="hero under-header">
@@ -162,7 +172,15 @@ const BUDGETS = [10_000, 25_000, 50_000, 100_000, 250_000] as const;
               <a class="stud" [routerLink]="i18n.path('stables', s.stable.slug, 'horses', s.slug)">
                 <span class="portrait">
                   @if (s.image) {
-                    <img [src]="s.image" [alt]="s.name" width="480" height="600" loading="lazy" />
+                    <img
+                      [src]="s.image | sized"
+                      [attr.srcset]="s.image | srcset"
+                      sizes="(max-width: 640px) 70vw, 300px"
+                      [alt]="s.name"
+                      width="480"
+                      height="600"
+                      loading="lazy"
+                    />
                   }
                   @if (s.levelCm) {
                     <span class="level">{{ i18n.jump(s.levelCm) }}</span>
@@ -268,7 +286,7 @@ const BUDGETS = [10_000, 25_000, 50_000, 100_000, 250_000] as const;
                 >
                   <span class="thumb">
                     @if (d.image) {
-                      <img [src]="d.image" alt="" width="160" height="160" loading="lazy" />
+                      <img [src]="d.image | sized" alt="" width="160" height="160" loading="lazy" />
                     }
                   </span>
                   <span>{{ m.departments[d.department] }}</span>
@@ -386,6 +404,12 @@ const BUDGETS = [10_000, 25_000, 50_000, 100_000, 250_000] as const;
       height: 100%;
       object-fit: cover;
       object-position: 50% 35%;
+    }
+    @media (max-width: 760px) {
+      /* Narrow screens keep the horse's head and the fence in the frame. */
+      .backdrop {
+        object-position: 74% 40%;
+      }
     }
     .hero::before {
       content: "";

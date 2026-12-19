@@ -217,7 +217,7 @@ export const en = {
     viewAll: "View all",
     stallions: "Stallions at stud",
     stallionsLead:
-      "Approved sires standing at our stables, with fresh and frozen semen sent worldwide.",
+      "Approved sires standing at the studs that list them, with fresh and frozen semen sent worldwide.",
     stables: "From the yards",
     stablesLead:
       "Studs, sales stables and competition yards, each with every horse they own, for sale or not.",
@@ -240,6 +240,10 @@ export const en = {
       {
         title: "Verified stables",
         text: "Studs and yards can verify who they are. Look for the badge.",
+      },
+      {
+        title: "You deal with the seller",
+        text: "Equine is the marketplace, not the seller. Every horse, vehicle and product belongs to the stable, dealer or stand that lists it, and the sale is between you and them.",
       },
     ],
     studbooks: "By studbook",
@@ -362,7 +366,7 @@ export const en = {
   },
   stallions: {
     title: "Stallions at stud",
-    lead: "Approved jumping sires from our stables. Fees are per covering; fresh and frozen semen ship worldwide.",
+    lead: "Approved jumping sires from the studs on Equine. Fees are per covering and paid to the stud; fresh and frozen semen ship worldwide.",
     fee: "Stud fee",
     feeOnRequest: "Fee on request",
     semen: "Semen",
@@ -473,7 +477,7 @@ export const en = {
   village: {
     title: "The Village",
     kicker: "Open all year",
-    lead: "The stands you walk past at the show: saddlers, outfitters, feed merchants and artists. Buy from them here, collect at the stand or have it delivered.",
+    lead: "The stands you walk past at the show: saddlers, outfitters, feed merchants and artists, each an independent business. Order from them here, then collect at the stand or have it delivered.",
     stands: "The stands",
     standsLead:
       "Every stand is run by its own maker or merchant, with its own delivery and returns.",
@@ -503,6 +507,7 @@ export const en = {
     was: (price: string) => `Was ${price}`,
     save: (percent: number) => `−${percent}%`,
     inStock: "In stock",
+    soldBy: (name: string) => `Sold by ${name}`,
     lowStock: (n: number) => `Only ${n} left`,
     soldOut: "Sold out",
     madeToOrder: (days: number) => `Made to order in ${days} working days`,
@@ -587,6 +592,8 @@ export const en = {
     testCard: "Test card",
     redirectNote: "You'd normally finish paying with them; in test mode we skip that.",
     summary: "Order summary",
+    sellers:
+      "You're buying from the stands, not from Equine. Each stand is the seller of its items: it confirms your order and handles its own delivery and returns.",
     place: (total: string) => `Pay ${total}`,
     placing: "Placing your order…",
     failed: "Something in your bag changed. Check it and try again.",
@@ -597,7 +604,7 @@ export const en = {
   order: {
     title: "Thank you!",
     number: (n: string) => `Order ${n}`,
-    lead: "Your order is placed. Each stand prepares its part and lets you know when it's on its way.",
+    lead: "Your order has gone to the stands. Each one is the seller of its items, prepares its part and lets you know when it's on its way.",
     test: "This was a test order: no payment was taken and nothing will be shipped.",
     placed: (date: string) => `Placed ${date}`,
     paidWith: (method: string) => `Paid with ${method}`,
@@ -624,7 +631,7 @@ export const en = {
   },
   footer: {
     about:
-      "Equine is the worldwide market for show jumpers: horses, stallions, transport and the show village, in your language and your currency.",
+      "Equine is the worldwide marketplace for show jumping. Stables, dealers and stands list their horses, stallions, transport and goods; you deal with them directly, in your language and your currency.",
     browse: "Browse",
     languages: "Languages",
     rates: (date: string) =>

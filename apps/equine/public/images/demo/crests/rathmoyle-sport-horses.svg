@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect width="256" height="256" fill="#f6f1e7"/>
+  <circle cx="128" cy="128" r="116" fill="#0e3b43"/>
+  <circle cx="128" cy="128" r="108" fill="none" stroke="#f2c14e" stroke-width="2"/>
+  <circle cx="226.0" cy="128.0" r="3" fill="#f2c14e"/><circle cx="222.7" cy="153.4" r="3" fill="#f2c14e"/><circle cx="212.9" cy="177.0" r="3" fill="#f2c14e"/><circle cx="197.3" cy="197.3" r="3" fill="#f2c14e"/><circle cx="177.0" cy="212.9" r="3" fill="#f2c14e"/><circle cx="153.4" cy="222.7" r="3" fill="#f2c14e"/><circle cx="128.0" cy="226.0" r="3" fill="#f2c14e"/><circle cx="102.6" cy="222.7" r="3" fill="#f2c14e"/><circle cx="79.0" cy="212.9" r="3" fill="#f2c14e"/><circle cx="58.7" cy="197.3" r="3" fill="#f2c14e"/><circle cx="43.1" cy="177.0" r="3" fill="#f2c14e"/><circle cx="33.3" cy="153.4" r="3" fill="#f2c14e"/><circle cx="30.0" cy="128.0" r="3" fill="#f2c14e"/><circle cx="33.3" cy="102.6" r="3" fill="#f2c14e"/><circle cx="43.1" cy="79.0" r="3" fill="#f2c14e"/><circle cx="58.7" cy="58.7" r="3" fill="#f2c14e"/><circle cx="79.0" cy="43.1" r="3" fill="#f2c14e"/><circle cx="102.6" cy="33.3" r="3" fill="#f2c14e"/><circle cx="128.0" cy="30.0" r="3" fill="#f2c14e"/><circle cx="153.4" cy="33.3" r="3" fill="#f2c14e"/><circle cx="177.0" cy="43.1" r="3" fill="#f2c14e"/><circle cx="197.3" cy="58.7" r="3" fill="#f2c14e"/><circle cx="212.9" cy="79.0" r="3" fill="#f2c14e"/><circle cx="222.7" cy="102.6" r="3" fill="#f2c14e"/>
+  <circle cx="128" cy="128" r="86" fill="none" stroke="#f2c14e" stroke-width="1.5" opacity="0.6"/>
+  <text x="128" y="152" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="76" letter-spacing="2" fill="#f2c14e">RS</text>
+</svg>

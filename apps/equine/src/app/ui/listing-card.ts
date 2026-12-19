@@ -4,17 +4,26 @@ import type { ListingSummary } from "../../../shared/domain";
 import { cardFacts, place, sireLine } from "../core/listing-text";
 import { flag, I18n } from "../i18n/i18n";
 import { Icon } from "./icon";
+import { SizedPipe, SrcsetPipe } from "../core/image";
 
 @Component({
   selector: "app-listing-card",
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, SizedPipe, SrcsetPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let l = listing();
     <a class="tile" [routerLink]="i18n.path('listing', l.slug)">
       <div class="media">
         @if (l.image) {
-          <img [src]="l.image" [alt]="l.title" width="500" height="375" loading="lazy" />
+          <img
+            [src]="l.image | sized"
+            [attr.srcset]="l.image | srcset"
+            sizes="(max-width: 640px) 92vw, 340px"
+            [alt]="l.title"
+            width="500"
+            height="375"
+            loading="lazy"
+          />
         } @else {
           <span class="placeholder"><app-icon name="image" [size]="32" /></span>
         }

@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from "@angular/core";
 import { I18n } from "../i18n/i18n";
 import { Icon } from "./icon";
+import { SizedPipe } from "../core/image";
 
 /** A listing's photos: the current one, arrows, and thumbnails to jump to any photo. */
 @Component({
   selector: "app-gallery",
-  imports: [Icon],
+  host: { "[style.--ratio]": "ratio()" },
+  imports: [Icon, SizedPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let list = images();
@@ -50,7 +52,7 @@ import { Icon } from "./icon";
               [attr.aria-current]="$index === index() ? 'true' : null"
               (click)="index.set($index)"
             >
-              <img [src]="src" alt="" width="120" height="90" loading="lazy" />
+              <img [src]="src | sized" alt="" width="120" height="90" loading="lazy" />
             </button>
           </li>
         }
@@ -60,7 +62,7 @@ import { Icon } from "./icon";
   styles: `
     .stage {
       position: relative;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: var(--ratio);
       overflow: hidden;
       border-radius: var(--radius);
       background: #ece5d6;
@@ -137,6 +139,8 @@ import { Icon } from "./icon";
 export class Gallery {
   readonly images = input.required<ReadonlyArray<string>>();
   readonly alt = input("");
+  /** The stage's shape: landscape for horses and vehicles, portrait for products. */
+  readonly ratio = input("4 / 3");
   protected readonly m = inject(I18n).m.listing;
   protected readonly index = signal(0);
 

@@ -213,7 +213,7 @@ export const fr: Messages = {
     viewAll: "Tout voir",
     stallions: "Étalons reproducteurs",
     stallionsLead:
-      "Étalons approuvés stationnés dans nos écuries, avec semence fraîche et congelée expédiée dans le monde entier.",
+      "Des étalons approuvés, au haras des éleveurs qui les présentent ici, en semence fraîche ou congelée expédiée dans le monde entier.",
     stables: "Côté écuries",
     stablesLead:
       "Haras, écuries de commerce et écuries de compétition, chacun avec tous ses chevaux, à vendre ou non.",
@@ -236,6 +236,10 @@ export const fr: Messages = {
       {
         title: "Écuries vérifiées",
         text: "Les haras et les écuries peuvent faire vérifier leur identité. Repérez le badge.",
+      },
+      {
+        title: "Vous traitez avec le vendeur",
+        text: "Equine est la place de marché, pas le vendeur. Chaque cheval, véhicule et produit appartient à l'écurie, au négociant ou au stand qui le propose, et la vente se conclut entre vous et eux.",
       },
     ],
     studbooks: "Par stud-book",
@@ -358,7 +362,7 @@ export const fr: Messages = {
   },
   stallions: {
     title: "Étalons reproducteurs",
-    lead: "Étalons de saut d'obstacles approuvés de nos écuries. Prix par saillie ; semence fraîche et congelée expédiée dans le monde entier.",
+    lead: "Des étalons de saut approuvés, présentés par les haras sur Equine. La saillie se règle au haras ; semence fraîche et congelée expédiée dans le monde entier.",
     fee: "Prix de saillie",
     feeOnRequest: "Prix sur demande",
     semen: "Semence",
@@ -469,7 +473,7 @@ export const fr: Messages = {
   village: {
     title: "Le Village",
     kicker: "Ouvert toute l'année",
-    lead: "Les stands devant lesquels vous passez en concours : selliers, équipementiers, marchands d'aliments et artistes. Achetez-leur ici, retirez au stand ou faites-vous livrer.",
+    lead: "Les stands que vous croisez en concours : selliers, équipementiers, marchands d'aliments et artistes, chacun une entreprise indépendante. Commandez-leur ici, puis retirez au stand ou faites-vous livrer.",
     stands: "Les stands",
     standsLead:
       "Chaque stand est tenu par son propre fabricant ou commerçant, avec ses propres conditions de livraison et de retour.",
@@ -499,6 +503,7 @@ export const fr: Messages = {
     was: (price: string) => `Au lieu de ${price}`,
     save: (percent: number) => `−${percent} %`,
     inStock: "En stock",
+    soldBy: (name: string) => `Vendu par ${name}`,
     lowStock: (n: number) => `Plus que ${n} en stock`,
     soldOut: "Épuisé",
     madeToOrder: (days: number) => `Fabriqué sur commande en ${days} jours ouvrés`,
@@ -587,6 +592,8 @@ export const fr: Messages = {
     redirectNote:
       "Normalement, vous finaliseriez le paiement chez eux ; en mode test, cette étape est sautée.",
     summary: "Récapitulatif de la commande",
+    sellers:
+      "Vous achetez auprès des stands, pas d'Equine. Chaque stand est le vendeur de ses articles : il confirme votre commande et gère lui-même sa livraison et ses retours.",
     place: (total: string) => `Payer ${total}`,
     placing: "Commande en cours…",
     failed: "Votre panier a changé. Vérifiez-le et réessayez.",
@@ -597,7 +604,7 @@ export const fr: Messages = {
   order: {
     title: "Merci !",
     number: (n: string) => `Commande ${n}`,
-    lead: "Votre commande est passée. Chaque stand prépare sa partie et vous prévient dès qu'elle est en route.",
+    lead: "Votre commande est transmise aux stands. Chacun est le vendeur de ses articles, prépare sa part et vous prévient quand elle est en route.",
     test: "Ceci était une commande test : aucun paiement n'a été prélevé et rien ne sera expédié.",
     placed: (date: string) => `Passée le ${date}`,
     paidWith: (method: string) => `Payée par ${method}`,
@@ -624,7 +631,7 @@ export const fr: Messages = {
   },
   footer: {
     about:
-      "Equine est le marché mondial des chevaux de saut d'obstacles : chevaux, étalons, transport et village du concours, dans votre langue et votre devise.",
+      "Equine est la place de marché mondiale du saut d'obstacles. Écuries, négociants et stands y proposent leurs chevaux, étalons, véhicules et articles ; vous traitez directement avec eux, dans votre langue et votre devise.",
     browse: "Parcourir",
     languages: "Langues",
     rates: (date: string) =>

@@ -197,6 +197,7 @@ const METHOD_ICONS = { collect: "tent", stable: "stable", ship: "truck" } as con
               </div>
             </dl>
             <p class="vat">{{ m.bag.vatIncluded }}</p>
+            <p class="sellers">{{ m.checkout.sellers }}</p>
             @if (failed()) {
               <p class="error" role="alert">{{ m.checkout.failed }}</p>
             }
@@ -452,8 +453,18 @@ const METHOD_ICONS = { collect: "tent", stable: "stable", ship: "truck" } as con
       font-size: 1.2rem;
     }
     .vat {
-      margin: 8px 0 18px;
+      margin: 8px 0 10px;
       font-size: var(--text-xs);
+      color: var(--muted);
+    }
+    /* Equine is the marketplace: the stands are the sellers. */
+    .sellers {
+      margin: 0 0 18px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: var(--text-xs);
+      line-height: 1.5;
       color: var(--muted);
     }
     .error {

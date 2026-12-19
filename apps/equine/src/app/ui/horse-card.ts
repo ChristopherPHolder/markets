@@ -5,18 +5,27 @@ import { breedName } from "../../../shared/vocabulary";
 import { age, sireLine } from "../core/listing-text";
 import { I18n } from "../i18n/i18n";
 import { Icon } from "./icon";
+import { SizedPipe, SrcsetPipe } from "../core/image";
 
 /** A horse in a store: its photo, role, facts, record, and whether it's for sale. */
 @Component({
   selector: "app-horse-card",
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, SizedPipe, SrcsetPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let h = horse();
     <a class="tile" [routerLink]="i18n.path('stables', seller(), 'horses', h.slug)">
       <div class="media">
         @if (h.image) {
-          <img [src]="h.image" [alt]="h.name" width="500" height="375" loading="lazy" />
+          <img
+            [src]="h.image | sized"
+            [attr.srcset]="h.image | srcset"
+            sizes="(max-width: 640px) 92vw, 340px"
+            [alt]="h.name"
+            width="500"
+            height="375"
+            loading="lazy"
+          />
         } @else {
           <span class="placeholder">
             <svg viewBox="0 0 32 32" width="96" height="96" aria-hidden="true">

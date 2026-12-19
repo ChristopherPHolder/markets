@@ -1,5 +1,5 @@
 /**
- * The demo data (scripts/demo, loaded by migrations/0007) doubles as the test fixtures.
+ * The demo data (scripts/demo, loaded by the demo migration) doubles as the test fixtures.
  * Tests derive what they expect from it, so they keep passing when the data is edited.
  */
 import { STABLES_1 } from "../../scripts/demo/stables-1.ts";

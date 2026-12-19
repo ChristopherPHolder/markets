@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect width="256" height="256" fill="#f6f1e7"/>
+  <path d="M128 18 L222 44 V122 C222 182 180 218 128 240 C76 218 34 182 34 122 V44 Z" fill="#14213d"/>
+  <path d="M128 30 L210 52 V122 C210 174 174 206 128 226 C82 206 46 174 46 122 V52 Z" fill="none" stroke="#e5c07b" stroke-width="3"/>
+  <path d="M60 176 L128 140 L196 176" fill="none" stroke="#e5c07b" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+  <text x="128" y="136" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="72" letter-spacing="2" fill="#e5c07b">HP</text>
+</svg>
