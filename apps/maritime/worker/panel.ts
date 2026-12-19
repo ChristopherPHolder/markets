@@ -5,7 +5,7 @@ import { MAX_IMAGE_BYTES, MarketsApi } from "../shared/api";
 import { CurrentUser, sessionCookie } from "../shared/auth";
 import { InvalidInput, NotFound } from "../shared/domain";
 import { deleteOwnUploads, Media, MEDIA_PATH, sniffImage, userPrefix } from "./media";
-import { hashPassword, sessionId, verifyPassword } from "./auth/crypto";
+import { hashPassword, sessionId, verifyPassword } from "@markets/platform/crypto";
 import { AccountsRepo } from "./repos/accounts";
 import { InboxRepo } from "./repos/inbox";
 import { SellerListingsRepo } from "./repos/seller-listings";

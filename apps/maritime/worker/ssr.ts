@@ -1,5 +1,5 @@
 import { render } from "../src/main.server";
-import { loadShell } from "./shell";
+import { loadShell } from "@markets/platform/shell";
 
 /** Server-render the Angular app for a page request. */
 export async function handlePage(

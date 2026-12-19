@@ -1,7 +1,7 @@
 import { Context, Effect, Layer, Option } from "effect";
 import { SqlClient } from "effect/sql";
 import type { AccountType, UserProfile } from "../../shared/domain";
-import { toBool } from "../db";
+import { toBool } from "@markets/platform/db";
 
 export interface UserRow {
   readonly id: string;

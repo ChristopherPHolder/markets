@@ -14,7 +14,7 @@ import type {
   SaleStatus,
 } from "../../shared/domain";
 import { CATEGORY_LABELS, LISTING_TYPE_LABELS } from "../../shared/labels";
-import { parseJson, toBool } from "../db";
+import { parseJson, toBool } from "@markets/platform/db";
 
 export interface ListingRow {
   readonly id: number;

@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { LANDING_PAGES } from "../shared/landing-pages";
-import { DatabaseLive } from "./db";
+import { DatabaseLive } from "@markets/platform/db";
 import { type SitemapEntry, SitemapRepo } from "./repos/sitemap";
 
 /** Fixed pages, in the order they appear in the sitemap. */

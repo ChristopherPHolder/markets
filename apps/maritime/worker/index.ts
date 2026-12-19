@@ -2,7 +2,7 @@ import { handleApi } from "./api";
 import { handleMedia, MEDIA_PATH, type MediaEnv } from "./media";
 import { handleLegacyRedirect } from "./redirects";
 import { handleRobots, handleSitemap } from "./seo";
-import { handleShell, serverRendering } from "./shell";
+import { handleShell, serverRendering } from "@markets/platform/shell";
 
 /** In dev, Vite serves modules (`/@vite/client`, `/src/main.ts`, ...) through the assets binding. */
 const isViteDevRequest = (pathname: string) =>

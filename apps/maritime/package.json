@@ -24,6 +24,7 @@
     "@angular/platform-server": "^22.3.2",
     "@angular/router": "^22.3.2",
     "@effect/sql-d1": "4.2.1",
+    "@markets/platform": "workspace:*",
     "effect": "^4.2.1",
     "rxjs": "^7.8.2",
     "tslib": "^2.9.1"

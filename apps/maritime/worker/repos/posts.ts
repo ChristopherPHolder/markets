@@ -1,7 +1,7 @@
 import { Context, Effect, Layer, Option } from "effect";
 import { SqlClient } from "effect/sql";
 import type { Post, PostSummary } from "../../shared/domain";
-import { parseJson } from "../db";
+import { parseJson } from "@markets/platform/db";
 
 interface PostRow {
   readonly slug: string;

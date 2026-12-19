@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
 import { handleApi } from "./api";
-import type { MailEnv } from "./mailer";
+import type { MailEnv } from "@markets/platform/mailer";
 import { createTestDb } from "./test/d1";
 import { FIXTURES } from "./test/fixtures";
 

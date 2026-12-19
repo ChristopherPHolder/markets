@@ -4,9 +4,9 @@ import { HttpApiBuilder } from "effect/http-api";
 import { MarketsApi } from "../shared/api";
 import { NotFound } from "../shared/domain";
 import { AuthenticationLive, AuthLive } from "./auth/live";
-import { DatabaseLive } from "./db";
+import { DatabaseLive } from "@markets/platform/db";
 import { contactEmail, listingMessageEmail } from "./emails";
-import { Mailer, type MailEnv, requestOrigin } from "./mailer";
+import { Mailer, type MailEnv, requestOrigin } from "@markets/platform/mailer";
 import { Media, type MediaEnv } from "./media";
 import { PanelLive } from "./panel";
 import { SellerListingsRepo } from "./repos/seller-listings";
@@ -166,7 +166,7 @@ const makeHandler = (env: Env) =>
       Layer.provide([
         DatabaseLive(env.DB),
         Media.layer((env as Env & MediaEnv).MEDIA),
-        Mailer.layer(env as Env & MailEnv),
+        Mailer.layer(env as Env & MailEnv, "Mexico Marino"),
       ]),
       Layer.provide(HttpServer.layerServices),
     ),

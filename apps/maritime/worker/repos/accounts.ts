@@ -1,8 +1,8 @@
 import { Context, Effect, Layer, Option } from "effect";
 import { SqlClient } from "effect/sql";
 import type { AccountType, ProfileInput, ProfileSettings, SessionUser } from "../../shared/domain";
-import { slugify } from "../../shared/slug";
-import { toBool } from "../db";
+import { slugify } from "@markets/platform/slug";
+import { toBool } from "@markets/platform/db";
 
 /** How long a login lasts. */
 export const SESSION_DAYS = 30;
