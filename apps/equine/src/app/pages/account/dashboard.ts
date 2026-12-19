@@ -40,6 +40,9 @@ import { saveError } from "./shared";
             <a class="btn btn-outline" [routerLink]="i18n.path('stables', d.account.slug)">
               <app-icon name="stable" [size]="16" /> {{ a.dashboard.viewStore }}
             </a>
+            <a class="btn btn-outline" [routerLink]="i18n.path('account', 'password')">
+              <app-icon name="lock" [size]="16" /> {{ a.password.title }}
+            </a>
             <button class="btn btn-light" type="button" (click)="signOut()">
               <app-icon name="logout" [size]="16" /> {{ a.auth.signOut }}
             </button>

@@ -93,6 +93,15 @@ export const routes: Routes = [
         loadComponent: () => import("./pages/account/sign-in").then((m) => m.SignIn),
       },
       {
+        path: "forgot-password",
+        loadComponent: () =>
+          import("./pages/account/forgot-password").then((m) => m.ForgotPassword),
+      },
+      {
+        path: "reset-password",
+        loadComponent: () => import("./pages/account/reset-password").then((m) => m.ResetPassword),
+      },
+      {
         path: "account",
         canActivate: [authGuard],
         children: [
@@ -112,6 +121,11 @@ export const routes: Routes = [
           {
             path: "searches",
             loadComponent: () => import("./pages/account/searches").then((m) => m.SavedSearches),
+          },
+          {
+            path: "password",
+            loadComponent: () =>
+              import("./pages/account/password-form").then((m) => m.PasswordForm),
           },
           {
             path: "sell",

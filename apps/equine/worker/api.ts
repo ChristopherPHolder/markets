@@ -1,4 +1,5 @@
 import { DatabaseLive } from "@markets/platform/db";
+import { Mailer, type MailEnv } from "@markets/platform/mailer";
 import { Effect, Layer, Option } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
@@ -6,7 +7,6 @@ import { UPLOADS_PATH } from "../shared/account";
 import { EquineApi } from "../shared/api";
 import { InvalidInput, NotFound, type QuoteRequest } from "../shared/domain";
 import { MAX_LINES } from "../shared/village";
-import { Mailer, type MailEnv } from "@markets/platform/mailer";
 import { AccountLive, AuthenticationLive, AuthLive, crossSite, handleUpload } from "./account";
 import { BuyerLive, BuyersLive, compare } from "./buyers";
 import { BuyersRepo } from "./repos/buyers";
@@ -154,6 +154,7 @@ const makeHandler = (env: Env) =>
         VillageRepo.layer,
         AccountsRepo.layer,
         BuyersRepo.layer,
+        // Password resets and enquiry notifications (see "Email" in the README).
         Mailer.layer(env as Env & MailEnv, "Equine"),
       ]),
       Layer.provide(DatabaseLive(env.DB)),

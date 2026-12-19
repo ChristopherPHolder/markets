@@ -60,6 +60,14 @@ Passwords are hashed with PBKDF2 (`@markets/platform/crypto`). A session is a ra
 
 Photos are resized in the browser (at most 1600 px, JPEG, under about 400 KB each, 12 per item) and stored in D1 in the `uploads` table, since there is no R2 bucket; `/api/uploads/:id` serves them with a year-long immutable cache. The tables and columns are in `migrations/0009_accounts.sql`; the API is `AuthApi` and `AccountApi` in `shared/api.ts`, with `worker/account.ts` and `worker/repos/accounts.ts`.
 
+### Passwords
+
+- **Forgot password:** "Forgot password?" on the sign-in page goes to `/{lang}/forgot-password`. It always answers the same way, whether or not the email has an account. If it has, a link to `/{lang}/reset-password?token=…` is emailed in the page's language. The link works once and for an hour, and only the SHA-256 of its token is stored (`password_resets`). Setting the new password signs out every session of the account, then signs in with a new one.
+- **Rate limits:** at most 3 reset requests per email address and 10 per IP (`cf-connecting-ip`) an hour, counted in D1 (`password_reset_requests`), whether or not the email has an account.
+- **Change password:** `/{lang}/account/password` needs the current password. It signs out every other session and keeps this one. Wrong current passwords count towards the same 15-minute lockout as sign-ins.
+
+The tables are in `migrations/0011_password_reset.sql`.
+
 ## Buyer tools
 
 - **Enquiries.** Listings, stallions' store pages and village stands have a contact form (name, email, optional phone, message, quick questions). Equine passes the message on and the buyer deals with the seller directly. Each (subject, buyer) pair is one thread in `enquiries` and `enquiry_messages`. Sellers answer from `/{lang}/account/messages`, and signed-in buyers follow their sent enquiries there too, with unread counts in the header and the account tabs. Anonymous buyers can write as well; the seller's replies reach them by email. Messages to demo sellers are stored but marked as not delivered, and the form says so. Spam controls: a hidden honeypot field, at most 5 messages an hour per email and 10 per IP (hashed) in `message_events`, and 2,000 characters per message.
@@ -69,6 +77,12 @@ Photos are resized in the browser (at most 1600 px, JPEG, under about 400 KB eac
 - **Saved searches.** "Save this search" on `/{lang}/horses` and `/{lang}/transport` stores the filters with a generated, editable name in `saved_searches`. `/{lang}/account/searches` counts what has been listed since the buyer last ran each search (`last_seen_at`, ready for alerts later).
 
 The tables are in `migrations/0010_buyers.sql`; the API is `BuyersApi` (public) and `BuyerApi` (signed in) in `shared/api.ts`, with `worker/buyers.ts` and `worker/repos/buyers.ts`.
+
+## Email
+
+- `@markets/platform/mailer` sends through [Cloudflare Email Service](https://developers.cloudflare.com/email-service/), using a `send_email` binding named `EMAIL` and the sender address in `MAIL_FROM`. The sender name is "Equine". It sends password reset links, in the language of the page that asked, and enquiry notifications (see Buyer tools), all from `worker/emails.ts` with plain text and simple HTML.
+- Both are commented out in `wrangler.jsonc` until a sending domain is onboarded. Without them nothing is sent: in `vp dev` the email, reset link included, is logged to the console instead; in production a warning is logged without the message body.
+- A failed send is logged and never fails the request.
 
 ## The Village
 

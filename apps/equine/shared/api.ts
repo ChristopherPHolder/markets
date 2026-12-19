@@ -3,17 +3,21 @@ import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/ht
 import {
   Account,
   Authentication,
+  ChangePasswordInput,
   Dashboard,
   EditableHorse,
   EditableListing,
   EditablePost,
   EditableProduct,
   EditableShop,
+  ForgotPasswordInput,
   HorseInput,
   ListingInput,
   ListingState,
   PostInput,
   ProductInput,
+  ResetLinkInvalid,
+  ResetPasswordInput,
   Saved,
   ShopInput,
   SignInInput,
@@ -22,6 +26,7 @@ import {
   StoreInput,
   TooManyAttempts,
   Upload,
+  WrongPassword,
 } from "./account";
 import {
   CompareItem,
@@ -194,7 +199,7 @@ export class VillageApi extends HttpApiGroup.make("village")
     }),
   ) {}
 
-/** Signing up, in and out. */
+/** Signing up, in and out, and resetting a forgotten password. */
 export class AuthApi extends HttpApiGroup.make("auth")
   .add(
     HttpApiEndpoint.post("signUp", "/auth/sign-up", {
@@ -211,6 +216,22 @@ export class AuthApi extends HttpApiGroup.make("auth")
     }),
   )
   .add(HttpApiEndpoint.post("signOut", "/auth/sign-out", { success: HttpApiSchema.NoContent }))
+  .add(
+    // Emails a reset link if an account has this email. Answers the same either way.
+    HttpApiEndpoint.post("forgotPassword", "/auth/forgot-password", {
+      payload: ForgotPasswordInput,
+      success: HttpApiSchema.NoContent,
+      error: TooManyAttempts,
+    }),
+  )
+  .add(
+    // Sets the new password, signs out every session and signs in with a new one.
+    HttpApiEndpoint.post("resetPassword", "/auth/reset-password", {
+      payload: ResetPasswordInput,
+      success: Account,
+      error: ResetLinkInvalid,
+    }),
+  )
   .add(
     // The signed-in seller, or null. Never 401, so every page can ask.
     HttpApiEndpoint.get("me", "/auth/me", { success: Schema.NullOr(Account) }),
@@ -321,6 +342,14 @@ export class BuyerApi extends HttpApiGroup.make("buyer")
  */
 export class AccountApi extends HttpApiGroup.make("account")
   .add(HttpApiEndpoint.get("dashboard", "/account", { success: Dashboard }))
+  .add(
+    // Needs the current password; signs out every other session and keeps this one.
+    HttpApiEndpoint.put("changePassword", "/account/password", {
+      payload: ChangePasswordInput,
+      success: HttpApiSchema.NoContent,
+      error: [WrongPassword, TooManyAttempts],
+    }),
+  )
   // Listings
   .add(
     HttpApiEndpoint.get("listing", "/account/listings/:id", {
