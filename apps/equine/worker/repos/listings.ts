@@ -107,7 +107,9 @@ export const toSummary = (row: ListingRow): ListingSummary => {
   };
 };
 
-export const toListing = (row: ListingRow & SellerRow): Listing => ({
+export const toListing = (
+  row: ListingRow & SellerRow & { readonly horseSlug: string | null },
+): Listing => ({
   ...toSummary(row),
   description: row.description,
   language: row.language,
@@ -137,6 +139,7 @@ export const toListing = (row: ListingRow & SellerRow): Listing => ({
     listingCount: row.sellerListingCount,
     createdAt: row.sellerCreatedAt,
   },
+  horseSlug: row.horseSlug,
 });
 
 const DEFAULT_PER_PAGE = 24;
@@ -254,13 +257,14 @@ const make = Effect.gen(function* () {
   });
 
   const findBySlug = Effect.fn("ListingsRepo.findBySlug")(function* (slug: string) {
-    const rows = yield* sql<ListingRow & SellerRow>`
-      SELECT l.*, u.slug AS seller_slug, u.name AS seller_name, u.seller_type AS seller_type,
+    const rows = yield* sql<ListingRow & SellerRow & { readonly horseSlug: string | null }>`
+      SELECT l.*, h.slug AS horse_slug, u.slug AS seller_slug, u.name AS seller_name, u.seller_type AS seller_type,
         u.country AS seller_country, u.avatar AS seller_avatar, u.verified AS seller_verified,
         u.languages AS seller_languages, u.created_at AS seller_created_at,
         (SELECT COUNT(*) FROM listings o WHERE o.user_id = u.id AND o.status = 'published'
           AND o.sale_status != 'sold') AS seller_listing_count
       FROM listings l JOIN users u ON u.id = l.user_id
+        LEFT JOIN horses h ON h.id = l.horse_id
       WHERE l.slug = ${slug} AND l.status = 'published'`;
     return Option.fromNullishOr(rows[0]).pipe(Option.map(toListing));
   });

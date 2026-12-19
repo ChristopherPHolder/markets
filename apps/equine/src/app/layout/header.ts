@@ -85,6 +85,7 @@ import { Icon } from "../ui/icon";
         @for (c of categories; track c) {
           <a [routerLink]="i18n.path(c)" routerLinkActive="active">{{ m.categories[c] }}</a>
         }
+        <a [routerLink]="i18n.path('sellers')" routerLinkActive="active">{{ m.nav.sellers }}</a>
       </nav>
     </header>
   `,
