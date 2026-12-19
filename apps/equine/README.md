@@ -60,6 +60,16 @@ Passwords are hashed with PBKDF2 (`@markets/platform/crypto`). A session is a ra
 
 Photos are resized in the browser (at most 1600 px, JPEG, under about 400 KB each, 12 per item) and stored in D1 in the `uploads` table, since there is no R2 bucket; `/api/uploads/:id` serves them with a year-long immutable cache. The tables and columns are in `migrations/0009_accounts.sql`; the API is `AuthApi` and `AccountApi` in `shared/api.ts`, with `worker/account.ts` and `worker/repos/accounts.ts`.
 
+## Buyer tools
+
+- **Enquiries.** Listings, stallions' store pages and village stands have a contact form (name, email, optional phone, message, quick questions). Equine passes the message on and the buyer deals with the seller directly. Each (subject, buyer) pair is one thread in `enquiries` and `enquiry_messages`. Sellers answer from `/{lang}/account/messages`, and signed-in buyers follow their sent enquiries there too, with unread counts in the header and the account tabs. Anonymous buyers can write as well; the seller's replies reach them by email. Messages to demo sellers are stored but marked as not delivered, and the form says so. Spam controls: a hidden honeypot field, at most 5 messages an hour per email and 10 per IP (hashed) in `message_events`, and 2,000 characters per message.
+- **Email.** When `EMAIL` and `MAIL_FROM` are configured, the seller gets an email for each new message and the other side gets one for each reply, through `@markets/platform/mailer`. Emails come from the site's address, with no reply-to, so neither side's address is shown. Otherwise nothing is sent and the message is still stored. Emails are in English.
+- **Watchlist.** Hearts on cards and item pages. The list lives in the browser while signed out, moves into the account (`watchlist`) on sign-in, and is shown at `/{lang}/watchlist` with what changed since the item was saved: price, reserved, sold or sold out.
+- **Compare.** Up to four horses for sale at `/{lang}/compare?ids=…`, picked with the Compare toggles and a tray kept in the browser.
+- **Saved searches.** "Save this search" on `/{lang}/horses` and `/{lang}/transport` stores the filters with a generated, editable name in `saved_searches`. `/{lang}/account/searches` counts what has been listed since the buyer last ran each search (`last_seen_at`, ready for alerts later).
+
+The tables are in `migrations/0010_buyers.sql`; the API is `BuyersApi` (public) and `BuyerApi` (signed in) in `shared/api.ts`, with `worker/buyers.ts` and `worker/repos/buyers.ts`.
+
 ## The Village
 
 The show village is a street of stands, each a small shop: saddlers, rider outfitters, horse care, feed, stable gear and gifts. A stand has its stand number on the show ground, its own products, delivery terms (fee, free-shipping threshold, days, the countries it ships to) and returns. Products have options (size, colour, seat size, tree width…), stock or a making time, and can take a monogram.

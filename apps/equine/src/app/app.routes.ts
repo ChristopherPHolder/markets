@@ -102,6 +102,18 @@ export const routes: Routes = [
               import("./pages/account/dashboard").then((m) => m.AccountDashboard),
           },
           {
+            path: "messages",
+            loadComponent: () => import("./pages/account/messages").then((m) => m.Messages),
+          },
+          {
+            path: "messages/:id",
+            loadComponent: () => import("./pages/account/thread").then((m) => m.Thread),
+          },
+          {
+            path: "searches",
+            loadComponent: () => import("./pages/account/searches").then((m) => m.SavedSearches),
+          },
+          {
             path: "sell",
             loadComponent: () => import("./pages/account/sell").then((m) => m.Sell),
           },
@@ -136,6 +148,14 @@ export const routes: Routes = [
             loadComponent: () => import("./pages/account/product-form").then((m) => m.ProductForm),
           },
         ],
+      },
+      {
+        path: "watchlist",
+        loadComponent: () => import("./pages/watchlist").then((m) => m.WatchlistPage),
+      },
+      {
+        path: "compare",
+        loadComponent: () => import("./pages/compare").then((m) => m.ComparePage),
       },
       { path: "bag", loadComponent: () => import("./pages/bag").then((m) => m.BagPage) },
       {

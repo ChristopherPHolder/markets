@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
 import type { Effect } from "effect";
 import type { Status } from "../../../../shared/account";
@@ -10,6 +10,8 @@ import { SizedPipe } from "../../core/image";
 import { Seo } from "../../core/seo";
 import { I18n } from "../../i18n/i18n";
 import { Icon } from "../../ui/icon";
+import { AccountNav } from "./account-nav";
+import { MessageRows } from "./message-rows";
 import { saveError } from "./shared";
 
 /**
@@ -18,10 +20,11 @@ import { saveError } from "./shared";
  */
 @Component({
   selector: "app-dashboard",
-  imports: [RouterLink, Icon, SizedPipe],
+  imports: [RouterLink, Icon, SizedPipe, AccountNav, MessageRows],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container form-page wide">
+      <app-account-nav />
       @if (data.data(); as d) {
         <header class="page-head">
           <p class="eyebrow">{{ a.dashboard.title }}</p>
@@ -48,6 +51,28 @@ import { saveError } from "./shared";
         }
 
         <div class="form-stack">
+          <section class="form-card" aria-labelledby="inbox">
+            <div class="card-head">
+              <h2 id="inbox">
+                {{ b.messages.title }}
+                @if (unreadReceived()) {
+                  <span class="badge unread">{{ b.messages.unread(unreadReceived()) }}</span>
+                }
+              </h2>
+              <a class="link" [routerLink]="i18n.path('account', 'messages')">{{
+                b.messages.back
+              }}</a>
+            </div>
+            @if (inbox.data(); as box) {
+              @if (box.received.length) {
+                <app-message-rows [threads]="box.received.slice(0, 3)" />
+              } @else {
+                <p class="muted">{{ b.messages.emptyReceived }}</p>
+              }
+            } @else {
+              <div class="skeleton" style="height: 72px"></div>
+            }
+          </section>
           <section class="form-card" aria-labelledby="listings">
             <h2 id="listings">{{ a.dashboard.listings }}</h2>
             @if (d.listings.length) {
@@ -370,6 +395,12 @@ import { saveError } from "./shared";
     </div>
   `,
   styles: `
+    .badge.unread {
+      margin-inline-start: 8px;
+      background: var(--accent);
+      color: #fff;
+      vertical-align: middle;
+    }
     .form-page.wide {
       max-width: 1100px;
     }
@@ -528,12 +559,20 @@ export class AccountDashboard {
   protected readonly i18n = inject(I18n);
   protected readonly m = this.i18n.m;
   protected readonly a = this.m.account;
+  protected readonly b = this.m.buyer;
   protected readonly error = signal<string | null>(null);
 
   protected readonly data = apiResource({
     params: () => ({}),
     load: (client) => client.account.dashboard(),
   });
+  protected readonly inbox = apiResource({
+    params: () => ({}),
+    load: (client) => client.buyer.inbox(),
+  });
+  protected readonly unreadReceived = computed(() =>
+    (this.inbox.data()?.received ?? []).reduce((n, t) => n + t.unread, 0),
+  );
 
   constructor() {
     inject(Seo).set({ title: this.a.dashboard.title, noindex: true });

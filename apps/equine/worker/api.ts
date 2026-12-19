@@ -6,7 +6,10 @@ import { UPLOADS_PATH } from "../shared/account";
 import { EquineApi } from "../shared/api";
 import { InvalidInput, NotFound, type QuoteRequest } from "../shared/domain";
 import { MAX_LINES } from "../shared/village";
+import { Mailer, type MailEnv } from "@markets/platform/mailer";
 import { AccountLive, AuthenticationLive, AuthLive, crossSite, handleUpload } from "./account";
+import { BuyerLive, BuyersLive, compare } from "./buyers";
+import { BuyersRepo } from "./repos/buyers";
 import { orderNumber, priceBag } from "./pricing";
 import { AccountsRepo } from "./repos/accounts";
 import { ListingsRepo } from "./repos/listings";
@@ -35,9 +38,17 @@ const SystemLive = HttpApiBuilder.group(EquineApi, "system", (handlers) =>
 const ListingsLive = HttpApiBuilder.group(EquineApi, "listings", (handlers) =>
   Effect.gen(function* () {
     const listings = yield* ListingsRepo;
+    const buyers = yield* BuyersRepo;
     return handlers
       .handle("search", ({ query }) => listings.search(query).pipe(Effect.orDie))
       .handle("facets", () => listings.facets().pipe(Effect.orDie))
+      .handle("compare", ({ query }) =>
+        compare(query.ids).pipe(
+          Effect.provideService(ListingsRepo, listings),
+          Effect.provideService(BuyersRepo, buyers),
+          Effect.orDie,
+        ),
+      )
       .handle("get", ({ params }) =>
         listings.findBySlug(params.slug).pipe(
           orNotFound("Listing not found"),
@@ -126,9 +137,25 @@ const VillageLive = HttpApiBuilder.group(EquineApi, "village", (handlers) =>
 const makeHandler = (env: Env) =>
   HttpRouter.toWebHandler(
     HttpApiBuilder.layer(EquineApi).pipe(
-      Layer.provide([SystemLive, ListingsLive, SellersLive, VillageLive, AuthLive, AccountLive]),
+      Layer.provide([
+        SystemLive,
+        ListingsLive,
+        SellersLive,
+        VillageLive,
+        AuthLive,
+        AccountLive,
+        BuyersLive,
+        BuyerLive,
+      ]),
       Layer.provide(AuthenticationLive),
-      Layer.provide([ListingsRepo.layer, SellersRepo.layer, VillageRepo.layer, AccountsRepo.layer]),
+      Layer.provide([
+        ListingsRepo.layer,
+        SellersRepo.layer,
+        VillageRepo.layer,
+        AccountsRepo.layer,
+        BuyersRepo.layer,
+        Mailer.layer(env as Env & MailEnv, "Equine"),
+      ]),
       Layer.provide(DatabaseLive(env.DB)),
       Layer.provide(HttpServer.layerServices),
     ),

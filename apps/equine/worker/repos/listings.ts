@@ -88,6 +88,7 @@ export interface ListingRow {
   readonly views: number;
   readonly createdAt: string;
   readonly updatedAt: string;
+  readonly horseId?: number | null;
 }
 
 export interface SellerRow {
@@ -335,6 +336,37 @@ const make = Effect.gen(function* () {
     return Option.fromNullishOr(rows[0]).pipe(Option.map(toListing));
   });
 
+  /** Listings by id, in the order asked for, with their sellers: for the compare page. */
+  const byIds = Effect.fn("ListingsRepo.byIds")(function* (ids: ReadonlyArray<number>) {
+    if (ids.length === 0) return [];
+    const rows = yield* sql<ListingRow & SellerRow & { readonly horseSlug: string | null }>`
+      SELECT l.*, h.slug AS horse_slug, u.slug AS seller_slug, u.name AS seller_name, u.seller_type AS seller_type,
+        u.country AS seller_country, u.avatar AS seller_avatar, u.verified AS seller_verified,
+        u.languages AS seller_languages, u.created_at AS seller_created_at,
+        (SELECT COUNT(*) FROM listings o WHERE o.user_id = u.id AND o.status = 'published'
+          AND o.sale_status != 'sold') AS seller_listing_count
+      FROM listings l JOIN users u ON u.id = l.user_id
+        LEFT JOIN horses h ON h.id = l.horse_id
+      WHERE l.id IN ${sql.in(ids)} AND l.status = 'published'`;
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    return ids.flatMap((id) => {
+      const row = byId.get(id);
+      return row ? [{ listing: toListing(row), horseId: row.horseId }] : [];
+    });
+  });
+
+  /** How many listings a saved search finds, and how many of them were listed after `since`. */
+  const countWithNew = Effect.fn("ListingsRepo.countWithNew")(function* (
+    query: ListingQuery,
+    since: string,
+  ) {
+    const rows = yield* sql<{ readonly total: number; readonly fresh: number | null }>`
+      SELECT COUNT(*) AS total, SUM(CASE WHEN l.created_at > ${since} THEN 1 ELSE 0 END) AS fresh
+      FROM listings l JOIN users u ON u.id = l.user_id
+      WHERE ${where(query)}`;
+    return { total: rows[0]?.total ?? 0, newCount: rows[0]?.fresh ?? 0 };
+  });
+
   const recordView = (id: number) =>
     sql`UPDATE listings SET views = views + 1 WHERE id = ${id}`.pipe(Effect.asVoid);
 
@@ -401,7 +433,7 @@ const make = Effect.gen(function* () {
     } satisfies Facets;
   });
 
-  return { search, findBySlug, recordView, related, facets } as const;
+  return { search, findBySlug, byIds, countWithNew, recordView, related, facets } as const;
 });
 
 export class ListingsRepo extends Context.Service<ListingsRepo, Effect.Success<typeof make>>()(

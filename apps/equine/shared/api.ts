@@ -24,6 +24,21 @@ import {
   Upload,
 } from "./account";
 import {
+  CompareItem,
+  EnquiryInput,
+  EnquirySent,
+  EnquiryThread,
+  Inbox,
+  RenameInput,
+  ReplyInput,
+  SavedSearch,
+  SavedSearchInput,
+  Unread,
+  WatchEntries,
+  WatchItem,
+  WatchRef,
+} from "./buyers";
+import {
   Facets,
   Horse,
   HorseSummary,
@@ -70,6 +85,13 @@ export class SystemApi extends HttpApiGroup.make("system").add(
 export class ListingsApi extends HttpApiGroup.make("listings")
   .add(HttpApiEndpoint.get("search", "/listings", { query: ListingQuery, success: ListingPage }))
   .add(HttpApiEndpoint.get("facets", "/listings/facets", { success: Facets }))
+  .add(
+    // Listings side by side, by id ("12,40,7"), in that order; at most MAX_COMPARE.
+    HttpApiEndpoint.get("compare", "/listings/compare", {
+      query: { ids: Schema.String },
+      success: Schema.Array(CompareItem),
+    }),
+  )
   .add(
     HttpApiEndpoint.get("get", "/listings/:slug", {
       params: { slug: Schema.String },
@@ -194,7 +216,104 @@ export class AuthApi extends HttpApiGroup.make("auth")
     HttpApiEndpoint.get("me", "/auth/me", { success: Schema.NullOr(Account) }),
   ) {}
 
+/**
+ * Buyer tools anyone can use, signed in or not: sending an enquiry to a seller, and reading
+ * the current state of a watchlist kept in the browser.
+ */
+export class BuyersApi extends HttpApiGroup.make("buyers")
+  .add(
+    HttpApiEndpoint.post("enquire", "/enquiries", {
+      payload: EnquiryInput,
+      success: EnquirySent,
+      error: [NotFound, InvalidInput, TooManyAttempts],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("watchlist", "/watchlist", {
+      payload: WatchEntries,
+      success: Schema.Array(WatchItem),
+    }),
+  ) {}
+
 const id = { id: Schema.FiniteFromString };
+
+/**
+ * A signed-in buyer's things (every account can buy as well as sell): their messages with
+ * sellers, the watchlist and saved searches. A seller's inbox is here too. Only the people in
+ * a conversation can read it; anyone else's id is a 404.
+ */
+export class BuyerApi extends HttpApiGroup.make("buyer")
+  .add(HttpApiEndpoint.get("inbox", "/account/messages", { success: Inbox }))
+  .add(HttpApiEndpoint.get("unread", "/account/messages/unread", { success: Unread }))
+  .add(
+    // Opening a conversation marks it read for the side that opens it.
+    HttpApiEndpoint.get("thread", "/account/messages/:id", {
+      params: id,
+      success: EnquiryThread,
+      error: NotFound,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("reply", "/account/messages/:id", {
+      params: id,
+      payload: ReplyInput,
+      success: EnquiryThread,
+      error: [NotFound, InvalidInput],
+    }),
+  )
+  .add(HttpApiEndpoint.get("watchlist", "/account/watchlist", { success: Schema.Array(WatchItem) }))
+  .add(
+    HttpApiEndpoint.post("watch", "/account/watchlist", {
+      payload: WatchRef,
+      success: HttpApiSchema.NoContent,
+      error: [NotFound, InvalidInput],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("unwatch", "/account/watchlist/remove", {
+      payload: WatchRef,
+      success: HttpApiSchema.NoContent,
+    }),
+  )
+  .add(
+    // Adds what a buyer saved in the browser before signing in.
+    HttpApiEndpoint.post("mergeWatchlist", "/account/watchlist/merge", {
+      payload: WatchEntries,
+      success: Schema.Array(WatchItem),
+    }),
+  )
+  .add(HttpApiEndpoint.get("searches", "/account/searches", { success: Schema.Array(SavedSearch) }))
+  .add(
+    HttpApiEndpoint.post("saveSearch", "/account/searches", {
+      payload: SavedSearchInput,
+      success: SavedSearch,
+      error: InvalidInput,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.put("renameSearch", "/account/searches/:id", {
+      params: id,
+      payload: RenameInput,
+      success: HttpApiSchema.NoContent,
+      error: NotFound,
+    }),
+  )
+  .add(
+    // The buyer ran it: its listings stop counting as new.
+    HttpApiEndpoint.post("seenSearch", "/account/searches/:id/seen", {
+      params: id,
+      success: HttpApiSchema.NoContent,
+      error: NotFound,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.delete("deleteSearch", "/account/searches/:id", {
+      params: id,
+      success: HttpApiSchema.NoContent,
+      error: NotFound,
+    }),
+  )
+  .middleware(Authentication) {}
 
 /**
  * A seller's own things. Every endpoint needs a session and only reads or changes what that
@@ -390,4 +509,6 @@ export class EquineApi extends HttpApi.make("equine")
   .add(VillageApi)
   .add(AuthApi)
   .add(AccountApi)
+  .add(BuyersApi)
+  .add(BuyerApi)
   .prefix("/api") {}

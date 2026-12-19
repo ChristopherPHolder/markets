@@ -12,6 +12,10 @@ import { Gallery } from "../ui/gallery";
 import { Icon } from "../ui/icon";
 import { ListingCard } from "../ui/listing-card";
 import { Pedigree } from "../ui/pedigree";
+import { toEur } from "../../../shared/currency";
+import { CompareToggle } from "../ui/compare-toggle";
+import { EnquiryForm } from "../ui/enquiry-form";
+import { Heart } from "../ui/heart";
 import { ResultsTable } from "../ui/results-table";
 import { SellerLogo } from "../ui/seller-logo";
 
@@ -22,7 +26,18 @@ interface Fact {
 
 @Component({
   selector: "app-listing-page",
-  imports: [RouterLink, Gallery, Icon, ListingCard, Pedigree, ResultsTable, SellerLogo],
+  imports: [
+    RouterLink,
+    Gallery,
+    Icon,
+    ListingCard,
+    Pedigree,
+    ResultsTable,
+    SellerLogo,
+    Heart,
+    CompareToggle,
+    EnquiryForm,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (listing.data(); as l) {
@@ -173,6 +188,24 @@ interface Fact {
               <p class="meta">
                 {{ m.listing.posted(i18n.date(l.createdAt)) }} · {{ m.listing.views(l.views) }}
               </p>
+              <div class="keep">
+                <app-heart
+                  kind="listing"
+                  variant="inline"
+                  [slug]="l.slug"
+                  [price]="l.price === null ? null : toEur(l.price, l.currency)"
+                  [status]="l.saleStatus"
+                  [label]="l.title"
+                />
+                @if (l.category === "horses") {
+                  <app-compare-toggle
+                    variant="inline"
+                    [id]="l.id"
+                    [title]="l.title"
+                    [image]="l.images[0] ?? null"
+                  />
+                }
+              </div>
             </div>
 
             <div class="card seller">
@@ -210,10 +243,20 @@ interface Fact {
               >
                 {{ m.listing.visitStore }} <app-icon name="arrow-right" [size]="16" />
               </a>
-              <button class="btn btn-dark btn-block" type="button" disabled>
-                <app-icon name="message" [size]="16" /> {{ m.listing.contact }}
-              </button>
-              <p class="small">{{ l.demo ? m.listing.demo : m.listing.contactSoon }}</p>
+              @if (l.demo) {
+                <p class="small">{{ m.listing.demo }}</p>
+              }
+            </div>
+
+            <div class="card contact" id="contact">
+              <app-enquiry-form
+                kind="listing"
+                [slug]="l.slug"
+                [topic]="l.category === 'horses' ? 'horse' : 'transport'"
+                [seller]="l.seller.name"
+                [sellerSlug]="l.seller.slug"
+                [demo]="l.demo"
+              />
             </div>
 
             <div class="card safety">
@@ -358,8 +401,15 @@ interface Fact {
     }
     .summary,
     .seller,
+    .contact,
     .safety {
       padding: 24px;
+    }
+    .keep {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-block-start: 16px;
     }
     .summary {
       border-color: transparent;
@@ -544,6 +594,7 @@ export class ListingPage {
   protected readonly i18n = inject(I18n);
   protected readonly m = this.i18n.m;
   protected readonly flagOf = flag;
+  protected readonly toEur = toEur;
   private readonly setStatus = injectResponseStatus();
 
   protected readonly listing = apiResource({

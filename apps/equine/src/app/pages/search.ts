@@ -31,6 +31,7 @@ import { Seo } from "../core/seo";
 import { I18n } from "../i18n/i18n";
 import { Icon } from "../ui/icon";
 import { ListingCard } from "../ui/listing-card";
+import { SaveSearch } from "../ui/save-search";
 import { Pagination } from "../ui/pagination";
 import { VehicleIcon } from "../ui/vehicle-icon";
 
@@ -47,7 +48,7 @@ const MILEAGES = [25_000, 50_000, 100_000, 150_000, 200_000, 300_000] as const;
 
 @Component({
   selector: "app-search",
-  imports: [RouterLink, Icon, ListingCard, Pagination, VehicleIcon],
+  imports: [RouterLink, Icon, ListingCard, Pagination, SaveSearch, VehicleIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let query = this.query();
@@ -425,6 +426,9 @@ const MILEAGES = [25_000, 50_000, 100_000, 150_000, 200_000, 300_000] as const;
             </select>
           </label>
         </div>
+        @if (filtered()) {
+          <app-save-search class="save" [category]="category()" [query]="query" />
+        }
 
         @if (results.data(); as page) {
           @if (page.items.length) {
@@ -601,6 +605,9 @@ const MILEAGES = [25_000, 50_000, 100_000, 150_000, 200_000, 300_000] as const;
       justify-content: space-between;
       gap: 12px;
       margin-block-end: 20px;
+    }
+    .save {
+      margin-block: -8px 20px;
     }
     .count {
       margin: 0;

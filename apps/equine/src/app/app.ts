@@ -3,10 +3,11 @@ import { RouterOutlet } from "@angular/router";
 import { I18n } from "./i18n/i18n";
 import { Footer } from "./layout/footer";
 import { Header } from "./layout/header";
+import { CompareTray } from "./ui/compare-tray";
 
 @Component({
   selector: "app-root",
-  imports: [RouterOutlet, Header, Footer],
+  imports: [RouterOutlet, Header, Footer, CompareTray],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip" href="#main">{{ m.nav.skip }}</a>
@@ -15,6 +16,7 @@ import { Header } from "./layout/header";
       <router-outlet />
     </main>
     <app-footer />
+    <app-compare-tray />
   `,
   styles: `
     :host {
