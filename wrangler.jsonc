@@ -22,6 +22,10 @@
   // bucket (`wrangler r2 bucket create markets-media`) and add:
   //   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "markets-media" }],
   "vars": {
+    // "client": the browser renders pages (fits the free plan's 10 ms of CPU per request).
+    // "server": Angular SSR in the Worker, which needs Workers Paid. See "Server-side rendering"
+    // in the README.
+    "RENDER_MODE": "client",
     // Contact form messages are emailed here (once email is set up; see "Email" in the README).
     "CONTACT_EMAIL": "contacto.mexicomarino@gmail.com",
   },
