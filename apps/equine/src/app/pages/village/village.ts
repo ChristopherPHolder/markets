@@ -10,11 +10,12 @@ import { headerOverPhoto } from "../../layout/header-theme";
 import { Icon } from "../../ui/icon";
 import { ProductCard } from "../../ui/product-card";
 import { ShopCard } from "../../ui/shop-card";
+import { SizedPipe } from "../../core/image";
 
 /** The village: the show ground's stands, open all year. */
 @Component({
   selector: "app-village",
-  imports: [RouterLink, Icon, ProductCard, ShopCard],
+  imports: [RouterLink, Icon, ProductCard, ShopCard, SizedPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="hero under-header dark">
@@ -67,7 +68,7 @@ import { ShopCard } from "../../ui/shop-card";
               >
                 <span class="thumb">
                   @if (d.image) {
-                    <img [src]="d.image" alt="" loading="lazy" width="200" height="200" />
+                    <img [src]="d.image | sized" alt="" loading="lazy" width="200" height="200" />
                   }
                 </span>
                 <span class="name">{{ m.departments[d.department] }}</span>

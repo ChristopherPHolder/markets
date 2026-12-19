@@ -4,18 +4,27 @@ import type { StoreCard as StoreCardData } from "../../../shared/domain";
 import { flag, I18n } from "../i18n/i18n";
 import { Icon } from "./icon";
 import { SellerLogo } from "./seller-logo";
+import { SizedPipe, SrcsetPipe } from "../core/image";
 
 /** A store in the sellers directory. */
 @Component({
   selector: "app-store-card",
-  imports: [RouterLink, Icon, SellerLogo],
+  imports: [RouterLink, Icon, SellerLogo, SizedPipe, SrcsetPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let s = store();
     <a class="card" [routerLink]="i18n.path('stables', s.slug)">
       <div class="cover" [class.empty]="!s.cover">
         @if (s.cover) {
-          <img [src]="s.cover" alt="" width="560" height="240" loading="lazy" />
+          <img
+            [src]="s.cover | sized"
+            [attr.srcset]="s.cover | srcset"
+            sizes="(max-width: 640px) 92vw, 400px"
+            alt=""
+            width="560"
+            height="240"
+            loading="lazy"
+          />
         }
       </div>
       <div class="body">

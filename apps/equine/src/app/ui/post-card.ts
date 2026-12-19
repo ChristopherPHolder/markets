@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core
 import { RouterLink } from "@angular/router";
 import type { PostSummary } from "../../../shared/domain";
 import { I18n } from "../i18n/i18n";
+import { SizedPipe, SrcsetPipe } from "../core/image";
 
 /** A news post in a store's list. */
 @Component({
   selector: "app-post-card",
-  imports: [RouterLink],
+  imports: [RouterLink, SizedPipe, SrcsetPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { "[class.wide]": "wide()" },
   template: `
@@ -14,7 +15,15 @@ import { I18n } from "../i18n/i18n";
     <article>
       @if (p.image) {
         <div class="media">
-          <img [src]="p.image" alt="" width="640" height="400" loading="lazy" />
+          <img
+            [src]="p.image | sized: 960"
+            [attr.srcset]="p.image | srcset"
+            sizes="(max-width: 640px) 92vw, 640px"
+            alt=""
+            width="640"
+            height="400"
+            loading="lazy"
+          />
         </div>
       }
       <div class="body" [attr.lang]="p.language">

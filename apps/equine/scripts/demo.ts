@@ -1,23 +1,28 @@
 /**
- * Generates `migrations/0007_demo.sql`, Equine's demo data: jumping stables with their
- * horses, results, news and horses for sale; transport for sale; and the show village's
- * stands and products. The data lives in `scripts/demo/*.ts`; every seller, stand, horse
- * and person in it is fictional, and every row is flagged `demo = 1`.
+ * Generates Equine's demo data as a migration: jumping stables with their horses, results,
+ * news and horses for sale; transport for sale; and the show village's stands and products.
+ * The data lives in `scripts/demo/*.ts`; every seller, stand, horse and person in it is
+ * fictional, and every row is flagged `demo = 1`. The migration first deletes the demo rows
+ * an earlier one wrote, so a database that already ran it is brought up to date.
  *
  * Photos are freely licensed Wikimedia Commons images listed in `scripts/demo/photos.json`,
  * hotlinked and credited where they appear. Each thing gets the photos whose title and
  * notes best match its photo hint, spreading the library so the same picture repeats as
- * little as possible.
+ * little as possible. Products no photo matches get a studio shot drawn by
+ * `scripts/demo/art.ts`, and stables and stands a crest from `scripts/demo/crest.ts`;
+ * both are written to `public/images/demo/`.
  *
  *   pnpm demo-data
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Currency, toEur } from "../shared/currency.ts";
+import { productArt } from "./demo/art.ts";
+import { crest } from "./demo/crest.ts";
 import { STABLES_1 } from "./demo/stables-1.ts";
 import { STABLES_2 } from "./demo/stables-2.ts";
 import { TRANSPORT } from "./demo/transport.ts";
-import type { DemoHorse, DemoSeller, DemoStable } from "./demo/types.ts";
+import type { DemoHorse, DemoProduct, DemoSeller, DemoShop, DemoStable } from "./demo/types.ts";
 import { SHOPS } from "./demo/village.ts";
 
 interface Photo {
@@ -53,8 +58,16 @@ const words = (text: string) =>
 /** How often each photo has been used so far, to spread them out. */
 const used = new Map<string, number>();
 
-/** The best `count` photos for a hint, from the first group that has any. */
-function photos(groups: ReadonlyArray<Group>, hint: string, count: number): ReadonlyArray<Photo> {
+/**
+ * The best `count` photos for a hint, from the first group that has any. With `strict`, only
+ * photos that share a word with the hint.
+ */
+function photos(
+  groups: ReadonlyArray<Group>,
+  hint: string,
+  count: number,
+  strict = false,
+): ReadonlyArray<Photo> {
   const pool = groups.flatMap((g) => LIBRARY[g]);
   if (pool.length === 0) return [];
   const want = words(hint);
@@ -65,9 +78,14 @@ function photos(groups: ReadonlyArray<Group>, hint: string, count: number): Read
     const groupRank = groups.findIndex((g) => LIBRARY[g].includes(p));
     return hits * 10 - (used.get(p.key) ?? 0) * 6 - groupRank * 3;
   };
+  const matches = (p: Photo) => {
+    const haystack = new Set(words(`${p.title} ${p.notes}`));
+    return want.some((w) => haystack.has(w));
+  };
+  const candidates = strict ? pool.filter(matches) : pool;
   const chosen: Photo[] = [];
-  for (let i = 0; i < Math.min(count, pool.length); i++) {
-    const best = pool
+  for (let i = 0; i < Math.min(count, candidates.length); i++) {
+    const best = candidates
       .filter((p) => !chosen.includes(p))
       .reduce((a, b) => (score(b) > score(a) ? b : a));
     chosen.push(best);
@@ -77,6 +95,29 @@ function photos(groups: ReadonlyArray<Group>, hint: string, count: number): Read
 }
 
 const credit = (p: Photo) => ({ author: p.author, license: p.license, source: p.source });
+
+/* Drawn images, served as static files */
+const PUBLIC = join(import.meta.dirname, "../public");
+const DRAWN = "/images/demo";
+rmSync(join(PUBLIC, DRAWN), { recursive: true, force: true });
+mkdirSync(join(PUBLIC, DRAWN, "crests"), { recursive: true });
+mkdirSync(join(PUBLIC, DRAWN, "products"), { recursive: true });
+let drawnCount = 0;
+/** Writes an SVG under public/images/demo/ and returns its URL. */
+const drawn = (path: string, svg: string) => {
+  drawnCount++;
+  writeFileSync(join(PUBLIC, DRAWN, path), svg);
+  return `${DRAWN}/${path}`;
+};
+/** A crest for a stable, dealer or stand; private sellers show their initials. */
+const crestFor = (slug: string, name: string) => drawn(`crests/${slug}.svg`, crest(name));
+/** A product's colour, the first of its colour choices. */
+const colourOf = (p: DemoProduct) => p.options.find((o) => o.name === "colour")?.values[0];
+const productImage = (shop: DemoShop, p: DemoProduct, seed: number) =>
+  drawn(
+    `products/${shop.slug}-${p.slug}.svg`,
+    productArt({ department: p.department, name: p.name, colour: colourOf(p), seed }),
+  );
 
 /* SQL values */
 const q = (value: string | number | boolean | null | undefined): string => {
@@ -93,9 +134,25 @@ const eur = (price: number | null, currency: Currency) =>
 const insert = (table: string, columns: Readonly<Record<string, string>>) =>
   `INSERT INTO ${table} (${Object.keys(columns).join(", ")}) VALUES (${Object.values(columns).join(", ")});`;
 
+/**
+ * The migration this run writes. Once a demo migration has run in production, the next
+ * change to the demo data goes in a new one: number it after the last migration.
+ */
+const MIGRATION = "0008_demo.sql";
+
 const lines: string[] = [
   "-- Generated by scripts/demo.ts: do not edit by hand.",
   "-- Demo data: fictional jumping stables, horses, transport and village stands.",
+  "",
+  "-- Clear the demo data an earlier migration wrote.",
+  "DELETE FROM posts WHERE user_id IN (SELECT id FROM users WHERE demo = 1);",
+  "DELETE FROM horse_results WHERE horse_id IN (",
+  "  SELECT h.id FROM horses h JOIN users u ON u.id = h.user_id WHERE u.demo = 1);",
+  "DELETE FROM listings WHERE demo = 1 OR user_id IN (SELECT id FROM users WHERE demo = 1);",
+  "DELETE FROM horses WHERE user_id IN (SELECT id FROM users WHERE demo = 1);",
+  "DELETE FROM users WHERE demo = 1;",
+  "DELETE FROM products WHERE shop_id IN (SELECT id FROM shops WHERE demo = 1);",
+  "DELETE FROM shops WHERE demo = 1;",
   "",
 ];
 
@@ -117,6 +174,7 @@ function seller(s: DemoSeller): void {
       tagline: q(s.tagline),
       bio: q(s.bio),
       bio_language: q(s.language),
+      avatar: q(s.type === "private" ? null : crestFor(s.slug, s.name)),
       cover: q(cover?.large),
       cover_credit: cover ? json(credit(cover)) : "NULL",
       demo: "1",
@@ -331,6 +389,7 @@ SHOPS.forEach((shop, position) => {
       language: q(shop.language),
       country: q(shop.country),
       city: q(shop.city),
+      logo: q(crestFor(`stand-${shop.slug}`, shop.name)),
       cover: q(cover?.large),
       cover_credit: cover ? json(credit(cover)) : "NULL",
       stand: q(shop.stand),
@@ -352,7 +411,9 @@ SHOPS.forEach((shop, position) => {
   const shopId = `(SELECT id FROM shops WHERE slug = ${q(shop.slug)})`;
   shop.products.forEach((p, i) => {
     productCount++;
-    const pics = photos(["E"], `${p.photoHint} ${p.department.replaceAll("-", " ")}`, 1);
+    // A photo when the library has one of this kind of thing, otherwise a studio shot.
+    const pics = photos(["E"], `${p.photoHint} ${p.department.replaceAll("-", " ")}`, 1, true);
+    const image = pics[0]?.medium ?? productImage(shop, p, productCount);
     lines.push(
       insert("products", {
         shop_id: shopId,
@@ -363,7 +424,7 @@ SHOPS.forEach((shop, position) => {
         department: q(p.department),
         price: q(p.price),
         was_price: q(p.wasPrice),
-        images: json(pics.map((x) => x.medium)),
+        images: json([image]),
         photo_credits: json(pics.map(credit)),
         options: json(p.options),
         monogram_fee: q(p.monogramFee),
@@ -377,11 +438,11 @@ SHOPS.forEach((shop, position) => {
   lines.push("");
 });
 
-const out = join(import.meta.dirname, "../migrations/0007_demo.sql");
+const out = join(import.meta.dirname, "../migrations", MIGRATION);
 writeFileSync(out, `${lines.join("\n")}\n`);
 const library = Object.values(LIBRARY).reduce((n, g) => n + g.length, 0);
 console.log(
   `Wrote ${horseCount} horses (${resultCount} results, ${postCount} posts), ${listingCount} listings, ` +
     `${SHOPS.length} stands with ${productCount} products to ${out}, ` +
-    `using ${used.size} of ${library} photos.`,
+    `using ${used.size} of ${library} photos and ${drawnCount} drawn images.`,
 );

@@ -66,6 +66,7 @@ import { Icon } from "../ui/icon";
                 </div>
               </dl>
               <p class="vat">{{ m.bag.vatIncluded }}</p>
+              <p class="sellers">{{ m.checkout.sellers }}</p>
               <a
                 class="btn btn-dark btn-block go"
                 [class.disabled]="hasProblems()"
@@ -154,8 +155,18 @@ import { Icon } from "../ui/icon";
       font-size: 1.15rem;
     }
     .vat {
-      margin: 8px 0 18px;
+      margin: 8px 0 10px;
       font-size: var(--text-xs);
+      color: var(--muted);
+    }
+    /* Equine is the marketplace: the stands are the sellers. */
+    .sellers {
+      margin: 0 0 18px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: var(--text-xs);
+      line-height: 1.5;
       color: var(--muted);
     }
     .go {

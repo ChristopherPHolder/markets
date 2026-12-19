@@ -2,18 +2,27 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from "@an
 import { RouterLink } from "@angular/router";
 import type { ProductSummary } from "../../../shared/domain";
 import { I18n } from "../i18n/i18n";
+import { SizedPipe, SrcsetPipe } from "../core/image";
 
 /** A product from a stand in the village: photo first, then the stand, name and price. */
 @Component({
   selector: "app-product-card",
-  imports: [RouterLink],
+  imports: [RouterLink, SizedPipe, SrcsetPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = product();
     <a class="tile" [routerLink]="i18n.path('village', 'stands', p.shop.slug, p.slug)">
       <div class="media">
         @if (p.image) {
-          <img [src]="p.image" [alt]="p.name" loading="lazy" width="480" height="600" />
+          <img
+            [src]="p.image | sized"
+            [attr.srcset]="p.image | srcset"
+            sizes="(max-width: 640px) 46vw, 280px"
+            [alt]="p.name"
+            loading="lazy"
+            width="480"
+            height="600"
+          />
         }
         @if (p.wasPrice) {
           <span class="badge sale">{{ m.product.save(saving()) }}</span>

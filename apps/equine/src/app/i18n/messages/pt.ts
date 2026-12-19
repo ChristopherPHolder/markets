@@ -208,7 +208,7 @@ export const pt: Messages = {
     viewAll: "Ver tudo",
     stallions: "Garanhões",
     stallionsLead:
-      "Garanhões aprovados nos nossos centros, com sémen fresco e congelado enviado para todo o mundo.",
+      "Garanhões aprovados nas coudelarias que os anunciam, com sémen fresco e congelado enviado para todo o mundo.",
     stables: "Dos centros hípicos",
     stablesLead:
       "Coudelarias, centros de venda e centros de competição, cada um com todos os seus cavalos, à venda ou não.",
@@ -231,6 +231,10 @@ export const pt: Messages = {
       {
         title: "Centros verificados",
         text: "Coudelarias e centros hípicos podem verificar a sua identidade. Procure o selo.",
+      },
+      {
+        title: "Negoceia com o vendedor",
+        text: "O Equine é o mercado, não o vendedor. Cada cavalo, veículo e produto pertence à cavalariça, ao comerciante ou ao stand que o anuncia, e a venda é entre si e eles.",
       },
     ],
     studbooks: "Por livro genealógico",
@@ -353,7 +357,7 @@ export const pt: Messages = {
   },
   stallions: {
     title: "Garanhões",
-    lead: "Garanhões de saltos aprovados dos nossos centros. A taxa é por cobrição; sémen fresco e congelado enviado para todo o mundo.",
+    lead: "Garanhões de saltos aprovados das coudelarias no Equine. A taxa é por cobrição e paga à coudelaria; sémen fresco e congelado para todo o mundo.",
     fee: "Taxa de cobrição",
     feeOnRequest: "Taxa sob consulta",
     semen: "Sémen",
@@ -463,7 +467,7 @@ export const pt: Messages = {
   village: {
     title: "A Feira",
     kicker: "Aberta todo o ano",
-    lead: "Os stands por onde passa no concurso: seleiros, lojas de equipamento, fornecedores de rações e artistas. Compre-lhes aqui, levante no stand ou receba onde quiser.",
+    lead: "Os stands por onde passa no concurso: seleiros, lojas de equipamento, comerciantes de rações e artistas, cada um um negócio independente. Encomende-lhes aqui e levante no stand ou receba em casa.",
     stands: "Os stands",
     standsLead:
       "Cada stand é gerido pelo próprio artesão ou comerciante, com os seus próprios envios e devoluções.",
@@ -493,6 +497,7 @@ export const pt: Messages = {
     was: (price: string) => `Antes ${price}`,
     save: (percent: number) => `−${percent}%`,
     inStock: "Em stock",
+    soldBy: (name: string) => `Vendido por ${name}`,
     lowStock: (n: number) => plural("pt", n, { one: "Só resta #", other: "Só restam #" }),
     soldOut: "Esgotado",
     madeToOrder: (days: number) => `Feito por encomenda em ${days} dias úteis`,
@@ -579,6 +584,8 @@ export const pt: Messages = {
     redirectNote:
       "Normalmente terminaria o pagamento com eles; em modo de teste saltamos esse passo.",
     summary: "Resumo da encomenda",
+    sellers:
+      "Está a comprar aos stands, não ao Equine. Cada stand é o vendedor dos seus artigos: confirma a sua encomenda e trata da entrega e das devoluções.",
     place: (total: string) => `Pagar ${total}`,
     placing: "A registar a sua encomenda…",
     failed: "Algo mudou no seu cesto. Verifique-o e tente novamente.",
@@ -589,7 +596,7 @@ export const pt: Messages = {
   order: {
     title: "Obrigado!",
     number: (n: string) => `Encomenda ${n}`,
-    lead: "A sua encomenda foi registada. Cada stand prepara a sua parte e avisa-o quando estiver a caminho.",
+    lead: "A sua encomenda seguiu para os stands. Cada um é o vendedor dos seus artigos, prepara a sua parte e avisa quando estiver a caminho.",
     test: "Esta foi uma encomenda de teste: não foi cobrado nenhum pagamento e nada será enviado.",
     placed: (date: string) => `Feita a ${date}`,
     paidWith: (method: string) => `Paga com ${method}`,
@@ -616,7 +623,7 @@ export const pt: Messages = {
   },
   footer: {
     about:
-      "A Equine é o mercado mundial de cavalos de saltos: cavalos, garanhões, transporte e a feira do concurso, no seu idioma e na sua moeda.",
+      "O Equine é o mercado mundial dos saltos de obstáculos. Cavalariças, comerciantes e stands anunciam os seus cavalos, garanhões, transporte e artigos; negoceia diretamente com eles, na sua língua e na sua moeda.",
     browse: "Explorar",
     languages: "Idiomas",
     rates: (date: string) =>

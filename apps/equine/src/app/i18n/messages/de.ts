@@ -209,7 +209,7 @@ export const de: Messages = {
     viewAll: "Alle ansehen",
     stallions: "Deckhengste",
     stallionsLead:
-      "Gekörte Hengste, die auf unseren Ställen stehen, mit Frisch- und Tiefgefriersperma für den weltweiten Versand.",
+      "Gekörte Hengste auf den Stationen der Züchter, die sie hier anbieten, mit Frisch- und Tiefgefriersperma weltweit.",
     stables: "Aus den Ställen",
     stablesLead:
       "Gestüte, Verkaufs- und Turnierställe, jeder mit allen seinen Pferden, ob zu verkaufen oder nicht.",
@@ -232,6 +232,10 @@ export const de: Messages = {
       {
         title: "Verifizierte Ställe",
         text: "Gestüte und Ställe können ihre Identität bestätigen lassen. Achte auf das Abzeichen.",
+      },
+      {
+        title: "Du kaufst direkt beim Verkäufer",
+        text: "Equine ist der Marktplatz, nicht der Verkäufer. Jedes Pferd, jedes Fahrzeug und jedes Produkt gehört dem Stall, Händler oder Stand, der es anbietet, und der Kauf kommt zwischen dir und ihm zustande.",
       },
     ],
     studbooks: "Nach Zuchtverband",
@@ -354,7 +358,7 @@ export const de: Messages = {
   },
   stallions: {
     title: "Deckhengste",
-    lead: "Gekörte Springhengste aus unseren Ställen. Die Deckgebühr gilt pro Bedeckung; Frisch- und Tiefgefriersperma wird weltweit versandt.",
+    lead: "Gekörte Springvererber von den Gestüten auf Equine. Die Decktaxe gilt pro Bedeckung und geht an das Gestüt; Frisch- und Tiefgefriersperma weltweit.",
     fee: "Deckgebühr",
     feeOnRequest: "Deckgebühr auf Anfrage",
     semen: "Sperma",
@@ -465,7 +469,7 @@ export const de: Messages = {
   village: {
     title: "Das Ausstellerdorf",
     kicker: "Das ganze Jahr geöffnet",
-    lead: "Die Stände, an denen du auf dem Turnier vorbeiläufst: Sattler, Ausstatter, Futterhändler und Künstler. Kaufe hier bei ihnen ein, hol es am Stand ab oder lass es dir liefern.",
+    lead: "Die Stände, an denen du auf dem Turnier vorbeikommst: Sattler, Ausstatter, Futterhändler und Künstler, jeder ein eigenständiges Geschäft. Bestell hier bei ihnen und hol es am Stand ab oder lass es liefern.",
     stands: "Die Stände",
     standsLead:
       "Jeden Stand betreibt sein eigener Hersteller oder Händler, mit eigenem Versand und eigenen Rückgaberegeln.",
@@ -495,6 +499,7 @@ export const de: Messages = {
     was: (price: string) => `Statt ${price}`,
     save: (percent: number) => `−${percent} %`,
     inStock: "Auf Lager",
+    soldBy: (name: string) => `Verkauft von ${name}`,
     lowStock: (n: number) => `Nur noch ${n} verfügbar`,
     soldOut: "Ausverkauft",
     madeToOrder: (days: number) => `Wird auf Bestellung in ${days} Werktagen gefertigt`,
@@ -582,6 +587,8 @@ export const de: Messages = {
     redirectNote:
       "Normalerweise schließt du die Zahlung bei ihnen ab; im Testmodus überspringen wir das.",
     summary: "Bestellübersicht",
+    sellers:
+      "Du kaufst bei den Ständen, nicht bei Equine. Jeder Stand ist Verkäufer seiner Artikel: Er bestätigt deine Bestellung und kümmert sich selbst um Lieferung und Rückgabe.",
     place: (total: string) => `${total} bezahlen`,
     placing: "Deine Bestellung wird aufgegeben…",
     failed: "In deinem Warenkorb hat sich etwas geändert. Prüfe ihn und versuche es erneut.",
@@ -592,7 +599,7 @@ export const de: Messages = {
   order: {
     title: "Vielen Dank!",
     number: (n: string) => `Bestellung ${n}`,
-    lead: "Deine Bestellung ist aufgegeben. Jeder Stand bereitet seinen Teil vor und sagt dir Bescheid, sobald er unterwegs ist.",
+    lead: "Deine Bestellung ist bei den Ständen. Jeder Stand ist Verkäufer seiner Artikel, bereitet seinen Teil vor und meldet sich, wenn er unterwegs ist.",
     test: "Das war eine Testbestellung: Es wurde nichts abgebucht und es wird nichts verschickt.",
     placed: (date: string) => `Aufgegeben am ${date}`,
     paidWith: (method: string) => `Bezahlt mit ${method}`,
@@ -619,7 +626,7 @@ export const de: Messages = {
   },
   footer: {
     about:
-      "Equine ist der weltweite Markt für Springpferde: Pferde, Hengste, Transport und das Ausstellerdorf, in deiner Sprache und deiner Währung.",
+      "Equine ist der weltweite Marktplatz für den Springsport. Ställe, Händler und Stände bieten ihre Pferde, Hengste, Transporter und Waren an; du handelst direkt mit ihnen, in deiner Sprache und Währung.",
     browse: "Entdecken",
     languages: "Sprachen",
     rates: (date: string) =>

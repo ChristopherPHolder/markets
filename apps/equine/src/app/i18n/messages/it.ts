@@ -209,7 +209,7 @@ export const it: Messages = {
     viewAll: "Vedi tutti",
     stallions: "Stalloni da monta",
     stallionsLead:
-      "Stalloni approvati nelle nostre scuderie, con seme fresco e congelato spedito in tutto il mondo.",
+      "Stalloni approvati presso gli allevamenti che li presentano, con seme fresco e congelato spedito in tutto il mondo.",
     stables: "Dalle scuderie",
     stablesLead:
       "Allevamenti, scuderie commerciali e scuderie agonistiche, ognuna con tutti i suoi cavalli, in vendita o no.",
@@ -232,6 +232,10 @@ export const it: Messages = {
       {
         title: "Scuderie verificate",
         text: "Allevamenti e scuderie possono verificare la propria identità. Cerca il badge.",
+      },
+      {
+        title: "Tratti con il venditore",
+        text: "Equine è il mercato, non il venditore. Ogni cavallo, veicolo e prodotto appartiene alla scuderia, al commerciante o allo stand che lo propone, e la vendita è tra te e loro.",
       },
     ],
     studbooks: "Per libro genealogico",
@@ -354,7 +358,7 @@ export const it: Messages = {
   },
   stallions: {
     title: "Stalloni da monta",
-    lead: "Stalloni da salto approvati delle nostre scuderie. Prezzi per monta; seme fresco e congelato spedito in tutto il mondo.",
+    lead: "Stalloni da salto approvati dagli allevamenti su Equine. La tariffa è per monta e si paga all'allevamento; seme fresco e congelato in tutto il mondo.",
     fee: "Prezzo di monta",
     feeOnRequest: "Prezzo su richiesta",
     semen: "Seme",
@@ -465,7 +469,7 @@ export const it: Messages = {
   village: {
     title: "Il Villaggio",
     kicker: "Aperto tutto l'anno",
-    lead: "Gli stand che vedi al concorso: sellai, negozi di abbigliamento, commercianti di mangimi e artisti. Compra da loro qui, ritira allo stand o fattelo consegnare.",
+    lead: "Gli stand che incontri al concorso: sellai, negozi di equitazione, commercianti di mangimi e artisti, ognuno un'attività indipendente. Ordina da loro qui, poi ritira allo stand o fatti consegnare.",
     stands: "Gli stand",
     standsLead:
       "Ogni stand è gestito dal suo artigiano o commerciante, con le proprie condizioni di consegna e reso.",
@@ -495,6 +499,7 @@ export const it: Messages = {
     was: (price: string) => `Prima ${price}`,
     save: (percent: number) => `−${percent}%`,
     inStock: "Disponibile",
+    soldBy: (name: string) => `Venduto da ${name}`,
     lowStock: (n: number) => `Ne restano solo ${n}`,
     soldOut: "Esaurito",
     madeToOrder: (days: number) => `Su ordinazione in ${days} giorni lavorativi`,
@@ -583,6 +588,8 @@ export const it: Messages = {
     redirectNote:
       "Di solito completeresti il pagamento sul loro sito; in modalità test saltiamo questo passaggio.",
     summary: "Riepilogo dell'ordine",
+    sellers:
+      "Acquisti dagli stand, non da Equine. Ogni stand è il venditore dei suoi articoli: conferma il tuo ordine e gestisce da sé consegna e resi.",
     place: (total: string) => `Paga ${total}`,
     placing: "Invio dell'ordine…",
     failed: "Qualcosa nel carrello è cambiato. Controllalo e riprova.",
@@ -593,7 +600,7 @@ export const it: Messages = {
   order: {
     title: "Grazie!",
     number: (n: string) => `Ordine ${n}`,
-    lead: "Il tuo ordine è stato effettuato. Ogni stand prepara la sua parte e ti avvisa quando è in viaggio.",
+    lead: "Il tuo ordine è arrivato agli stand. Ognuno è il venditore dei suoi articoli, prepara la sua parte e ti avvisa quando è in viaggio.",
     test: "Questo era un ordine di prova: nessun pagamento è stato addebitato e non verrà spedito nulla.",
     placed: (date: string) => `Effettuato il ${date}`,
     paidWith: (method: string) => `Pagato con ${method}`,
@@ -620,7 +627,7 @@ export const it: Messages = {
   },
   footer: {
     about:
-      "Equine è il mercato mondiale dei cavalli da salto ostacoli: cavalli, stalloni, trasporto e villaggio del concorso, nella tua lingua e nella tua valuta.",
+      "Equine è il mercato mondiale del salto ostacoli. Scuderie, commercianti e stand presentano cavalli, stalloni, trasporti e articoli; tratti direttamente con loro, nella tua lingua e nella tua valuta.",
     browse: "Esplora",
     languages: "Lingue",
     rates: (date: string) =>

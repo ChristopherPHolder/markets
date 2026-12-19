@@ -4,18 +4,27 @@ import type { ShopCard as Shop } from "../../../shared/domain";
 import { flag, I18n } from "../i18n/i18n";
 import { Icon } from "./icon";
 import { SellerLogo } from "./seller-logo";
+import { SizedPipe, SrcsetPipe } from "../core/image";
 
 /** A stand in the village: a peek at its products, its sign, and where to find it. */
 @Component({
   selector: "app-shop-card",
-  imports: [RouterLink, Icon, SellerLogo],
+  imports: [RouterLink, Icon, SellerLogo, SizedPipe, SrcsetPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let s = shop();
     <a class="card" [routerLink]="i18n.path('village', 'stands', s.slug)">
       <div class="peek" [class.single]="s.previews.length < 3">
         @for (src of s.previews.slice(0, 3); track src) {
-          <img [src]="src" alt="" loading="lazy" width="400" height="400" />
+          <img
+            [src]="src | sized"
+            [attr.srcset]="src | srcset"
+            sizes="(max-width: 640px) 92vw, 340px"
+            alt=""
+            loading="lazy"
+            width="400"
+            height="400"
+          />
         } @empty {
           <span class="blank"></span>
         }

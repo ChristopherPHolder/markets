@@ -222,7 +222,7 @@ export const pl: Messages = {
     viewAll: "Zobacz wszystkie",
     stallions: "Ogiery kryjące",
     stallionsLead:
-      "Uznane ogiery stojące w naszych stajniach; nasienie świeże i mrożone wysyłamy na cały świat.",
+      "Licencjonowane ogiery w stadninach, które je tu prezentują, z nasieniem świeżym i mrożonym wysyłanym na cały świat.",
     stables: "Ze stajni",
     stablesLead:
       "Stadniny, stajnie sprzedażowe i sportowe, każda ze wszystkimi swoimi końmi, na sprzedaż i nie tylko.",
@@ -245,6 +245,10 @@ export const pl: Messages = {
       {
         title: "Zweryfikowane stajnie",
         text: "Stadniny i stajnie mogą potwierdzić swoją tożsamość. Szukaj tej odznaki.",
+      },
+      {
+        title: "Kupujesz bezpośrednio od sprzedawcy",
+        text: "Equine to platforma, a nie sprzedawca. Każdy koń, pojazd i produkt należy do stajni, handlarza lub stoiska, które go wystawia, a umowę zawierasz bezpośrednio z nimi.",
       },
     ],
     studbooks: "Według księgi stadnej",
@@ -380,7 +384,7 @@ export const pl: Messages = {
   },
   stallions: {
     title: "Ogiery kryjące",
-    lead: "Uznane ogiery skokowe z naszych stajni. Opłata za krycie dotyczy jednego krycia; nasienie świeże i mrożone wysyłamy na cały świat.",
+    lead: "Licencjonowane ogiery skokowe ze stadnin na Equine. Opłata za krycie trafia do stadniny; nasienie świeże i mrożone wysyłane na cały świat.",
     fee: "Opłata za krycie",
     feeOnRequest: "Opłata na zapytanie",
     semen: "Nasienie",
@@ -505,7 +509,7 @@ export const pl: Messages = {
   village: {
     title: "Miasteczko wystawców",
     kicker: "Otwarte przez cały rok",
-    lead: "Stoiska, obok których przechodzisz na zawodach: siodlarze, sklepy jeździeckie, dostawcy pasz i artyści. Kup u nich tutaj, odbierz na stoisku albo zamów dostawę.",
+    lead: "Stoiska, które mijasz na zawodach: rymarze, sklepy jeździeckie, sprzedawcy pasz i artyści, każde jako niezależna firma. Zamów u nich tutaj, a potem odbierz na stoisku lub zamów dostawę.",
     stands: "Stoiska",
     standsLead:
       "Każde stoisko prowadzi sam producent lub sprzedawca, na własnych zasadach dostawy i zwrotów.",
@@ -542,6 +546,7 @@ export const pl: Messages = {
     was: (price: string) => `Wcześniej ${price}`,
     save: (percent: number) => `−${percent}%`,
     inStock: "Dostępny",
+    soldBy: (name: string) => `Sprzedawca: ${name}`,
     lowStock: (n: number) => `Zostało tylko ${n} szt.`,
     soldOut: "Wyprzedany",
     madeToOrder: (days: number) => `Na zamówienie, wykonanie w ciągu ${days} dni roboczych`,
@@ -640,6 +645,8 @@ export const pl: Messages = {
     testCard: "Karta testowa",
     redirectNote: "Zwykle płatność kończy się na ich stronie; w trybie testowym pomijamy ten krok.",
     summary: "Podsumowanie zamówienia",
+    sellers:
+      "Kupujesz od stoisk, nie od Equine. Każde stoisko jest sprzedawcą swoich produktów: potwierdza zamówienie i samo zajmuje się dostawą i zwrotami.",
     place: (total: string) => `Zapłać ${total}`,
     placing: "Składamy zamówienie…",
     failed: "Coś w Twoim koszyku się zmieniło. Sprawdź go i spróbuj ponownie.",
@@ -650,7 +657,7 @@ export const pl: Messages = {
   order: {
     title: "Dziękujemy!",
     number: (n: string) => `Zamówienie ${n}`,
-    lead: "Zamówienie zostało złożone. Każde stoisko przygotuje swoją część i da znać, gdy będzie w drodze.",
+    lead: "Twoje zamówienie trafiło do stoisk. Każde jest sprzedawcą swoich produktów, przygotowuje swoją część i da znać, gdy będzie w drodze.",
     test: "To było zamówienie testowe: nie pobrano płatności i nic nie zostanie wysłane.",
     placed: (date: string) => `Złożone ${date}`,
     paidWith: (method: string) => `Zapłacono: ${method}`,
@@ -677,7 +684,7 @@ export const pl: Messages = {
   },
   footer: {
     about:
-      "Equine to światowy rynek koni skokowych: konie, ogiery, transport i miasteczko wystawców, w Twoim języku i Twojej walucie.",
+      "Equine to światowa platforma skoków przez przeszkody. Stajnie, handlarze i stoiska wystawiają konie, ogiery, transport i produkty; handlujesz bezpośrednio z nimi, w swoim języku i walucie.",
     browse: "Przeglądaj",
     languages: "Języki",
     rates: (date: string) =>

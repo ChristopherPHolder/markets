@@ -43,7 +43,7 @@ import { ProductCard } from "../../ui/product-card";
 
         <div class="layout">
           <div class="media">
-            <app-gallery [images]="p.images" [alt]="p.name" />
+            <app-gallery [images]="p.images" [alt]="p.name" ratio="4 / 5" />
             @if (p.photoCredits.length) {
               <p class="credits">
                 {{ m.listing.photoCredits }}:
@@ -57,7 +57,7 @@ import { ProductCard } from "../../ui/product-card";
 
           <div class="buy">
             <a class="stand" [routerLink]="i18n.path('village', 'stands', p.shop.slug)">
-              <app-icon name="tent" [size]="14" /> {{ p.shop.name }} ·
+              <app-icon name="tent" [size]="14" /> {{ m.product.soldBy(p.shop.name) }} ·
               {{ m.village.stand(p.shop.stand) }}
             </a>
             <h1 [attr.lang]="p.language">{{ p.name }}</h1>
@@ -252,7 +252,7 @@ import { ProductCard } from "../../ui/product-card";
     }
     .layout {
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: clamp(28px, 5vw, 72px);
       align-items: start;
     }

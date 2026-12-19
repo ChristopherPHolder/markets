@@ -208,7 +208,7 @@ export const sv: Messages = {
     viewAll: "Visa alla",
     stallions: "Avelshingstar",
     stallionsLead:
-      "Godkända hingstar som står i våra stall, med färsk och fryst sperma som skickas över hela världen.",
+      "Godkända hingstar på stuterierna som visar dem här, med färsk och fryst sperma till hela världen.",
     stables: "Från stallen",
     stablesLead:
       "Stuterier, försäljningsstall och tävlingsstall, alla med samtliga sina hästar, till salu eller inte.",
@@ -231,6 +231,10 @@ export const sv: Messages = {
       {
         title: "Verifierade stall",
         text: "Stuterier och stall kan verifiera vilka de är. Håll utkik efter märket.",
+      },
+      {
+        title: "Du handlar direkt med säljaren",
+        text: "Equine är marknadsplatsen, inte säljaren. Varje häst, fordon och produkt tillhör stallet, handlaren eller ståndet som annonserar den, och affären görs mellan dig och dem.",
       },
     ],
     studbooks: "Efter stambok",
@@ -353,7 +357,7 @@ export const sv: Messages = {
   },
   stallions: {
     title: "Avelshingstar",
-    lead: "Godkända hopphingstar från våra stall. Avgiften gäller per betäckning; färsk och fryst sperma skickas över hela världen.",
+    lead: "Godkända hopphingstar från stuterierna på Equine. Språngavgiften gäller per betäckning och betalas till stuteriet; färsk och fryst sperma till hela världen.",
     fee: "Betäckningsavgift",
     feeOnRequest: "Avgift på begäran",
     semen: "Sperma",
@@ -463,7 +467,7 @@ export const sv: Messages = {
   village: {
     title: "Utställarbyn",
     kicker: "Öppet året runt",
-    lead: "Montrarna du går förbi på tävlingen: sadelmakare, ridsportbutiker, foderhandlare och konstnärer. Handla av dem här och hämta i montern eller få det levererat.",
+    lead: "Stånden du går förbi på tävlingen: sadelmakare, ryttarbutiker, foderhandlare och konstnärer, var och en ett eget företag. Beställ från dem här och hämta i ståndet eller få det levererat.",
     stands: "Montrarna",
     standsLead:
       "Varje monter drivs av sin egen tillverkare eller handlare, med egna villkor för leverans och retur.",
@@ -493,6 +497,7 @@ export const sv: Messages = {
     was: (price: string) => `Förut ${price}`,
     save: (percent: number) => `−${percent}%`,
     inStock: "I lager",
+    soldBy: (name: string) => `Säljs av ${name}`,
     lowStock: (n: number) => `Bara ${n} kvar`,
     soldOut: "Slutsåld",
     madeToOrder: (days: number) => `Tillverkas på beställning inom ${days} arbetsdagar`,
@@ -577,6 +582,8 @@ export const sv: Messages = {
     testCard: "Testkort",
     redirectNote: "Normalt slutför du betalningen hos dem; i testläge hoppar vi över det steget.",
     summary: "Ordersammanfattning",
+    sellers:
+      "Du köper från stånden, inte från Equine. Varje stånd är säljare av sina varor: det bekräftar din beställning och sköter själv leverans och returer.",
     place: (total: string) => `Betala ${total}`,
     placing: "Lägger din beställning…",
     failed: "Något i din varukorg har ändrats. Kontrollera den och försök igen.",
@@ -587,7 +594,7 @@ export const sv: Messages = {
   order: {
     title: "Tack!",
     number: (n: string) => `Order ${n}`,
-    lead: "Din beställning är lagd. Varje monter förbereder sin del och meddelar dig när den är på väg.",
+    lead: "Din beställning har gått till stånden. Varje stånd är säljare av sina varor, gör i ordning sin del och hör av sig när den är på väg.",
     test: "Det här var en testbeställning: ingen betalning drogs och inget kommer att skickas.",
     placed: (date: string) => `Lagd ${date}`,
     paidWith: (method: string) => `Betald med ${method}`,
@@ -614,7 +621,7 @@ export const sv: Messages = {
   },
   footer: {
     about:
-      "Equine är den globala marknaden för hopphästar: hästar, hingstar, transport och utställarbyn, på ditt språk och i din valuta.",
+      "Equine är den globala marknadsplatsen för hoppsport. Stall, handlare och stånd annonserar hästar, hingstar, transport och varor; du handlar direkt med dem, på ditt språk och i din valuta.",
     browse: "Utforska",
     languages: "Språk",
     rates: (date: string) =>
