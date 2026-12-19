@@ -124,7 +124,7 @@ const SELLER_COLUMNS = `u.id, u.slug, u.name, u.seller_type AS type, u.country, 
     AND o.sale_status != 'sold') AS listing_count`;
 
 const STORE_COLUMNS = `${SELLER_COLUMNS}, u.tagline, u.bio_language, u.cover, u.region, u.demo,
-  (SELECT COUNT(*) FROM horses h WHERE h.user_id = u.id) AS horse_count`;
+  (SELECT COUNT(*) FROM horses h WHERE h.user_id = u.id AND h.status = 'published') AS horse_count`;
 
 /** Stallions first, then broodmares, sport horses, young horses and retired ones. */
 const ROLE_ORDER = `CASE h.role WHEN 'stallion' THEN 0 WHEN 'broodmare' THEN 1 WHEN 'sport' THEN 2
@@ -249,8 +249,9 @@ const make = Effect.gen(function* () {
     const rows = yield* sql<StoreRow>`
       SELECT ${sql.literal(STORE_COLUMNS)}, u.bio, u.cover_credit, u.city, u.founded, u.website,
         (SELECT COUNT(*) FROM horse_results r JOIN horses h ON h.id = r.horse_id
-          WHERE h.user_id = u.id) AS result_count,
-        (SELECT COUNT(*) FROM posts p WHERE p.user_id = u.id) AS post_count
+          WHERE h.user_id = u.id AND h.status = 'published') AS result_count,
+        (SELECT COUNT(*) FROM posts p WHERE p.user_id = u.id AND p.status = 'published')
+          AS post_count
       FROM users u WHERE u.slug = ${slug}`;
     return Option.fromNullishOr(rows[0]).pipe(Option.map(storeOf));
   });
@@ -265,7 +266,7 @@ const make = Effect.gen(function* () {
       LEFT JOIN listings o ON o.id = (
         SELECT x.id FROM listings x WHERE x.horse_id = h.id AND x.status = 'published'
           AND x.sale_status != 'sold' ORDER BY x.created_at DESC LIMIT 1)
-    WHERE h.user_id = ${userId}
+    WHERE h.user_id = ${userId} AND h.status = 'published'
       ${horseSlug === undefined ? sql.literal("") : sql`AND h.slug = ${horseSlug}`}
     ORDER BY ${sql.literal(ROLE_ORDER)}, h.position, h.name`;
 
@@ -301,14 +302,14 @@ const make = Effect.gen(function* () {
       SELECT r.date, r.event, r.country, r.discipline, r.class AS class_name, r.placing, r.score,
         h.slug AS horse_slug, h.name AS horse_name
       FROM horse_results r JOIN horses h ON h.id = r.horse_id
-      WHERE h.user_id = ${userId}
+      WHERE h.user_id = ${userId} AND h.status = 'published'
       ORDER BY r.date DESC, r.id DESC`;
   });
 
   const postRows = (userId: string, postSlug?: string) => sql<PostRow>`
     SELECT p.*, h.slug AS horse_slug, h.name AS horse_name
-    FROM posts p LEFT JOIN horses h ON h.id = p.horse_id
-    WHERE p.user_id = ${userId}
+    FROM posts p LEFT JOIN horses h ON h.id = p.horse_id AND h.status = 'published'
+    WHERE p.user_id = ${userId} AND p.status = 'published'
       ${postSlug === undefined ? sql.literal("") : sql`AND p.slug = ${postSlug}`}
     ORDER BY p.published_at DESC, p.id DESC`;
 
@@ -344,7 +345,7 @@ const make = Effect.gen(function* () {
         u.slug AS stable_slug, u.name AS stable_name, u.country AS stable_country,
         u.avatar AS stable_avatar
       FROM horses h JOIN users u ON u.id = h.user_id
-      WHERE h.role = 'stallion'
+      WHERE h.role = 'stallion' AND h.status = 'published'
       ORDER BY h.level_cm IS NULL, h.level_cm DESC, h.name`;
     return rows.map((row): Stallion => ({
       ...toHorseSummary(row),

@@ -45,7 +45,20 @@ Every seller has a store at `/{lang}/stables/{slug}`, and `/{lang}/stables` list
 
 The Horses, Results and News tabs show only when they have something in them. The tables are `horses`, `horse_results` and `posts` (`migrations/0003_stores.sql`); the API is under `/api/sellers` (`shared/api.ts`, `worker/repos/sellers.ts`). Store pages read the store once in the layout and share it with the tabs through `StoreContext` (the router's `paramsInheritanceStrategy: "always"` gives every tab the store's slug).
 
-Sellers can't edit their store yet: that comes with accounts.
+Sellers edit their own store from their account (below).
+
+## Accounts and selling
+
+Anyone can sign up with an email and a password (`/{lang}/sign-in`). Equine sells nothing itself: whoever signs up is a seller, and every sale is between the buyer and them. From the dashboard at `/{lang}/account` a seller can:
+
+- **Sell** a jumper or a horse vehicle through a guided form, step by step, and keep it as a draft until it is ready.
+- **Run their stable:** edit the store, add horses with their roles and results, and write news posts.
+- **Open a stand in the village:** stand details, delivery terms, and products with options, stock or making time, price and was-price, and a monogram fee.
+- Publish, unpublish, mark sold, edit and delete everything they own. Drafts are only ever shown to their owner.
+
+Passwords are hashed with PBKDF2 (`@markets/platform/crypto`). A session is a random token in an `eq_session` cookie (HttpOnly, Secure, SameSite=Lax, 30 days); the database keeps only its SHA-256. Mutating API requests must come from the site's own origin, every edit and delete is scoped to its owner, and after five failed sign-ins an email is locked out for 15 minutes. Sellers who sign up have `demo = 0`, so their listings sit alongside the demo data and survive its removal.
+
+Photos are resized in the browser (at most 1600 px, JPEG, under about 400 KB each, 12 per item) and stored in D1 in the `uploads` table, since there is no R2 bucket; `/api/uploads/:id` serves them with a year-long immutable cache. The tables and columns are in `migrations/0009_accounts.sql`; the API is `AuthApi` and `AccountApi` in `shared/api.ts`, with `worker/account.ts` and `worker/repos/accounts.ts`.
 
 ## The Village
 

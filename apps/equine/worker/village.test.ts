@@ -28,7 +28,8 @@ const post = (path: string, body: unknown) =>
   handleApi(
     new Request(`https://example.com/api${path}`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      // Browsers send the page's origin with every POST; the API refuses one without it.
+      headers: { "content-type": "application/json", origin: "https://example.com" },
       body: JSON.stringify(body),
     }),
     env,

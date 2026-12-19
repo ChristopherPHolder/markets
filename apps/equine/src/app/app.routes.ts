@@ -1,5 +1,6 @@
 import type { Routes, UrlMatcher } from "@angular/router";
 import { isCategory } from "../../shared/vocabulary";
+import { authGuard } from "./core/auth-guard";
 
 /** `/de/horses`, `/de/tack`...: a category's search page. */
 const categoryPage: UrlMatcher = (segments) => {
@@ -86,6 +87,55 @@ export const routes: Routes = [
       {
         path: "village/stands/:slug/:product",
         loadComponent: () => import("./pages/village/product").then((m) => m.ProductPage),
+      },
+      {
+        path: "sign-in",
+        loadComponent: () => import("./pages/account/sign-in").then((m) => m.SignIn),
+      },
+      {
+        path: "account",
+        canActivate: [authGuard],
+        children: [
+          {
+            path: "",
+            loadComponent: () =>
+              import("./pages/account/dashboard").then((m) => m.AccountDashboard),
+          },
+          {
+            path: "sell",
+            loadComponent: () => import("./pages/account/sell").then((m) => m.Sell),
+          },
+          {
+            // `horse` or `vehicle`.
+            path: "sell/:kind",
+            loadComponent: () => import("./pages/account/listing-form").then((m) => m.ListingForm),
+          },
+          {
+            path: "listings/:id",
+            loadComponent: () => import("./pages/account/listing-form").then((m) => m.ListingForm),
+          },
+          {
+            path: "stable",
+            loadComponent: () => import("./pages/account/stable-form").then((m) => m.StableForm),
+          },
+          {
+            // `new`, or the horse's id.
+            path: "horses/:id",
+            loadComponent: () => import("./pages/account/horse-form").then((m) => m.HorseForm),
+          },
+          {
+            path: "posts/:id",
+            loadComponent: () => import("./pages/account/post-form").then((m) => m.PostForm),
+          },
+          {
+            path: "stand",
+            loadComponent: () => import("./pages/account/stand-form").then((m) => m.StandForm),
+          },
+          {
+            path: "products/:id",
+            loadComponent: () => import("./pages/account/product-form").then((m) => m.ProductForm),
+          },
+        ],
       },
       { path: "bag", loadComponent: () => import("./pages/bag").then((m) => m.BagPage) },
       {

@@ -5,6 +5,7 @@ import { filter, map } from "rxjs";
 import { CURRENCIES, type Currency } from "../../../shared/currency";
 import { LOCALE_NAMES, LOCALES, switchLocale } from "../../../shared/locales";
 import { HEIGHT_UNITS, type HeightUnit } from "../../../shared/units";
+import { Auth } from "../core/auth";
 import { Bag } from "../core/bag";
 import { I18n } from "../i18n/i18n";
 import { Icon } from "../ui/icon";
@@ -43,16 +44,23 @@ import { HeaderTheme } from "./header-theme";
           }}</a>
           <a [routerLink]="i18n.path('stables')" routerLinkActive="active">{{ m.nav.sellers }}</a>
           <a [routerLink]="i18n.path('village')" routerLinkActive="active">{{ m.village.title }}</a>
+          <!-- On phones "Sell" joins the menu row; wider screens have it as a button. -->
+          <a class="sell-link" [routerLink]="sellPath" routerLinkActive="active">{{
+            m.account.nav.sell
+          }}</a>
         </nav>
 
         <div class="tools">
+          <a class="sell" [routerLink]="sellPath">
+            <app-icon name="plus" [size]="15" /> {{ m.account.nav.sell }}
+          </a>
           <details class="menu">
             <summary [attr.aria-label]="m.nav.language + ', ' + m.nav.display">
               <app-icon name="globe" [size]="16" />
               <span class="current">
                 {{ i18n.locale.toUpperCase() }}
                 <span class="sep" aria-hidden="true"></span>
-                {{ prefs().currency }}
+                <span class="currency">{{ prefs().currency }}</span>
               </span>
             </summary>
             <div class="panel">
@@ -106,6 +114,29 @@ import { HeaderTheme } from "./header-theme";
               <span class="count" aria-hidden="true">{{ bagCount() }}</span>
             }
           </a>
+          @if (user(); as u) {
+            <a
+              class="round me"
+              [routerLink]="i18n.path('account')"
+              [attr.aria-label]="m.account.nav.account + ': ' + u.name"
+              [title]="u.name"
+            >
+              @if (u.avatar) {
+                <img [src]="u.avatar" alt="" />
+              } @else {
+                <span aria-hidden="true">{{ initial(u.name) }}</span>
+              }
+            </a>
+          } @else {
+            <a
+              class="round"
+              [routerLink]="i18n.path('sign-in')"
+              [attr.aria-label]="m.account.nav.signIn"
+              [title]="m.account.nav.signIn"
+            >
+              <app-icon name="user" [size]="18" />
+            </a>
+          }
         </div>
       </div>
     </header>
@@ -238,6 +269,72 @@ import { HeaderTheme } from "./header-theme";
     .menu {
       position: relative;
     }
+    .sell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.2s;
+    }
+    .sell:hover {
+      background: #8c6230;
+    }
+    .categories .sell-link {
+      display: none;
+    }
+    @media (max-width: 1023px) {
+      .sell {
+        display: none;
+      }
+      /* First in the row, so it is in view on a phone without scrolling. */
+      .categories .sell-link {
+        display: inline-block;
+        order: -1;
+        font-weight: 600;
+        opacity: 1;
+      }
+    }
+    /* Narrow phones: the currency moves into the menu, to leave room for the account. */
+    @media (max-width: 420px) {
+      .currency,
+      .sep {
+        display: none;
+      }
+      summary {
+        padding: 0 12px;
+      }
+    }
+    .round {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+      border-radius: 50%;
+      transition: background-color 0.2s;
+    }
+    .round:hover {
+      background: color-mix(in srgb, currentColor 9%, transparent);
+    }
+    .round.me {
+      border: 0;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 600;
+    }
+    .round.me img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
     .bag {
       position: relative;
       display: grid;
@@ -361,6 +458,8 @@ export class Header {
   protected readonly m = this.i18n.m;
   protected readonly prefs = this.i18n.preferences;
   protected readonly bagCount = inject(Bag).count;
+  protected readonly user = inject(Auth).user;
+  protected readonly sellPath = this.i18n.path("account", "sell");
   protected readonly currencies = CURRENCIES;
   protected readonly heightUnits = HEIGHT_UNITS;
 
@@ -384,6 +483,10 @@ export class Header {
       href: switchLocale(this.url(), code),
     })),
   );
+
+  protected initial(name: string): string {
+    return (name.trim()[0] ?? "?").toUpperCase();
+  }
 
   protected setCurrency(event: Event): void {
     this.i18n.setPreferences({ currency: (event.target as HTMLSelectElement).value as Currency });
