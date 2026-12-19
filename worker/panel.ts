@@ -83,6 +83,11 @@ export const PanelLive = HttpApiBuilder.group(MarketsApi, "panel", (handlers) =>
       .handle("upload", ({ payload }) =>
         Effect.gen(function* () {
           const user = yield* CurrentUser;
+          if (!bucket) {
+            return yield* Effect.fail(
+              new InvalidInput({ message: "La subida de fotos aún no está disponible." }),
+            );
+          }
           if (payload.byteLength === 0 || payload.byteLength > MAX_IMAGE_BYTES) {
             return yield* Effect.fail(
               new InvalidInput({ message: "La foto debe pesar menos de 5 MB." }),

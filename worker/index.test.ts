@@ -1,15 +1,16 @@
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { handleApi } from "./api";
+import type { MediaEnv } from "./media";
 import { createTestDb } from "./test/d1";
 import { FIXTURES } from "./test/fixtures";
 
-let env: Env;
+let env: Env & Required<MediaEnv>;
 let dispose: () => Promise<void>;
 
 beforeAll(async () => {
   // Only the schema migration: the data import is exercised separately.
   const db = await createTestDb({ migrations: (f) => !f.startsWith("0002_"), fixtures: FIXTURES });
-  env = { DB: db.db, MEDIA: db.media } as Env;
+  env = { DB: db.db, MEDIA: db.media } as unknown as Env & Required<MediaEnv>;
   dispose = db.dispose;
 });
 afterAll(() => dispose());

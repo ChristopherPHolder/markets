@@ -7,7 +7,7 @@ import { AuthenticationLive, AuthLive } from "./auth/live";
 import { DatabaseLive } from "./db";
 import { contactEmail, listingMessageEmail } from "./emails";
 import { Mailer, type MailEnv, requestOrigin } from "./mailer";
-import { Media } from "./media";
+import { Media, type MediaEnv } from "./media";
 import { PanelLive } from "./panel";
 import { SellerListingsRepo } from "./repos/seller-listings";
 import { AccountsRepo } from "./repos/accounts";
@@ -165,7 +165,7 @@ const makeHandler = (env: Env) =>
       Layer.provide(ReposLive),
       Layer.provide([
         DatabaseLive(env.DB),
-        Media.layer(env.MEDIA),
+        Media.layer((env as Env & MediaEnv).MEDIA),
         Mailer.layer(env as Env & MailEnv),
       ]),
       Layer.provide(HttpServer.layerServices),

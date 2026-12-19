@@ -1,8 +1,16 @@
 import { Context, Effect, Layer } from "effect";
 
-/** The R2 bucket for uploaded photos. */
-export class Media extends Context.Service<Media, R2Bucket>()("Media") {
-  static readonly layer = (bucket: R2Bucket) => Layer.succeed(this, bucket);
+/** Optional photo storage binding (`r2_buckets` in `wrangler.jsonc`). */
+export interface MediaEnv {
+  readonly MEDIA?: R2Bucket;
+}
+
+/**
+ * The R2 bucket for uploaded photos, or `undefined` when the binding isn't configured
+ * (uploads are then refused and there is nothing to serve or delete).
+ */
+export class Media extends Context.Service<Media, R2Bucket | undefined>()("Media") {
+  static readonly layer = (bucket: R2Bucket | undefined) => Layer.succeed(this, bucket);
 }
 
 const SIGNATURES: ReadonlyArray<{
@@ -52,13 +60,16 @@ export const deleteOwnUploads = Effect.fn("deleteOwnUploads")(function* (
   const keys = urls
     .filter((url) => url.startsWith(MEDIA_PATH + userPrefix(userId)))
     .map((url) => url.slice(MEDIA_PATH.length));
-  if (keys.length) yield* Effect.promise(() => bucket.delete(keys));
+  if (bucket && keys.length) yield* Effect.promise(() => bucket.delete(keys));
 });
 
 /** Serve `/media/<key>` from R2. Keys are random, so responses can be cached forever. */
-export async function handleMedia(request: Request, bucket: R2Bucket): Promise<Response> {
+export async function handleMedia(
+  request: Request,
+  bucket: R2Bucket | undefined,
+): Promise<Response> {
   const key = decodeURIComponent(new URL(request.url).pathname.slice(MEDIA_PATH.length));
-  if (!key || key.includes("..")) return new Response("Not found", { status: 404 });
+  if (!bucket || !key || key.includes("..")) return new Response("Not found", { status: 404 });
   const object = await bucket.get(key);
   if (!object) return new Response("Not found", { status: 404 });
   const headers = new Headers();
