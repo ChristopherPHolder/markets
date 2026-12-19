@@ -75,14 +75,19 @@ interface ProductRow {
 /** Products per page on the village's shop. */
 const PER_PAGE = 24;
 
+/** Drafts (a stand not yet opened, a product not yet published) stay off the village. */
+const LIVE_SHOP = "s.status = 'published'";
+const LIVE_PRODUCT = "p.status = 'published' AND s.status = 'published'";
+
 const SHOP_COLUMNS = `s.*,
-  (SELECT COUNT(*) FROM products p WHERE p.shop_id = s.id) AS product_count,
+  (SELECT COUNT(*) FROM products p WHERE p.shop_id = s.id AND p.status = 'published')
+    AS product_count,
   (SELECT json_group_array(department) FROM (
-    SELECT department FROM products p WHERE p.shop_id = s.id
+    SELECT department FROM products p WHERE p.shop_id = s.id AND p.status = 'published'
     GROUP BY department ORDER BY COUNT(*) DESC, MIN(position))) AS departments,
   (SELECT json_group_array(image) FROM (
     SELECT json_extract(p.images, '$[0]') AS image FROM products p
-    WHERE p.shop_id = s.id AND json_array_length(p.images) > 0
+    WHERE p.shop_id = s.id AND p.status = 'published' AND json_array_length(p.images) > 0
     ORDER BY p.featured DESC, p.position LIMIT 3)) AS previews`;
 
 const PRODUCT_COLUMNS = `p.*, s.slug AS shop_slug, s.name AS shop_name, s.stand AS shop_stand`;
@@ -152,16 +157,21 @@ const make = Effect.gen(function* () {
   const overview = Effect.fn("VillageRepo.overview")(function* () {
     const [shops, departments, picks] = yield* Effect.all(
       [
-        sql<ShopRow>`SELECT ${sql.literal(SHOP_COLUMNS)} FROM shops s ORDER BY s.position, s.name`,
+        sql<ShopRow>`
+          SELECT ${sql.literal(SHOP_COLUMNS)} FROM shops s WHERE ${sql.literal(LIVE_SHOP)}
+          ORDER BY s.position, s.name`,
         sql<DepartmentCount>`
           SELECT department, COUNT(*) AS count,
-            (SELECT json_extract(x.images, '$[0]') FROM products x
+            (SELECT json_extract(x.images, '$[0]') FROM products x JOIN shops y ON y.id = x.shop_id
               WHERE x.department = p.department AND json_array_length(x.images) > 0
+                AND x.status = 'published' AND y.status = 'published'
               ORDER BY x.featured DESC, x.position LIMIT 1) AS image
-          FROM products p GROUP BY department ORDER BY count DESC, department`,
+          FROM products p JOIN shops s ON s.id = p.shop_id WHERE ${sql.literal(LIVE_PRODUCT)}
+          GROUP BY department ORDER BY count DESC, department`,
         sql<ProductRow>`
           SELECT ${sql.literal(PRODUCT_COLUMNS)} FROM products p JOIN shops s ON s.id = p.shop_id
-          WHERE p.featured = 1 ORDER BY p.position, p.id LIMIT 12`,
+          WHERE p.featured = 1 AND ${sql.literal(LIVE_PRODUCT)}
+          ORDER BY p.position, p.id LIMIT 12`,
       ],
       { concurrency: "unbounded" },
     );
@@ -174,13 +184,14 @@ const make = Effect.gen(function* () {
 
   const findShop = Effect.fn("VillageRepo.findShop")(function* (slug: string) {
     const rows = yield* sql<ShopRow>`
-      SELECT ${sql.literal(SHOP_COLUMNS)} FROM shops s WHERE s.slug = ${slug}`;
+      SELECT ${sql.literal(SHOP_COLUMNS)} FROM shops s
+      WHERE s.slug = ${slug} AND ${sql.literal(LIVE_SHOP)}`;
     return Option.fromNullishOr(rows[0]).pipe(Option.map(toShop));
   });
 
   const products = Effect.fn("VillageRepo.products")(function* (query: ProductQuery) {
     const page = Math.max(1, Math.trunc(query.page ?? 1) || 1);
-    const clauses: Array<Statement.Fragment> = [sql`1 = 1`];
+    const clauses: Array<Statement.Fragment> = [sql.literal(LIVE_PRODUCT)];
     if (query.department) clauses.push(sql`p.department = ${query.department}`);
     if (query.shop) clauses.push(sql`s.slug = ${query.shop}`);
     if (query.q?.trim()) {
@@ -213,10 +224,12 @@ const make = Effect.gen(function* () {
   const product = Effect.fn("VillageRepo.product")(function* (shopSlug: string, slug: string) {
     const [shopRows, rows] = yield* Effect.all(
       [
-        sql<ShopRow>`SELECT ${sql.literal(SHOP_COLUMNS)} FROM shops s WHERE s.slug = ${shopSlug}`,
+        sql<ShopRow>`
+          SELECT ${sql.literal(SHOP_COLUMNS)} FROM shops s
+          WHERE s.slug = ${shopSlug} AND ${sql.literal(LIVE_SHOP)}`,
         sql<ProductRow>`
           SELECT ${sql.literal(PRODUCT_COLUMNS)} FROM products p JOIN shops s ON s.id = p.shop_id
-          WHERE s.slug = ${shopSlug} AND p.slug = ${slug}`,
+          WHERE s.slug = ${shopSlug} AND p.slug = ${slug} AND ${sql.literal(LIVE_PRODUCT)}`,
       ],
       { concurrency: "unbounded" },
     );
@@ -246,7 +259,8 @@ const make = Effect.gen(function* () {
           'shipDaysMin', s.ship_days_min, 'shipDaysMax', s.ship_days_max,
           'shipsTo', json(s.ships_to), 'returnDays', s.return_days) AS shop
       FROM products p JOIN shops s ON s.id = p.shop_id
-      WHERE s.slug || '/' || p.slug IN (SELECT value FROM json_each(${keys}))`;
+      WHERE s.slug || '/' || p.slug IN (SELECT value FROM json_each(${keys}))
+        AND ${sql.literal(LIVE_PRODUCT)}`;
     const found = new Map<string, PricedProduct>();
     for (const row of rows) {
       const shop = parseJson<

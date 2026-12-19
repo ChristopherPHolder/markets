@@ -2,10 +2,13 @@ import { DatabaseLive } from "@markets/platform/db";
 import { Effect, Layer, Option } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
+import { UPLOADS_PATH } from "../shared/account";
 import { EquineApi } from "../shared/api";
 import { InvalidInput, NotFound, type QuoteRequest } from "../shared/domain";
 import { MAX_LINES } from "../shared/village";
+import { AccountLive, AuthenticationLive, AuthLive, crossSite, handleUpload } from "./account";
 import { orderNumber, priceBag } from "./pricing";
+import { AccountsRepo } from "./repos/accounts";
 import { ListingsRepo } from "./repos/listings";
 import { SellersRepo } from "./repos/sellers";
 import { VillageRepo } from "./repos/village";
@@ -123,8 +126,9 @@ const VillageLive = HttpApiBuilder.group(EquineApi, "village", (handlers) =>
 const makeHandler = (env: Env) =>
   HttpRouter.toWebHandler(
     HttpApiBuilder.layer(EquineApi).pipe(
-      Layer.provide([SystemLive, ListingsLive, SellersLive, VillageLive]),
-      Layer.provide([ListingsRepo.layer, SellersRepo.layer, VillageRepo.layer]),
+      Layer.provide([SystemLive, ListingsLive, SellersLive, VillageLive, AuthLive, AccountLive]),
+      Layer.provide(AuthenticationLive),
+      Layer.provide([ListingsRepo.layer, SellersRepo.layer, VillageRepo.layer, AccountsRepo.layer]),
       Layer.provide(DatabaseLive(env.DB)),
       Layer.provide(HttpServer.layerServices),
     ),
@@ -135,7 +139,12 @@ const makeHandler = (env: Env) =>
 const handlers = new WeakMap<Env, ReturnType<typeof makeHandler>>();
 
 /** Handle an `/api/*` request with the Effect HttpApi. */
-export function handleApi(request: Request, env: Env): Promise<Response> {
+export async function handleApi(request: Request, env: Env): Promise<Response> {
+  if (crossSite(request)) return new Response("Cross-site request refused", { status: 403 });
+  const { pathname } = new URL(request.url);
+  if (request.method === "GET" && pathname.startsWith(UPLOADS_PATH)) {
+    return handleUpload(pathname.slice(UPLOADS_PATH.length), env.DB);
+  }
   let handler = handlers.get(env);
   if (!handler) {
     handler = makeHandler(env);
