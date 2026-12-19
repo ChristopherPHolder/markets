@@ -7,6 +7,8 @@ import { isNotFound } from "../../core/not-found";
 import { injectResponseStatus } from "../../core/response-status";
 import { I18n } from "../../i18n/i18n";
 import { Gallery } from "../../ui/gallery";
+import { EnquiryForm } from "../../ui/enquiry-form";
+import { Heart } from "../../ui/heart";
 import { Icon } from "../../ui/icon";
 import { Pedigree } from "../../ui/pedigree";
 import { ResultsTable } from "../../ui/results-table";
@@ -16,7 +18,7 @@ import { storeSeo } from "./seo";
 /** A horse's profile in its seller's store: photos, pedigree, record, and its listing if for sale. */
 @Component({
   selector: "app-horse-page",
-  imports: [RouterLink, Gallery, Icon, Pedigree, ResultsTable],
+  imports: [RouterLink, Gallery, Icon, Pedigree, ResultsTable, Heart, EnquiryForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (horse.data(); as h) {
@@ -138,7 +140,29 @@ import { storeSeo } from "./seo";
                 <span><app-icon name="trophy" [size]="18" /> {{ m.horse.wins(h.wins) }}</span>
               </p>
             }
+            <app-heart
+              kind="horse"
+              variant="inline"
+              [parent]="h.seller.slug"
+              [slug]="h.slug"
+              [status]="h.offer?.saleStatus ?? null"
+              [label]="h.name"
+            />
           </div>
+
+          @if (h.role === "stallion") {
+            <div class="card contact">
+              <app-enquiry-form
+                kind="horse"
+                topic="stud"
+                [slug]="h.slug"
+                [parent]="h.seller.slug"
+                [seller]="h.seller.name"
+                [sellerSlug]="h.seller.slug"
+                [demo]="context.store.data()?.demo ?? false"
+              />
+            </div>
+          }
 
           <section class="panel details">
             <h2 class="eyebrow">{{ m.listing.details }}</h2>
@@ -251,6 +275,12 @@ import { storeSeo } from "./seo";
       aside {
         position: static;
       }
+    }
+    .contact {
+      padding: 24px;
+    }
+    .offer app-heart {
+      margin-block-start: 14px;
     }
     .offer {
       display: grid;

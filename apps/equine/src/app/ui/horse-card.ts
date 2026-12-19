@@ -4,13 +4,14 @@ import type { HorseSummary } from "../../../shared/domain";
 import { breedName } from "../../../shared/vocabulary";
 import { age, sireLine } from "../core/listing-text";
 import { I18n } from "../i18n/i18n";
+import { Heart } from "./heart";
 import { Icon } from "./icon";
 import { SizedPipe, SrcsetPipe } from "../core/image";
 
 /** A horse in a store: its photo, role, facts, record, and whether it's for sale. */
 @Component({
   selector: "app-horse-card",
-  imports: [RouterLink, Icon, SizedPipe, SrcsetPipe],
+  imports: [RouterLink, Icon, SizedPipe, SrcsetPipe, Heart],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let h = horse();
@@ -88,8 +89,26 @@ import { SizedPipe, SrcsetPipe } from "../core/image";
         }
       </div>
     </a>
+    <div class="over">
+      <app-heart
+        kind="horse"
+        [parent]="seller()"
+        [slug]="h.slug"
+        [status]="h.offer?.saleStatus ?? null"
+        [label]="h.name"
+      />
+    </div>
   `,
   styles: `
+    :host {
+      position: relative;
+      display: block;
+    }
+    .over {
+      position: absolute;
+      inset-block-start: 10px;
+      inset-inline-end: 10px;
+    }
     .tile {
       display: flex;
       flex-direction: column;
@@ -127,7 +146,7 @@ import { SizedPipe, SrcsetPipe } from "../core/image";
     .badges {
       position: absolute;
       inset-block-start: 12px;
-      inset-inline: 12px;
+      inset-inline: 12px 58px;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;

@@ -3,11 +3,12 @@ import { RouterLink } from "@angular/router";
 import type { ProductSummary } from "../../../shared/domain";
 import { I18n } from "../i18n/i18n";
 import { SizedPipe, SrcsetPipe } from "../core/image";
+import { Heart } from "./heart";
 
 /** A product from a stand in the village: photo first, then the stand, name and price. */
 @Component({
   selector: "app-product-card",
-  imports: [RouterLink, SizedPipe, SrcsetPipe],
+  imports: [RouterLink, SizedPipe, SrcsetPipe, Heart],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = product();
@@ -47,8 +48,27 @@ import { SizedPipe, SrcsetPipe } from "../core/image";
         }
       </p>
     </a>
+    <div class="over">
+      <app-heart
+        kind="product"
+        [parent]="p.shop.slug"
+        [slug]="p.slug"
+        [price]="p.price"
+        [status]="p.stock === 0 ? 'sold' : 'available'"
+        [label]="p.name"
+      />
+    </div>
   `,
   styles: `
+    :host {
+      position: relative;
+      display: block;
+    }
+    .over {
+      position: absolute;
+      inset-block-start: 10px;
+      inset-inline-end: 10px;
+    }
     .tile {
       display: flex;
       flex-direction: column;

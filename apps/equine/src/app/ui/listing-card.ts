@@ -3,12 +3,15 @@ import { RouterLink } from "@angular/router";
 import type { ListingSummary } from "../../../shared/domain";
 import { cardFacts, place, sireLine } from "../core/listing-text";
 import { flag, I18n } from "../i18n/i18n";
+import { toEur } from "../../../shared/currency";
+import { CompareToggle } from "./compare-toggle";
+import { Heart } from "./heart";
 import { Icon } from "./icon";
 import { SizedPipe, SrcsetPipe } from "../core/image";
 
 @Component({
   selector: "app-listing-card",
-  imports: [RouterLink, Icon, SizedPipe, SrcsetPipe],
+  imports: [RouterLink, Icon, SizedPipe, SrcsetPipe, Heart, CompareToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let l = listing();
@@ -86,8 +89,33 @@ import { SizedPipe, SrcsetPipe } from "../core/image";
         </p>
       </div>
     </a>
+    <!-- Over the photo, outside the link: a button can't sit inside an <a>. -->
+    <div class="over">
+      <app-heart
+        kind="listing"
+        [slug]="l.slug"
+        [price]="priceEur()"
+        [status]="l.saleStatus"
+        [label]="l.title"
+      />
+      @if (l.category === "horses") {
+        <app-compare-toggle [id]="l.id" [title]="l.title" [image]="l.image" />
+      }
+    </div>
   `,
   styles: `
+    :host {
+      position: relative;
+      display: block;
+    }
+    .over {
+      position: absolute;
+      inset-block-start: 10px;
+      inset-inline-end: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
     .tile {
       display: flex;
       flex-direction: column;
@@ -121,7 +149,7 @@ import { SizedPipe, SrcsetPipe } from "../core/image";
       position: absolute;
       inset-block-start: 12px;
       inset-inline-start: 12px;
-      inset-inline-end: 12px;
+      inset-inline-end: 58px;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
@@ -225,6 +253,10 @@ export class ListingCard {
   protected readonly facts = computed(() => cardFacts(this.i18n, this.listing()));
   protected readonly pedigree = computed(() => sireLine(this.listing()));
   protected readonly where = computed(() => place(this.i18n, this.listing()));
+  protected readonly priceEur = computed(() => {
+    const l = this.listing();
+    return l.price === null ? null : toEur(l.price, l.currency);
+  });
   protected readonly converted = computed(() =>
     this.i18n.converted(this.listing().price, this.listing().currency),
   );

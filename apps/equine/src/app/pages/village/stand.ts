@@ -8,6 +8,7 @@ import { injectResponseStatus } from "../../core/response-status";
 import { Seo } from "../../core/seo";
 import { flag, I18n } from "../../i18n/i18n";
 import { headerOverPhoto } from "../../layout/header-theme";
+import { EnquiryForm } from "../../ui/enquiry-form";
 import { Icon } from "../../ui/icon";
 import { ProductCard } from "../../ui/product-card";
 import { SellerLogo } from "../../ui/seller-logo";
@@ -15,7 +16,7 @@ import { SellerLogo } from "../../ui/seller-logo";
 /** A stand's own shop: its sign, its promises, and everything it sells. */
 @Component({
   selector: "app-stand",
-  imports: [RouterLink, Icon, ProductCard, SellerLogo],
+  imports: [RouterLink, Icon, ProductCard, SellerLogo, EnquiryForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (shop.data(); as s) {
@@ -147,6 +148,15 @@ import { SellerLogo } from "../../ui/seller-logo";
                   <app-icon name="globe" [size]="15" /> {{ m.store.website }}
                 </a>
               }
+            </section>
+            <section class="panel contact">
+              <app-enquiry-form
+                kind="shop"
+                topic="shop"
+                [slug]="s.slug"
+                [seller]="s.name"
+                [demo]="s.demo"
+              />
             </section>
           </aside>
         </div>
@@ -325,8 +335,9 @@ import { SellerLogo } from "../../ui/seller-logo";
       aspect-ratio: 4 / 5;
     }
     .aside {
-      position: sticky;
-      top: calc(var(--header-h) + 24px);
+      display: grid;
+      gap: 20px;
+      align-content: start;
     }
     .panel h2 {
       margin-block-end: 12px;

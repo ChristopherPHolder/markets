@@ -17,13 +17,14 @@ import { injectResponseStatus } from "../../core/response-status";
 import { Seo } from "../../core/seo";
 import { I18n } from "../../i18n/i18n";
 import { Gallery } from "../../ui/gallery";
+import { Heart } from "../../ui/heart";
 import { Icon } from "../../ui/icon";
 import { ProductCard } from "../../ui/product-card";
 
 /** A product at a stand: pick the options, add a monogram, put it in the bag. */
 @Component({
   selector: "app-product",
-  imports: [RouterLink, Gallery, Icon, ProductCard],
+  imports: [RouterLink, Gallery, Icon, ProductCard, Heart],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (product.data(); as p) {
@@ -168,6 +169,16 @@ import { ProductCard } from "../../ui/product-card";
                 </p>
               }
             </form>
+            <app-heart
+              class="keep"
+              kind="product"
+              variant="inline"
+              [parent]="p.shop.slug"
+              [slug]="p.slug"
+              [price]="p.price"
+              [status]="p.stock === 0 ? 'sold' : 'available'"
+              [label]="p.name"
+            />
 
             <ul class="delivery">
               <li><app-icon name="tent" [size]="18" /> {{ m.product.collect(p.shop.stand) }}</li>
@@ -441,6 +452,9 @@ import { ProductCard } from "../../ui/product-card";
       min-width: 24px;
       text-align: center;
       font-weight: 600;
+    }
+    .keep {
+      margin-block-start: 12px;
     }
     .add {
       flex: 1;

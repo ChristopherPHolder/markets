@@ -7,6 +7,8 @@ import { LOCALE_NAMES, LOCALES, switchLocale } from "../../../shared/locales";
 import { HEIGHT_UNITS, type HeightUnit } from "../../../shared/units";
 import { Auth } from "../core/auth";
 import { Bag } from "../core/bag";
+import { Unread } from "../core/unread";
+import { Watchlist } from "../core/watchlist";
 import { I18n } from "../i18n/i18n";
 import { Icon } from "../ui/icon";
 import { HeaderTheme } from "./header-theme";
@@ -106,6 +108,19 @@ import { HeaderTheme } from "./header-theme";
           </details>
           <a
             class="bag"
+            [routerLink]="i18n.path('watchlist')"
+            [attr.aria-label]="
+              watchCount() ? m.buyer.heart.count(watchCount()) : m.buyer.watchlist.title
+            "
+            [title]="m.buyer.watchlist.title"
+          >
+            <app-icon name="heart" [size]="19" />
+            @if (watchCount()) {
+              <span class="count" aria-hidden="true">{{ watchCount() }}</span>
+            }
+          </a>
+          <a
+            class="bag"
             [routerLink]="i18n.path('bag')"
             [attr.aria-label]="bagCount() ? m.bag.count(bagCount()) : m.bag.title"
           >
@@ -118,13 +133,21 @@ import { HeaderTheme } from "./header-theme";
             <a
               class="round me"
               [routerLink]="i18n.path('account')"
-              [attr.aria-label]="m.account.nav.account + ': ' + u.name"
+              [attr.aria-label]="
+                m.account.nav.account +
+                ': ' +
+                u.name +
+                (unread() ? ', ' + m.buyer.messages.unread(unread()) : '')
+              "
               [title]="u.name"
             >
               @if (u.avatar) {
                 <img [src]="u.avatar" alt="" />
               } @else {
                 <span aria-hidden="true">{{ initial(u.name) }}</span>
+              }
+              @if (unread()) {
+                <span class="dot" aria-hidden="true"></span>
               }
             </a>
           } @else {
@@ -310,6 +333,13 @@ import { HeaderTheme } from "./header-theme";
       summary {
         padding: 0 12px;
       }
+      .tools {
+        gap: 6px;
+      }
+      .logo {
+        gap: 8px;
+        font-size: 1.55rem;
+      }
     }
     .round {
       display: grid;
@@ -325,6 +355,8 @@ import { HeaderTheme } from "./header-theme";
       background: color-mix(in srgb, currentColor 9%, transparent);
     }
     .round.me {
+      position: relative;
+      overflow: visible;
       border: 0;
       background: var(--brand);
       color: #fff;
@@ -333,7 +365,18 @@ import { HeaderTheme } from "./header-theme";
     .round.me img {
       width: 100%;
       height: 100%;
+      border-radius: 50%;
       object-fit: cover;
+    }
+    .dot {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+      width: 11px;
+      height: 11px;
+      border: 2px solid var(--bg);
+      border-radius: 50%;
+      background: var(--accent);
     }
     .bag {
       position: relative;
@@ -458,6 +501,8 @@ export class Header {
   protected readonly m = this.i18n.m;
   protected readonly prefs = this.i18n.preferences;
   protected readonly bagCount = inject(Bag).count;
+  protected readonly watchCount = inject(Watchlist).count;
+  protected readonly unread = inject(Unread).total;
   protected readonly user = inject(Auth).user;
   protected readonly sellPath = this.i18n.path("account", "sell");
   protected readonly currencies = CURRENCIES;
