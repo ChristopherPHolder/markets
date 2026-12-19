@@ -152,6 +152,8 @@ export const sv: Messages = {
         text: "Varje annons visar priset i din valuta och berättar vilket språk säljaren talar.",
       },
     ],
+    kicker: "Den globala hästmarknaden",
+    stats: { listings: "Annonser", sellers: "Säljare", countries: "Länder", languages: "Språk" },
     demoNotice:
       "Equine har precis öppnat. Annonserna du ser är exempel som visar hur sajten fungerar: inget här är till salu än.",
   },
@@ -265,6 +267,7 @@ export const sv: Messages = {
     noResults: "Inga tävlingsresultat än.",
     noNews: "Inga nyheter än.",
     coverCredit: "Omslagsbild",
+    glance: "I korthet",
     sample: "Det här är en exempelbutik som visar hur Equine fungerar. Säljaren är påhittad.",
     notFound: "Butiken hittades inte",
   },

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { handsToCm } from "../../../shared/units";
@@ -35,10 +43,10 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
   template: `
     @let query = this.query();
     @let horses = category() === "horses";
-    <div class="head">
+    <div class="page-head">
       <div class="container">
         <h1>{{ m.categoryTitles[category()] }}</h1>
-        <form class="q" role="search" (submit)="submitQ($event)">
+        <form class="searchbar q" role="search" (submit)="submitQ($event)">
           <label class="sr-only" for="search-q">{{ m.search.searchLabel }}</label>
           <input
             id="search-q"
@@ -49,16 +57,26 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
             [placeholder]="m.search.searchPlaceholder"
           />
           <button class="btn btn-primary" type="submit" [attr.aria-label]="m.search.searchLabel">
-            <app-icon name="search" [size]="16" />
+            <app-icon name="search" [size]="18" />
           </button>
         </form>
       </div>
     </div>
 
     <div class="container layout">
-      <details class="filters card" [open]="filtersOpen">
-        <summary><app-icon name="filter" [size]="16" /> {{ m.search.filters }}</summary>
-        <div class="fields">
+      <section class="filters" [class.open]="filtersOpen()">
+        <h2 class="title"><app-icon name="filter" [size]="16" /> {{ m.search.filters }}</h2>
+        <button
+          class="toggle"
+          type="button"
+          aria-controls="search-filters"
+          [attr.aria-expanded]="filtersOpen()"
+          (click)="filtersOpen.set(!filtersOpen())"
+        >
+          <app-icon name="filter" [size]="16" /> {{ m.search.filters }}
+          <app-icon class="chevron" name="chevron-down" [size]="16" />
+        </button>
+        <div class="fields" id="search-filters">
           @if (horses) {
             <label class="field">
               <span>{{ m.search.breed }}</span>
@@ -248,7 +266,7 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
             <a class="link" [routerLink]="[]">{{ m.search.clear }}</a>
           }
         </div>
-      </details>
+      </section>
 
       <section class="results" aria-live="polite">
         <div class="toolbar">
@@ -298,59 +316,83 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
     </div>
   `,
   styles: `
-    .head {
-      padding-block: 32px 28px;
-      background: var(--forest);
-    }
-    h1 {
-      color: #fff;
-      font-size: clamp(1.6rem, 4vw, 2.4rem);
-    }
     .q {
-      display: flex;
-      gap: 8px;
-      max-width: 640px;
-      margin-top: 16px;
+      max-width: 680px;
+      margin-block-start: 20px;
     }
-    .q .input {
-      border: 0;
+    .q > .btn {
+      padding-inline: 16px;
     }
     .layout {
       display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 28px;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px 40px;
       align-items: start;
-      margin-top: 28px;
+      margin-block-start: 32px;
     }
     @media (max-width: 900px) {
       .layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
     .filters {
-      padding: 16px;
+      position: sticky;
+      top: calc(var(--header-h) + 20px);
+      max-height: calc(100vh - var(--header-h) - 40px);
+      overflow-y: auto;
+      scrollbar-width: thin;
     }
-    .filters summary {
+    .toggle {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-weight: 700;
-      color: var(--forest);
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-weight: 600;
       cursor: pointer;
     }
+    .chevron {
+      margin-inline-start: auto;
+      transition: transform 0.2s;
+    }
+    .open .chevron {
+      transform: rotate(180deg);
+    }
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
     @media (min-width: 901px) {
-      .filters summary {
-        pointer-events: none;
-        list-style: none;
+      .toggle {
+        display: none;
       }
-      .filters summary::-webkit-details-marker {
+    }
+    @media (max-width: 900px) {
+      .filters {
+        position: static;
+        max-height: none;
+        padding: 12px 16px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+      }
+      .title {
+        display: none;
+      }
+      .toggle {
+        min-height: 28px;
+      }
+      .filters:not(.open) .fields {
         display: none;
       }
     }
     .fields {
       display: grid;
-      gap: 14px;
-      margin-top: 14px;
+      gap: 16px;
+      margin-block-start: 16px;
     }
     fieldset {
       margin: 0;
@@ -358,11 +400,11 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
       border: 0;
     }
     legend {
-      margin-bottom: 6px;
+      margin-block-end: 6px;
       padding: 0;
       font-size: 0.82rem;
       font-weight: 600;
-      color: var(--forest);
+      color: var(--ink-2);
     }
     .range {
       display: grid;
@@ -375,25 +417,28 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-block-end: 20px;
     }
     .count {
       margin: 0;
+      font-size: var(--text-sm);
       font-weight: 600;
-      color: var(--forest);
+      color: var(--muted);
     }
     .sort {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.88rem;
+      font-size: var(--text-sm);
       color: var(--muted);
     }
     .sort .select {
       width: auto;
+      min-height: 40px;
+      border-radius: 999px;
     }
     .card-skeleton {
-      height: 360px;
+      aspect-ratio: 4 / 3;
     }
     .empty {
       display: grid;
@@ -405,7 +450,7 @@ const AGES = Array.from({ length: 26 }, (_, i) => i);
       margin: 0;
     }
     .empty .btn {
-      margin-top: 12px;
+      margin-block-start: 12px;
     }
   `,
 })
@@ -425,8 +470,8 @@ export class Search {
   protected readonly conditions = CONDITIONS;
   protected readonly sorts = SORTS;
   protected readonly ages = AGES;
-  /** Filters start open on wide screens, where they are a sidebar. */
-  protected readonly filtersOpen = true;
+  /** On phones the filters fold away behind a button; on wide screens they are a sidebar. */
+  protected readonly filtersOpen = signal(false);
 
   protected readonly query = computed(() => parseSearch(this.category(), this.params()));
   protected readonly filtered = computed(() => hasFilters(this.query()));

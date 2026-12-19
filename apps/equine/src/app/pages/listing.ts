@@ -11,7 +11,9 @@ import { flag, I18n } from "../i18n/i18n";
 import { Gallery } from "../ui/gallery";
 import { Icon } from "../ui/icon";
 import { ListingCard } from "../ui/listing-card";
+import { Pedigree } from "../ui/pedigree";
 import { ResultsTable } from "../ui/results-table";
+import { SellerLogo } from "../ui/seller-logo";
 
 interface Fact {
   readonly label: string;
@@ -20,7 +22,7 @@ interface Fact {
 
 @Component({
   selector: "app-listing-page",
-  imports: [RouterLink, Gallery, Icon, ListingCard, ResultsTable],
+  imports: [RouterLink, Gallery, Icon, ListingCard, Pedigree, ResultsTable, SellerLogo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (listing.data(); as l) {
@@ -63,20 +65,7 @@ interface Fact {
             @if (l.sire || l.dam) {
               <section>
                 <h2>{{ m.listing.pedigree }}</h2>
-                <div class="pedigree">
-                  <div class="sire">
-                    <span>{{ m.listing.sire }}</span>
-                    <strong>{{ l.sire ?? "–" }}</strong>
-                  </div>
-                  <div class="dam">
-                    <span>{{ m.listing.dam }}</span>
-                    <strong>{{ l.dam ?? "–" }}</strong>
-                  </div>
-                  <div class="damsire">
-                    <span>{{ m.listing.damSire }}</span>
-                    <strong>{{ l.damSire ?? "–" }}</strong>
-                  </div>
-                </div>
+                <app-pedigree [sire]="l.sire" [dam]="l.dam" [damSire]="l.damSire" />
               </section>
             }
 
@@ -119,7 +108,7 @@ interface Fact {
                   }}</span>
                 }
                 @if (l.demo) {
-                  <span class="badge sample-dark">{{ m.common.sample }}</span>
+                  <span class="badge sample">{{ m.common.sample }}</span>
                 }
               </div>
               <h1 [attr.lang]="l.language">{{ l.title }}</h1>
@@ -145,14 +134,19 @@ interface Fact {
 
             <div class="card seller">
               <p class="label">{{ m.listing.seller }}</p>
-              <p class="name">
-                <a [routerLink]="i18n.path('sellers', l.seller.slug)">{{ l.seller.name }}</a>
-                @if (l.seller.verified) {
-                  <span class="verified" [title]="m.common.verified">
-                    <app-icon name="shield" [size]="16" /> {{ m.common.verified }}
-                  </span>
-                }
-              </p>
+              <div class="who">
+                <app-seller-logo [name]="l.seller.name" [src]="l.seller.avatar" [size]="52" />
+                <div>
+                  <p class="name">
+                    <a [routerLink]="i18n.path('sellers', l.seller.slug)">{{ l.seller.name }}</a>
+                  </p>
+                  @if (l.seller.verified) {
+                    <span class="verified" [title]="m.common.verified">
+                      <app-icon name="shield" [size]="15" /> {{ m.common.verified }}
+                    </span>
+                  }
+                </div>
+              </div>
               <p class="muted">
                 {{ m.sellerTypes[l.seller.type] }}
                 @if (l.seller.country) {
@@ -167,8 +161,11 @@ interface Fact {
                 {{ m.listing.memberSince(i18n.month(l.seller.createdAt)) }} ·
                 {{ m.common.listings(l.seller.listingCount) }}
               </p>
-              <a class="link store-link" [routerLink]="i18n.path('sellers', l.seller.slug)">
-                {{ m.listing.visitStore }}
+              <a
+                class="btn btn-outline btn-block store-link"
+                [routerLink]="i18n.path('sellers', l.seller.slug)"
+              >
+                {{ m.listing.visitStore }} <app-icon name="arrow-right" [size]="16" />
               </a>
               <button class="btn btn-dark btn-block" type="button" disabled>
                 <app-icon name="message" [size]="16" /> {{ m.listing.contact }}
@@ -214,44 +211,45 @@ interface Fact {
   `,
   styles: `
     .page {
-      padding-top: 20px;
+      padding-block-start: 20px;
     }
     .crumbs {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      margin-bottom: 16px;
-      font-size: 0.88rem;
+      margin-block-end: 16px;
+      font-size: var(--text-sm);
       color: var(--muted);
     }
     .crumbs a:hover {
-      color: var(--forest);
+      color: var(--ink);
       text-decoration: underline;
     }
     .layout {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 360px;
-      gap: 28px;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+      gap: 32px 48px;
       align-items: start;
     }
     @media (max-width: 960px) {
       .layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
     .main {
       display: grid;
-      gap: 28px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 44px;
       min-width: 0;
     }
     h2 {
-      margin-bottom: 14px;
-      font-size: 1.35rem;
+      margin-block-end: 14px;
+      font-size: clamp(1.25rem, 2vw, 1.5rem);
     }
     .credits {
-      margin-top: -16px;
-      font-size: 0.8rem;
+      margin-block-start: -36px;
+      font-size: var(--text-xs);
       color: var(--muted);
     }
     .credits summary {
@@ -259,77 +257,55 @@ interface Fact {
     }
     .credits ul {
       margin: 6px 0 0;
-      padding-left: 18px;
+      padding-inline-start: 18px;
     }
     .credits a {
       text-decoration: underline;
     }
     .facts {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 1px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+      gap: 18px 24px;
       margin: 0;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--line);
-    }
-    .facts div {
-      padding: 12px 14px;
-      background: var(--paper);
+      padding: 22px 24px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
     }
     dt {
-      font-size: 0.78rem;
+      font-size: var(--text-xs);
       color: var(--muted);
     }
     dd {
       margin: 2px 0 0;
       font-weight: 600;
-      color: var(--forest);
     }
-    .pedigree {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: auto auto;
-      gap: 8px;
-    }
-    .pedigree div {
-      display: grid;
-      gap: 2px;
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--paper);
-      border: 1px solid var(--line);
-    }
-    .pedigree span {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    .sire {
-      grid-row: span 2;
-      align-content: center;
-      border-left: 4px solid var(--forest) !important;
-    }
-    .dam {
-      border-left: 4px solid var(--brass) !important;
+    app-pedigree {
+      display: block;
+      max-width: 520px;
     }
     .lang {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin: 0 0 10px;
-      font-size: 0.85rem;
+      margin: 0 0 12px;
+      font-size: var(--text-sm);
       color: var(--muted);
     }
+    .description {
+      max-width: 68ch;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: var(--ink-2);
+    }
     .description p {
-      margin: 0 0 12px;
+      margin: 0 0 14px;
       white-space: pre-line;
     }
     aside {
       display: grid;
-      gap: 16px;
+      gap: 20px;
       position: sticky;
-      top: 16px;
+      top: calc(var(--header-h) + 20px);
     }
     @media (max-width: 960px) {
       aside {
@@ -340,105 +316,120 @@ interface Fact {
     .summary,
     .seller,
     .safety {
-      padding: 20px;
+      padding: 24px;
+    }
+    .summary {
+      border-color: transparent;
+      box-shadow: var(--shadow);
     }
     .badges {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 8px;
+      margin-block-end: 12px;
     }
-    .badge.sample-dark {
-      background: var(--cream);
-      color: var(--forest);
-      border: 1px solid var(--line);
+    .badges:empty {
+      display: none;
+    }
+    .badge.sample {
+      background: var(--surface);
+      box-shadow: none;
     }
     h1 {
-      font-size: 1.6rem;
+      font-size: var(--display-sm);
+      line-height: 1.08;
     }
     .price {
-      margin: 12px 0 0;
+      margin: 16px 0 0;
       font-family: var(--font-display);
-      font-size: 1.8rem;
-      font-weight: 700;
-      color: var(--forest);
+      font-size: 2.6rem;
+      line-height: 1;
     }
     .converted {
-      margin: 0;
+      margin: 4px 0 0;
       color: var(--muted);
     }
     .place {
       display: flex;
       align-items: center;
       gap: 6px;
-      margin: 12px 0 0;
+      margin: 16px 0 0;
+      padding-block-start: 16px;
+      border-block-start: 1px solid var(--line);
     }
     .meta,
     .muted {
       margin: 6px 0 0;
-      font-size: 0.85rem;
+      font-size: var(--text-sm);
       color: var(--muted);
     }
     .label {
-      margin: 0;
-      font-size: 0.75rem;
+      margin: 0 0 12px;
+      font-size: var(--text-xs);
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted);
     }
-    .name {
+    .who {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin: 4px 0 0;
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--forest);
+      gap: 14px;
+      margin-block-end: 12px;
+    }
+    .name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      line-height: 1.1;
+    }
+    .name a:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
     }
     .verified {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 0.8rem;
+      margin-block-start: 2px;
+      font-size: var(--text-xs);
       font-weight: 600;
       color: var(--ok);
     }
     .seller .btn {
-      margin-top: 16px;
+      margin-block-start: 16px;
     }
-    .name a:hover {
-      text-decoration: underline;
-    }
-    .store-link {
-      display: inline-block;
-      margin-top: 10px;
-      font-size: 0.9rem;
+    .seller .store-link + .btn {
+      margin-block-start: 8px;
     }
     .more {
-      display: inline-block;
-      margin-top: 12px;
+      margin-block-start: 14px;
     }
     .small {
       margin: 10px 0 0;
-      font-size: 0.82rem;
+      font-size: var(--text-xs);
       color: var(--muted);
     }
+    .safety {
+      background: var(--surface);
+      border-color: transparent;
+    }
     .safety h2 {
-      margin-bottom: 8px;
-      font-size: 1.05rem;
+      margin-block-end: 10px;
+      font-size: 1rem;
     }
     .safety ul {
       margin: 0;
-      padding-left: 18px;
-      font-size: 0.88rem;
-      color: var(--muted);
+      padding-inline-start: 18px;
+      font-size: var(--text-sm);
+      color: var(--ink-2);
     }
     .safety li + li {
-      margin-top: 6px;
+      margin-block-start: 6px;
     }
     .related {
-      margin-top: 48px;
+      margin-block-start: clamp(48px, 7vw, 80px);
     }
     .missing {
       display: grid;

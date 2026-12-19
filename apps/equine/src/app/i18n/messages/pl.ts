@@ -160,6 +160,13 @@ export const pl: Messages = {
         text: "Każde ogłoszenie pokazuje cenę w Twojej walucie i informuje, w jakim języku mówi sprzedawca.",
       },
     ],
+    kicker: "Światowy rynek koni",
+    stats: {
+      listings: "Ogłoszenia",
+      sellers: "Sprzedawcy",
+      countries: "Kraje",
+      languages: "Języki",
+    },
     demoNotice:
       "Equine właśnie wystartował. Widoczne ogłoszenia to przykłady, które pokazują, jak działa serwis: nic tu jeszcze nie jest na sprzedaż.",
   },
@@ -288,6 +295,7 @@ export const pl: Messages = {
     noResults: "Brak wyników z zawodów.",
     noNews: "Brak aktualności.",
     coverCredit: "Zdjęcie w tle",
+    glance: "W skrócie",
     sample: "To przykładowy sklep, który pokazuje, jak działa Equine. Sprzedawca jest fikcyjny.",
     notFound: "Nie znaleziono sklepu",
   },

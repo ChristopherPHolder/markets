@@ -152,6 +152,13 @@ export const pt: Messages = {
         text: "Cada anúncio mostra o preço na sua moeda e indica que idioma fala o vendedor.",
       },
     ],
+    kicker: "O mercado mundial do cavalo",
+    stats: {
+      listings: "Anúncios",
+      sellers: "Vendedores",
+      countries: "Países",
+      languages: "Idiomas",
+    },
     demoNotice:
       "A Equine acabou de abrir. Os anúncios apresentados são exemplos que mostram como o site funciona: ainda nada está à venda.",
   },
@@ -265,6 +272,7 @@ export const pt: Messages = {
     noResults: "Ainda sem resultados de competição.",
     noNews: "Ainda sem notícias.",
     coverCredit: "Foto de capa",
+    glance: "Em resumo",
     sample: "Esta é uma loja de exemplo que mostra como a Equine funciona. O vendedor é fictício.",
     notFound: "Loja não encontrada",
   },
