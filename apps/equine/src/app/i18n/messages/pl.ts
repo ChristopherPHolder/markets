@@ -512,6 +512,7 @@ export const pl: Messages = {
     standsLead:
       "Każde stoisko prowadzi sam producent lub sprzedawca, na własnych zasadach dostawy i zwrotów.",
     plan: "Plan miasteczka",
+    arena: "Główny parkur",
     departments: "Zakupy według działów",
     picks: "Wybrane na stoiskach",
     allProducts: "Wszystkie produkty",
@@ -547,6 +548,7 @@ export const pl: Messages = {
     soldBy: (name: string) => `Sprzedawca: ${name}`,
     lowStock: (n: number) => `Zostało tylko ${n} szt.`,
     soldOut: "Wyprzedany",
+    toOrder: "Na zamówienie",
     madeToOrder: (days: number) => `Na zamówienie, wykonanie w ciągu ${days} dni roboczych`,
     choose: (option: string) => `Wybierz: ${option.toLowerCase()}`,
     monogram: "Dodaj monogram",

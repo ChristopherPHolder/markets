@@ -476,6 +476,7 @@ export const fr: Messages = {
     standsLead:
       "Chaque stand est tenu par son propre fabricant ou commerçant, avec ses propres conditions de livraison et de retour.",
     plan: "Plan du village",
+    arena: "Carrière d'honneur",
     departments: "Par rayon",
     picks: "Choisis sur les stands",
     allProducts: "Tous les produits",
@@ -504,6 +505,7 @@ export const fr: Messages = {
     soldBy: (name: string) => `Vendu par ${name}`,
     lowStock: (n: number) => `Plus que ${n} en stock`,
     soldOut: "Épuisé",
+    toOrder: "Sur commande",
     madeToOrder: (days: number) => `Fabriqué sur commande en ${days} jours ouvrés`,
     choose: (option: string) => `Choisir : ${option.toLowerCase()}`,
     monogram: "Ajouter un monogramme",

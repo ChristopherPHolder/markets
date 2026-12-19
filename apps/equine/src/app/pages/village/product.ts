@@ -20,6 +20,7 @@ import { Gallery } from "../../ui/gallery";
 import { Heart } from "../../ui/heart";
 import { Icon } from "../../ui/icon";
 import { ProductCard } from "../../ui/product-card";
+import { colourHex } from "../../../../shared/colours";
 
 /** A product at a stand: pick the options, add a monogram, put it in the bag. */
 @Component({
@@ -44,7 +45,7 @@ import { ProductCard } from "../../ui/product-card";
 
         <div class="layout">
           <div class="media">
-            <app-gallery [images]="p.images" [alt]="p.name" ratio="4 / 5" />
+            <app-gallery [images]="p.images" [alt]="p.name" ratio="4 / 5" [show]="colourPhoto()" />
             @if (p.photoCredits.length) {
               <p class="credits">
                 {{ m.listing.photoCredits }}:
@@ -104,6 +105,9 @@ import { ProductCard } from "../../ui/product-card";
                           [checked]="choices()[option.name] === value"
                           (change)="choose(option.name, value)"
                         />
+                        @if (option.name === "colour" && swatch(value); as hex) {
+                          <span class="dot" [style.background]="hex"></span>
+                        }
                         {{ value }}
                       </label>
                     }
@@ -344,6 +348,15 @@ import { ProductCard } from "../../ui/product-card";
       padding-block-start: 24px;
       border-block-start: 1px solid var(--line);
     }
+    /* A colour choice shows the colour, as the stand names it. */
+    .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      box-shadow:
+        inset 0 0 0 1px rgb(0 0 0 / 18%),
+        inset 0 2px 3px rgb(255 255 255 / 25%);
+    }
     .option {
       margin: 0;
       padding: 0;
@@ -367,8 +380,10 @@ import { ProductCard } from "../../ui/product-card";
     }
     .value {
       position: relative;
-      display: inline-grid;
-      place-items: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       min-width: 52px;
       padding: 9px 14px;
       border: 1px solid var(--line-strong);
@@ -522,6 +537,8 @@ import { ProductCard } from "../../ui/product-card";
   `,
 })
 export class ProductPage {
+  /** A colour word ("Marine", "Zwart") as a swatch colour, when it names one. */
+  protected readonly swatch = colourHex;
   /** From the URL, via the router's input binding. */
   readonly slug = input.required<string>();
   readonly productSlug = input.required<string>({ alias: "product" });
@@ -614,6 +631,18 @@ export class ProductPage {
       });
     });
   }
+
+  /**
+   * When a product has a photo per colour (in the order of its colour choices), the photo of
+   * the colour the buyer picked.
+   */
+  protected readonly colourPhoto = computed(() => {
+    const p = this.product.data();
+    const colours = p?.options.find((o) => o.name === "colour")?.values ?? [];
+    const chosen = this.choices()["colour"];
+    if (!p || chosen === undefined || colours.length !== p.images.length) return null;
+    return colours.indexOf(chosen);
+  });
 
   protected choose(option: string, value: string): void {
     this.choices.update((c) => ({ ...c, [option]: value }));

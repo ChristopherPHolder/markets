@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from "@angular/core";
 import { I18n } from "../i18n/i18n";
 import { Icon } from "./icon";
 import { SizedPipe } from "../core/image";
@@ -141,8 +141,17 @@ export class Gallery {
   readonly alt = input("");
   /** The stage's shape: landscape for horses and vehicles, portrait for products. */
   readonly ratio = input("4 / 3");
+  /** Show this photo, e.g. the one of the colour the buyer picked; null leaves it to them. */
+  readonly show = input<number | null>(null);
   protected readonly m = inject(I18n).m.listing;
   protected readonly index = signal(0);
+
+  constructor() {
+    effect(() => {
+      const at = this.show();
+      if (at !== null && at >= 0 && at < this.images().length) this.index.set(at);
+    });
+  }
 
   protected step(delta: number): void {
     const n = this.images().length;

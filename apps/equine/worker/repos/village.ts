@@ -138,9 +138,12 @@ const toSummary = (row: ProductRow): ProductSummary => ({
   price: row.price,
   wasPrice: row.wasPrice,
   image: parseJson<string[]>(row.images, [])[0] ?? null,
+  altImage: parseJson<string[]>(row.images, [])[1] ?? null,
   stock: row.stock,
   featured: toBool(row.featured),
   shop: { slug: row.shopSlug, name: row.shopName, stand: row.shopStand },
+  colours:
+    parseJson<ProductOption[]>(row.options, []).find((o) => o.name === "colour")?.values ?? [],
 });
 
 const ORDER_BY: Record<NonNullable<ProductQuery["sort"]>, string> = {
@@ -289,6 +292,7 @@ const make = Effect.gen(function* () {
         slug: row.slug,
         name: row.name,
         image: parseJson<string[]>(row.images, [])[0] ?? null,
+        images: parseJson<string[]>(row.images, []),
         price: row.price,
         options: parseJson<ProductOption[]>(row.options, []),
         monogramFee: row.monogramFee,

@@ -4,6 +4,7 @@ import type { ProductSummary } from "../../../shared/domain";
 import { I18n } from "../i18n/i18n";
 import { SizedPipe, SrcsetPipe } from "../core/image";
 import { Heart } from "./heart";
+import { colourHex } from "../../../shared/colours";
 
 /** A product from a stand in the village: photo first, then the stand, name and price. */
 @Component({
@@ -24,13 +25,37 @@ import { Heart } from "./heart";
             width="480"
             height="600"
           />
+          @if (p.altImage) {
+            <img
+              class="alt"
+              [src]="p.altImage | sized"
+              alt=""
+              loading="lazy"
+              width="480"
+              height="600"
+            />
+          }
         }
         @if (p.wasPrice) {
           <span class="badge sale">{{ m.product.save(saving()) }}</span>
         } @else if (p.stock === 0) {
           <span class="badge sold">{{ m.product.soldOut }}</span>
+        } @else if (p.stock === null) {
+          <span class="badge ribbon">{{ m.product.toOrder }}</span>
+        } @else if (p.stock <= 3) {
+          <span class="badge ribbon low">{{ m.product.lowStock(p.stock) }}</span>
         }
       </div>
+      @if (swatches().length) {
+        <p class="swatches" [attr.aria-label]="p.colours.join(', ')">
+          @for (hex of swatches().slice(0, 5); track $index) {
+            <span [style.background]="hex"></span>
+          }
+          @if (swatches().length > 5) {
+            <small>+{{ swatches().length - 5 }}</small>
+          }
+        </p>
+      }
       <p class="stand">
         {{ p.shop.name }}
         @if (showStand()) {
@@ -69,6 +94,22 @@ import { Heart } from "./heart";
       inset-block-start: 10px;
       inset-inline-end: 10px;
     }
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin: 6px 0 0;
+    }
+    .swatches span {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgb(0 0 0 / 18%);
+    }
+    .swatches small {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
     .tile {
       display: flex;
       flex-direction: column;
@@ -92,10 +133,33 @@ import { Heart } from "./heart";
     .tile:hover .media img {
       transform: scale(1.04);
     }
+    /* A second photo fades in on hover: another colour or angle. */
+    .media img.alt {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.35s var(--ease, ease);
+    }
+    .tile:hover .media img.alt {
+      opacity: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .media img.alt {
+        transition: none;
+      }
+    }
     .badge {
       position: absolute;
       inset-block-start: 12px;
       inset-inline-start: 12px;
+    }
+    .badge.ribbon {
+      background: rgb(255 253 248 / 92%);
+      color: var(--ink, #1d2a20);
+      backdrop-filter: blur(6px);
+    }
+    .badge.low {
+      color: #9a4a17;
     }
     .stand {
       display: flex;
@@ -147,6 +211,12 @@ import { Heart } from "./heart";
 })
 export class ProductCard {
   readonly product = input.required<ProductSummary>();
+  /** Its colours as swatches, for those the stand names in a way we recognise. */
+  protected readonly swatches = computed(() =>
+    this.product()
+      .colours.map((c) => colourHex(c))
+      .filter((hex): hex is string => hex !== undefined),
+  );
   /** Show the stand's number (not needed on the stand's own page). */
   readonly showStand = input(true);
   protected readonly i18n = inject(I18n);

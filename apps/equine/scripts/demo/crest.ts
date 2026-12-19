@@ -1,29 +1,11 @@
 /**
  * Crests for the demo stables and stands: a monogram in a shield, roundel or horseshoe, in
  * two colours chosen from the name, like the logos yards put on their rugs and lorries.
+ * Colours come from `shared/livery.ts`, so the village map and stand awnings match.
  * Standalone SVG documents (square, full bleed, no external references), served from
  * /demo/crests/; the page rounds their corners.
  */
-
-/** Stable colours: deep ground colours with a lighter accent, as on rugs and lorries. */
-const LIVERIES: ReadonlyArray<readonly [ground: string, accent: string]> = [
-  ["#1f3b2d", "#d9b779"], // racing green and gold
-  ["#14213d", "#e5c07b"], // navy and brass
-  ["#5b1a24", "#f0e2c8"], // bordeaux and cream
-  ["#2b2b2b", "#c9a86a"], // black and old gold
-  ["#24414f", "#e9dcc3"], // petrol and sand
-  ["#3c2a1e", "#d8b27a"], // havana and tan
-  ["#0e3b43", "#f2c14e"], // teal and yellow
-  ["#442b48", "#e8d3a9"], // plum and parchment
-  ["#7a2e1d", "#f4e9d8"], // rust and ivory
-  ["#25324d", "#c8d6e5"], // midnight and ice
-];
-
-const hash = (text: string): number => {
-  let h = 2166136261;
-  for (const ch of text) h = Math.imul(h ^ ch.codePointAt(0)!, 16777619);
-  return h >>> 0;
-};
+import { livery } from "../../shared/livery.ts";
 
 /** Words that don't make the monogram. */
 const SKIP = new Set([
@@ -67,9 +49,7 @@ const escape = (text: string) =>
 
 /** A crest for a stable or a stand, chosen and coloured from its name. */
 export function crest(name: string): string {
-  const h = hash(name);
-  const [ground, accent] = LIVERIES[h % LIVERIES.length]!;
-  const shape = (h >>> 8) % 3;
+  const { ground, accent, shape } = livery(name);
   const letters = escape(monogram(name));
   const text = (y: number, size: number) =>
     `<text x="128" y="${y}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="${size}" letter-spacing="2" fill="${accent}">${letters}</text>`;

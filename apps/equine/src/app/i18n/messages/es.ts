@@ -472,6 +472,7 @@ export const es: Messages = {
     standsLead:
       "Cada puesto lo lleva su propio artesano o comerciante, con sus propios envíos y devoluciones.",
     plan: "Plano de la feria",
+    arena: "Pista principal",
     departments: "Comprar por sección",
     picks: "Elegidos en los puestos",
     allProducts: "Todos los productos",
@@ -500,6 +501,7 @@ export const es: Messages = {
     soldBy: (name: string) => `Vendido por ${name}`,
     lowStock: (n: number) => plural("es", n, { one: "Solo queda #", other: "Solo quedan #" }),
     soldOut: "Agotado",
+    toOrder: "Por encargo",
     madeToOrder: (days: number) => `Se hace por encargo en ${days} días laborables`,
     choose: (option: string) => `Elige ${option.toLowerCase()}`,
     monogram: "Añadir un monograma",

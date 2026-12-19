@@ -5,14 +5,16 @@ import { MAX_QUANTITY } from "../../../shared/village";
 import { I18n } from "../i18n/i18n";
 import { Icon } from "./icon";
 import { SellerLogo } from "./seller-logo";
+import { Awning } from "./awning";
 
 /** One stand's part of the bag: its lines, editable on the bag page, read-only at checkout. */
 @Component({
   selector: "app-bag-group",
-  imports: [RouterLink, Icon, SellerLogo],
+  imports: [RouterLink, Icon, SellerLogo, Awning],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let g = group();
+    <app-awning class="awning" [name]="g.shop.name" [stripe]="20" />
     <header class="head">
       <app-seller-logo [name]="g.shop.name" [src]="g.shop.logo" [size]="36" />
       <a [routerLink]="i18n.path('village', 'stands', g.shop.slug)">{{ g.shop.name }}</a>
@@ -84,10 +86,15 @@ import { SellerLogo } from "./seller-logo";
   styles: `
     :host {
       display: block;
-      padding: 20px;
+      overflow: hidden;
+      padding: 0 20px 20px;
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
       background: var(--card);
+    }
+    .awning {
+      margin-inline: -20px;
+      margin-block-end: 6px;
     }
     .head {
       display: flex;
