@@ -1,0 +1,21 @@
+// The browser app. It lives next to the code so the type checker the Angular plugin runs
+// (tsrs, over LSP) finds it as the nearest tsconfig.json for every file under src/.
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    // The Angular Vite plugin compiles through TypeScript's emitter, so it must not be disabled.
+    "noEmit": false,
+    "rootDir": "..",
+    "outDir": "../dist/out-tsc",
+    "experimentalDecorators": true,
+    "importHelpers": true
+  },
+  "angularCompilerOptions": {
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  },
+  "include": ["./**/*.ts", "../shared/**/*.ts"]
+}

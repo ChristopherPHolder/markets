@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // Scripts run with plain `node`, which needs the `.ts` extension in imports.
+    "allowImportingTsExtensions": true
+  },
+  "include": ["vite.config.ts", "scripts/**/*.ts"]
+}

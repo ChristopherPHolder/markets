@@ -1,0 +1,71 @@
+import { DatabaseLive } from "@markets/platform/db";
+import { Effect, Layer, Option } from "effect";
+import { HttpRouter, HttpServer } from "effect/http";
+import { HttpApiBuilder } from "effect/http-api";
+import { EquineApi } from "../shared/api";
+import { NotFound } from "../shared/domain";
+import { ListingsRepo } from "./repos/listings";
+
+const orNotFound =
+  (message: string) =>
+  <A, E, R>(effect: Effect.Effect<Option.Option<A>, E, R>) =>
+    effect.pipe(
+      Effect.orDie,
+      Effect.flatMap(
+        Option.match({
+          onNone: () => Effect.fail(new NotFound({ message })),
+          onSome: Effect.succeed,
+        }),
+      ),
+    );
+
+const SystemLive = HttpApiBuilder.group(EquineApi, "system", (handlers) =>
+  handlers.handle("health", () =>
+    Effect.sync(() => ({ status: "ok" as const, timestamp: new Date().toISOString() })),
+  ),
+);
+
+const ListingsLive = HttpApiBuilder.group(EquineApi, "listings", (handlers) =>
+  Effect.gen(function* () {
+    const listings = yield* ListingsRepo;
+    return handlers
+      .handle("search", ({ query }) => listings.search(query).pipe(Effect.orDie))
+      .handle("facets", () => listings.facets().pipe(Effect.orDie))
+      .handle("get", ({ params }) =>
+        listings.findBySlug(params.slug).pipe(
+          orNotFound("Listing not found"),
+          Effect.tap((listing) => listings.recordView(listing.id).pipe(Effect.ignore)),
+        ),
+      )
+      .handle("related", ({ params }) =>
+        listings.findBySlug(params.slug).pipe(
+          orNotFound("Listing not found"),
+          Effect.flatMap((listing) => listings.related(listing).pipe(Effect.orDie)),
+        ),
+      );
+  }),
+);
+
+const makeHandler = (env: Env) =>
+  HttpRouter.toWebHandler(
+    HttpApiBuilder.layer(EquineApi).pipe(
+      Layer.provide([SystemLive, ListingsLive]),
+      Layer.provide(ListingsRepo.layer),
+      Layer.provide(DatabaseLive(env.DB)),
+      Layer.provide(HttpServer.layerServices),
+    ),
+    { disableLogger: true },
+  ).handler;
+
+// Bindings are stable for the lifetime of an isolate, so build the handler once per `env`.
+const handlers = new WeakMap<Env, ReturnType<typeof makeHandler>>();
+
+/** Handle an `/api/*` request with the Effect HttpApi. */
+export function handleApi(request: Request, env: Env): Promise<Response> {
+  let handler = handlers.get(env);
+  if (!handler) {
+    handler = makeHandler(env);
+    handlers.set(env, handler);
+  }
+  return handler(request);
+}

@@ -8,7 +8,9 @@
     "test": "vp run -r test",
     "build": "vp run -r build",
     "dev:maritime": "vp -C apps/maritime dev",
-    "deploy:maritime": "vp run --filter maritime deploy"
+    "dev:equine": "vp -C apps/equine dev",
+    "deploy:maritime": "vp run --filter maritime deploy",
+    "deploy:equine": "vp run --filter equine deploy"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

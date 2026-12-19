@@ -1,0 +1,44 @@
+{
+  "name": "equine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "check": "vp check",
+    "test": "vp test",
+    "deploy": "vp build && wrangler d1 migrations apply equine --remote && wrangler deploy",
+    "cf-typegen": "wrangler types",
+    "postinstall": "wrangler types",
+    "db:migrate": "wrangler d1 migrations apply equine --local",
+    "db:migrate:remote": "wrangler d1 migrations apply equine --remote",
+    "demo-data": "node scripts/demo-data.ts"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.2",
+    "@angular/compiler": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/platform-browser": "^22.3.2",
+    "@angular/platform-server": "^22.3.2",
+    "@angular/router": "^22.3.2",
+    "@effect/sql-d1": "4.2.1",
+    "@markets/platform": "workspace:*",
+    "effect": "^4.2.1",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.9.1"
+  },
+  "devDependencies": {
+    "@analogjs/vite-plugin-angular": "^3.0.1",
+    "@angular/build": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.2",
+    "@cloudflare/vite-plugin": "^1.72.1",
+    "@types/node": "^26.6.11",
+    "tsrs": "7.1.0-beta.tsrs7",
+    "typescript": "~6.0.3",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "wrangler": "^4.171.0"
+  }
+}
