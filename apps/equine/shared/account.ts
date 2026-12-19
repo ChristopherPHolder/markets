@@ -84,6 +84,41 @@ export class Authentication extends HttpApiMiddleware.Service<
   { provides: CurrentUser }
 >()("Authentication", { error: Unauthorized, security: { session: sessionCookie } }) {}
 
+/** Asks for a password reset link, emailed in the language of the page that asked. */
+export const ForgotPasswordInput = Schema.Struct({
+  email: Email,
+  locale: Locale,
+});
+export type ForgotPasswordInput = typeof ForgotPasswordInput.Type;
+
+/** Sets a new password with the token from a reset link. */
+export const ResetPasswordInput = Schema.Struct({
+  token: Schema.String.pipe(Schema.check(Schema.isMinLength(1), Schema.isMaxLength(200))),
+  password: Password,
+});
+export type ResetPasswordInput = typeof ResetPasswordInput.Type;
+
+/** A signed-in seller's new password, with their current one. */
+export const ChangePasswordInput = Schema.Struct({
+  current: Schema.String.pipe(Schema.check(Schema.isMaxLength(200))),
+  next: Password,
+});
+export type ChangePasswordInput = typeof ChangePasswordInput.Type;
+
+/** A reset link that was already used, has expired, or never existed. */
+export class ResetLinkInvalid extends Schema.TaggedError<ResetLinkInvalid>()(
+  "ResetLinkInvalid",
+  { message: Schema.String },
+  { httpApiStatus: 410 },
+) {}
+
+/** The current password given to change it is wrong. */
+export class WrongPassword extends Schema.TaggedError<WrongPassword>()(
+  "WrongPassword",
+  { message: Schema.String },
+  { httpApiStatus: 400 },
+) {}
+
 export class TooManyAttempts extends Schema.TaggedError<TooManyAttempts>()(
   "TooManyAttempts",
   { message: Schema.String },

@@ -50,6 +50,12 @@ export const SESSION_DAYS = 30;
 /** Failed sign-ins allowed per email in `ATTEMPT_WINDOW_MINUTES` before it is locked. */
 export const MAX_FAILED_SIGN_INS = 5;
 export const ATTEMPT_WINDOW_MINUTES = 15;
+/** How long a password reset link works. */
+export const RESET_MINUTES = 60;
+/** Reset requests allowed per email address, and per IP, in `RESET_WINDOW_MINUTES`. */
+export const MAX_RESETS_PER_EMAIL = 3;
+export const MAX_RESETS_PER_IP = 10;
+export const RESET_WINDOW_MINUTES = 60;
 
 interface AccountRow {
   readonly id: string;
@@ -510,6 +516,71 @@ const make = Effect.gen(function* () {
 
   const clearFailures = Effect.fn("AccountsRepo.clearFailures")(function* (email: string) {
     yield* sql`DELETE FROM sign_in_attempts WHERE email = ${email.trim()}`;
+  });
+
+  /* ---------------------------------------------------------------------- password reset */
+
+  /**
+   * Counts a reset request against each key (`email:…`, `ip:…`), unless one of them already
+   * has its `limit` of requests in the window. Returns false then, and counts nothing.
+   */
+  const allowResetRequest = Effect.fn("AccountsRepo.allowResetRequest")(function* (
+    limits: ReadonlyArray<{ readonly key: string; readonly limit: number }>,
+  ) {
+    const since = new Date(Date.now() - RESET_WINDOW_MINUTES * 60_000).toISOString();
+    for (const { key, limit } of limits) {
+      yield* sql`DELETE FROM password_reset_requests WHERE key = ${key} AND created_at <= ${since}`;
+      const rows = yield* sql<{ readonly n: number }>`
+        SELECT COUNT(*) AS n FROM password_reset_requests WHERE key = ${key}`;
+      if ((rows[0]?.n ?? 0) >= limit) return false;
+    }
+    for (const { key } of limits) {
+      yield* sql`INSERT INTO password_reset_requests (key, created_at) VALUES (${key}, ${now()})`;
+    }
+    return true;
+  });
+
+  /** Stores a reset token by its hash. Links already sent keep working until they expire. */
+  const createPasswordReset = Effect.fn("AccountsRepo.createPasswordReset")(function* (
+    id: string,
+    userId: string,
+  ) {
+    const expiresAt = new Date(Date.now() + RESET_MINUTES * 60_000).toISOString();
+    yield* sql`DELETE FROM password_resets WHERE user_id = ${userId} AND expires_at <= ${now()}`;
+    yield* sql`
+      INSERT INTO password_resets (id, user_id, expires_at) VALUES (${id}, ${userId}, ${expiresAt})`;
+  });
+
+  /** Uses up a reset token: the account it belongs to, if it is still valid. */
+  const consumePasswordReset = Effect.fn("AccountsRepo.consumePasswordReset")(function* (
+    id: string,
+  ) {
+    const rows = yield* sql<{ readonly userId: string }>`
+      DELETE FROM password_resets WHERE id = ${id} AND expires_at > ${now()}
+      RETURNING user_id`;
+    return Option.fromNullishOr(rows[0]?.userId);
+  });
+
+  const passwordHash = Effect.fn("AccountsRepo.passwordHash")(function* (userId: string) {
+    const rows = yield* sql<{ readonly passwordHash: string | null }>`
+      SELECT password_hash FROM users WHERE id = ${userId}`;
+    return rows[0]?.passwordHash ?? null;
+  });
+
+  /**
+   * Sets a new password. Signs out every session but `keepSessionId` (all of them when null),
+   * removes every reset link, and lifts a sign-in lockout.
+   */
+  const setPassword = Effect.fn("AccountsRepo.setPassword")(function* (
+    userId: string,
+    hash: string,
+    keepSessionId: string | null,
+  ) {
+    yield* sql`UPDATE users SET password_hash = ${hash} WHERE id = ${userId}`;
+    yield* sql`DELETE FROM sessions WHERE user_id = ${userId} AND id IS NOT ${keepSessionId}`;
+    yield* sql`DELETE FROM password_resets WHERE user_id = ${userId}`;
+    yield* sql`
+      DELETE FROM sign_in_attempts WHERE email = (SELECT email FROM users WHERE id = ${userId})`;
   });
 
   /* --------------------------------------------------------------------------- dashboard */
@@ -1078,6 +1149,11 @@ const make = Effect.gen(function* () {
     recentFailures,
     recordFailure,
     clearFailures,
+    allowResetRequest,
+    createPasswordReset,
+    consumePasswordReset,
+    passwordHash,
+    setPassword,
     dashboard,
     listing,
     createListing,

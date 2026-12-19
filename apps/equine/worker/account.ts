@@ -1,5 +1,6 @@
 import { hashPassword, newSessionToken, sessionId, verifyPassword } from "@markets/platform/crypto";
 import { sniffImage } from "@markets/platform/images";
+import { Mailer, requestOrigin } from "@markets/platform/mailer";
 import { Effect, Layer, Option, Redacted } from "effect";
 import { HttpServerRequest } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
@@ -7,16 +8,22 @@ import {
   Authentication,
   CurrentUser,
   MAX_UPLOAD_BYTES,
+  ResetLinkInvalid,
   sessionCookie,
   TooManyAttempts,
   UPLOADS_PATH,
+  WrongPassword,
 } from "../shared/account";
 import { EquineApi } from "../shared/api";
 import { Conflict, InvalidInput, NotFound, Unauthorized } from "../shared/domain";
+import { loadMessages } from "../src/app/i18n/load";
+import { passwordResetEmail } from "./emails";
 import {
   AccountsRepo,
   ATTEMPT_WINDOW_MINUTES,
   MAX_FAILED_SIGN_INS,
+  MAX_RESETS_PER_EMAIL,
+  MAX_RESETS_PER_IP,
   SESSION_DAYS,
 } from "./repos/accounts";
 
@@ -39,6 +46,7 @@ const currentToken = Effect.map(
 export const AuthLive = HttpApiBuilder.group(EquineApi, "auth", (handlers) =>
   Effect.gen(function* () {
     const accounts = yield* AccountsRepo;
+    const mailer = yield* Mailer;
 
     const startSession = Effect.fn("auth.startSession")(function* (userId: string) {
       const token = newSessionToken();
@@ -96,6 +104,50 @@ export const AuthLive = HttpApiBuilder.group(EquineApi, "auth", (handlers) =>
             maxAge: 0,
           });
         }).pipe(Effect.orDie),
+      )
+      .handle("forgotPassword", ({ payload }) =>
+        Effect.gen(function* () {
+          const email = payload.email.trim().toLowerCase();
+          // Cloudflare sets this on every request; without it (tests), only the email counts.
+          const ip = (yield* HttpServerRequest.HttpServerRequest).headers["cf-connecting-ip"];
+          const allowed = yield* accounts.allowResetRequest([
+            { key: `email:${email}`, limit: MAX_RESETS_PER_EMAIL },
+            ...(ip ? [{ key: `ip:${ip}`, limit: MAX_RESETS_PER_IP }] : []),
+          ]);
+          if (!allowed) {
+            return yield* new TooManyAttempts({
+              message: "Too many reset requests. Try again in an hour.",
+            });
+          }
+          // The answer is the same whether or not the email has an account.
+          const found = yield* accounts.findByEmail(email);
+          if (Option.isNone(found) || !found.value.passwordHash) return;
+          const { user } = found.value;
+          const token = newSessionToken();
+          yield* accounts.createPasswordReset(yield* promise(() => sessionId(token)), user.id);
+          const link = `${yield* requestOrigin}/${payload.locale}/reset-password?token=${encodeURIComponent(token)}`;
+          const messages = yield* promise(() => loadMessages(payload.locale));
+          yield* mailer.send(
+            passwordResetEmail(payload.locale, messages.account.resetEmail, user.account, link),
+          );
+        }).pipe(Effect.catchTag("SqlError", Effect.die)),
+      )
+      .handle("resetPassword", ({ payload }) =>
+        Effect.gen(function* () {
+          const userId = yield* accounts.consumePasswordReset(
+            yield* promise(() => sessionId(payload.token)),
+          );
+          if (Option.isNone(userId)) {
+            return yield* new ResetLinkInvalid({
+              message: "This link has expired or was already used. Ask for a new one.",
+            });
+          }
+          const hash = yield* promise(() => hashPassword(payload.password));
+          // Signs out every session, wherever it is, then signs in here.
+          yield* accounts.setPassword(userId.value, hash, null);
+          yield* startSession(userId.value);
+          return (yield* accounts.sessionUser(userId.value)).pipe(Option.getOrThrow).account;
+        }).pipe(Effect.catchTag("SqlError", Effect.die)),
       )
       .handle("me", () =>
         Effect.gen(function* () {
@@ -173,6 +225,28 @@ export const AccountLive = HttpApiBuilder.group(EquineApi, "account", (handlers)
 
     return handlers
       .handle("dashboard", () => me.pipe(Effect.flatMap(accounts.dashboard), Effect.orDie))
+      .handle("changePassword", ({ payload }) =>
+        Effect.gen(function* () {
+          const u = yield* me;
+          // Guessing the current password counts against the same lockout as signing in.
+          if ((yield* accounts.recentFailures(u.account.email)) >= MAX_FAILED_SIGN_INS) {
+            return yield* new TooManyAttempts({
+              message: `Too many attempts. Try again in ${ATTEMPT_WINDOW_MINUTES} minutes.`,
+            });
+          }
+          const hash = yield* accounts.passwordHash(u.id);
+          const valid =
+            hash !== null && (yield* promise(() => verifyPassword(payload.current, hash)));
+          if (!valid) {
+            yield* accounts.recordFailure(u.account.email);
+            return yield* new WrongPassword({ message: "Your current password isn't right" });
+          }
+          const token = yield* currentToken;
+          const keep = token ? yield* promise(() => sessionId(token)) : null;
+          // Signs out every other session and keeps this one.
+          yield* accounts.setPassword(u.id, yield* promise(() => hashPassword(payload.next)), keep);
+        }).pipe(Effect.catchTag("SqlError", Effect.die)),
+      )
       .handle("listing", ({ params }) =>
         me.pipe(Effect.flatMap((u) => accounts.listing(u.id, params.id).pipe(found(LISTING)))),
       )

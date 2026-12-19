@@ -22,6 +22,10 @@
     // browser renders the page. See "Server-side rendering" in the README.
     "RENDER_MODE": "server",
   },
+  // Email (password reset links) goes through Cloudflare Email Service. Once the sending
+  // domain is onboarded, add the binding and the sender (see "Email" in the README):
+  //   "send_email": [{ "name": "EMAIL" }],
+  //   and "MAIL_FROM": "no-reply@<your domain>" under "vars".
   "observability": {
     "enabled": true,
   },

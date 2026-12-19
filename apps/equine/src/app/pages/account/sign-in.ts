@@ -70,6 +70,11 @@ import { I18n } from "../../i18n/i18n";
               <small class="hint">{{ a.passwordHint }}</small>
             }
           </label>
+          @if (!signingUp()) {
+            <a class="link forgot" [routerLink]="i18n.path('forgot-password')">{{
+              a.forgotLink
+            }}</a>
+          }
           @if (error()) {
             <p class="error-text" role="alert">{{ error() }}</p>
           }
@@ -115,6 +120,11 @@ import { I18n } from "../../i18n/i18n";
     h1 {
       font-size: var(--display-sm);
     }
+    .forgot {
+      justify-self: start;
+      margin-block-start: -6px;
+      font-size: var(--text-sm);
+    }
     .switch {
       margin: 0;
       font-size: var(--text-sm);
@@ -126,7 +136,7 @@ export class SignIn {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly i18n = inject(I18n);
+  protected readonly i18n = inject(I18n);
   protected readonly m = this.i18n.m;
   protected readonly a = this.m.account.auth;
 
