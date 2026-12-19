@@ -1,4 +1,4 @@
 {
   "files": [],
-  "references": [{ "path": "./src" }, { "path": "./worker" }, { "path": "./tsconfig.node.json" }]
+  "references": [{ "path": "./apps/maritime" }, { "path": "./tsconfig.node.json" }]
 }
