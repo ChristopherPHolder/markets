@@ -15,6 +15,13 @@ const ICONS = {
   compare:
     '<path d="M7 4 3 8l4 4"/><path d="M3 8h13a5 5 0 0 1 5 5"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8a5 5 0 0 1-5-5"/>',
   eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  trophy:
+    '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 6h2.5a1.5 1.5 0 0 1 0 3c-.8 2-2 3-3 3.2M7 6H4.5a1.5 1.5 0 0 0 0 3c.8 2 2 3 3 3.2"/>',
+  news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2V5Z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 16h3"/>',
+  external: '<path d="M7 17 17 7M8 7h9v9"/>',
+  "arrow-left": '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+  sparkle:
+    '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.4 2.4M15.3 15.3l2.4 2.4M6.3 17.7l2.4-2.4M15.3 8.7l2.4-2.4"/>',
   "chevron-down": '<path d="m6 9 6 6 6-6"/>',
   "chevron-right": '<path d="m9 6 6 6-6 6"/>',
   "chevron-left": '<path d="m15 6-6 6 6 6"/>',
@@ -68,12 +75,21 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
+/** Icons that point along the line of text, mirrored in right-to-left languages. */
+const DIRECTIONAL: ReadonlySet<string> = new Set([
+  "arrow-right",
+  "arrow-left",
+  "chevron-right",
+  "chevron-left",
+  "external",
+]);
+
 @Component({
   selector: "app-icon",
   changeDetection: ChangeDetectionStrategy.OnPush,
   // The whole <svg> goes through a wrapper's innerHTML: Domino (used for SSR) cannot set
   // innerHTML on SVG elements, which left server-rendered icons empty.
-  host: { "aria-hidden": "true" },
+  host: { "aria-hidden": "true", "[class.directional]": "directional()" },
   template: `<span [innerHTML]="svg()"></span>`,
   styles: `
     :host {
@@ -83,11 +99,16 @@ export type IconName = keyof typeof ICONS;
     span {
       display: contents;
     }
+    /* Arrows point the way the text reads. */
+    :host-context([dir="rtl"]).directional {
+      transform: scaleX(-1);
+    }
   `,
 })
 export class Icon {
   readonly name = input.required<IconName>();
   readonly size = input(18);
+  protected readonly directional = computed(() => DIRECTIONAL.has(this.name()));
   private readonly sanitizer = inject(DomSanitizer);
   // The markup is a static constant from this file, so it is safe to trust.
   protected readonly svg = computed(() =>

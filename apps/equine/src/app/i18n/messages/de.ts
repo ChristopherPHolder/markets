@@ -152,6 +152,13 @@ export const de: Messages = {
         text: "Jede Anzeige zeigt den Preis in deiner Währung und sagt dir, welche Sprache der Verkäufer spricht.",
       },
     ],
+    kicker: "Der weltweite Pferdemarkt",
+    stats: {
+      listings: "Anzeigen",
+      sellers: "Verkäufer",
+      countries: "Länder",
+      languages: "Sprachen",
+    },
     demoNotice:
       "Equine ist gerade gestartet. Die Anzeigen, die du siehst, sind Beispiele, die zeigen, wie die Seite funktioniert: Noch steht hier nichts zum Verkauf.",
   },
@@ -265,6 +272,7 @@ export const de: Messages = {
     noResults: "Noch keine Turnierergebnisse.",
     noNews: "Noch keine Neuigkeiten.",
     coverCredit: "Titelbild",
+    glance: "Auf einen Blick",
     sample:
       "Dies ist ein Beispiel-Shop, der zeigt, wie Equine funktioniert. Der Verkäufer ist frei erfunden.",
     notFound: "Shop nicht gefunden",

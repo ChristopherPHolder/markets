@@ -18,11 +18,11 @@ import { StoreCard } from "../ui/store-card";
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let query = this.query();
-    <div class="head">
+    <div class="page-head">
       <div class="container">
         <h1>{{ m.sellers.title }}</h1>
         <p class="lead">{{ m.sellers.lead }}</p>
-        <form class="filters" role="search" (submit)="submit($event)">
+        <form class="searchbar" role="search" (submit)="submit($event)">
           <label class="sr-only" for="sellers-q">{{ m.search.searchLabel }}</label>
           <input
             id="sellers-q"
@@ -49,7 +49,7 @@ import { StoreCard } from "../ui/store-card";
             }
           </select>
           <button class="btn btn-primary" type="submit" [attr.aria-label]="m.search.searchLabel">
-            <app-icon name="search" [size]="16" />
+            <app-icon name="search" [size]="18" />
           </button>
         </form>
       </div>
@@ -81,46 +81,17 @@ import { StoreCard } from "../ui/store-card";
     </section>
   `,
   styles: `
-    .head {
-      padding-block: 40px 32px;
-      background: var(--forest);
-      color: #fff;
-    }
-    h1 {
-      color: #fff;
-      font-size: clamp(1.7rem, 4vw, 2.6rem);
-    }
-    .lead {
-      max-width: 60ch;
-      margin: 10px 0 20px;
-      color: rgb(255 255 255 / 82%);
-    }
-    .filters {
-      display: grid;
-      grid-template-columns: 1fr 200px 220px auto;
-      gap: 8px;
-      max-width: 900px;
-    }
-    .filters .input,
-    .filters .select {
-      border: 0;
-      color: var(--ink);
-    }
-    @media (max-width: 760px) {
-      .filters {
-        grid-template-columns: 1fr 1fr;
-      }
-      .filters .input {
-        grid-column: 1 / -1;
-      }
-    }
     .results {
-      padding-top: 28px;
+      padding-block-start: 32px;
     }
     .count {
-      margin: 0 0 16px;
+      margin: 0 0 20px;
+      font-size: var(--text-sm);
       font-weight: 600;
-      color: var(--forest);
+      color: var(--muted);
+    }
+    .grid {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
     }
     .empty {
       display: grid;

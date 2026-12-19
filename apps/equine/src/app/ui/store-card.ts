@@ -13,19 +13,21 @@ import { SellerLogo } from "./seller-logo";
   template: `
     @let s = store();
     <a class="card" [routerLink]="i18n.path('sellers', s.slug)">
-      <div class="cover">
+      <div class="cover" [class.empty]="!s.cover">
         @if (s.cover) {
-          <img [src]="s.cover" alt="" width="500" height="200" loading="lazy" />
+          <img [src]="s.cover" alt="" width="560" height="240" loading="lazy" />
         }
       </div>
       <div class="body">
-        <app-seller-logo [name]="s.name" [src]="s.avatar" [size]="60" />
+        <app-seller-logo [name]="s.name" [src]="s.avatar" [size]="64" />
         <h3>
-          {{ s.name }}
+          <span>{{ s.name }}</span>
           @if (s.verified) {
             <span class="verified" [title]="m.common.verified"
-              ><app-icon name="shield" [size]="16"
-            /></span>
+              ><app-icon name="shield" [size]="16" /><span class="sr-only">{{
+                m.common.verified
+              }}</span></span
+            >
           }
         </h3>
         <p class="type">
@@ -40,46 +42,76 @@ import { SellerLogo } from "./seller-logo";
         }
         <p class="counts">
           @if (s.horseCount) {
-            <span>{{ m.sellers.horses(s.horseCount) }}</span>
+            <span class="chip">{{ m.sellers.horses(s.horseCount) }}</span>
           }
-          <span>{{ m.sellers.forSale(s.listingCount) }}</span>
+          <span class="chip">{{ m.sellers.forSale(s.listingCount) }}</span>
         </p>
       </div>
     </a>
   `,
   styles: `
+    /* A light card, also when it sits on a dark band. */
+    :host {
+      --ink-2: #3e3931;
+      --muted: #776f63;
+      --line: #e2dbcd;
+      --line-strong: #cfc5b3;
+      color: var(--ink);
+    }
     .card {
+      position: relative;
+      color: var(--ink);
       display: flex;
       flex-direction: column;
       height: 100%;
       overflow: hidden;
-      transition: box-shadow 0.15s;
+      border-radius: var(--radius-lg);
+      transition:
+        box-shadow 0.2s,
+        border-color 0.2s;
     }
     .card:hover {
+      border-color: transparent;
       box-shadow: var(--shadow);
     }
     .cover {
-      height: 110px;
-      background: linear-gradient(135deg, var(--moss), var(--forest-700));
+      aspect-ratio: 21 / 9;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+    .cover.empty {
+      background:
+        radial-gradient(circle at 85% 10%, rgb(234 209 161 / 35%), transparent 45%),
+        linear-gradient(135deg, var(--brand), var(--forest-700));
     }
     .cover img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .card:hover .cover img {
+      transform: scale(1.04);
     }
     .body {
-      display: grid;
+      display: flex;
+      flex-direction: column;
       gap: 6px;
-      padding: 0 18px 18px;
+      flex: 1;
+      padding: 0 20px 20px;
     }
     app-seller-logo {
-      margin-top: -30px;
+      margin-block: -32px 6px;
+      position: relative;
     }
     h3 {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 1.15rem;
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
     }
     .verified {
       display: inline-flex;
@@ -88,20 +120,24 @@ import { SellerLogo } from "./seller-logo";
     p {
       margin: 0;
     }
-    .type,
-    .counts {
-      font-size: 0.85rem;
+    .type {
+      font-size: var(--text-sm);
       color: var(--muted);
     }
     .tagline {
-      font-size: 0.92rem;
+      font-size: var(--text-sm);
+      color: var(--ink-2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .counts {
       display: flex;
-      gap: 12px;
-      margin-top: 4px;
-      font-weight: 600;
-      color: var(--moss);
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-block-start: auto;
+      padding-block-start: 10px;
     }
   `,
 })

@@ -152,6 +152,13 @@ export const nl: Messages = {
         text: "Elke advertentie toont de prijs in jouw valuta en laat zien welke taal de verkoper spreekt.",
       },
     ],
+    kicker: "De wereldwijde paardenmarkt",
+    stats: {
+      listings: "Advertenties",
+      sellers: "Verkopers",
+      countries: "Landen",
+      languages: "Talen",
+    },
     demoNotice:
       "Equine is net van start gegaan. De advertenties die je ziet zijn voorbeelden die laten zien hoe de site werkt: hier is nog niets te koop.",
   },
@@ -265,6 +272,7 @@ export const nl: Messages = {
     noResults: "Nog geen wedstrijdresultaten.",
     noNews: "Nog geen nieuws.",
     coverCredit: "Omslagfoto",
+    glance: "In het kort",
     sample: "Dit is een voorbeeldwinkel die laat zien hoe Equine werkt. De verkoper is fictief.",
     notFound: "Winkel niet gevonden",
   },

@@ -10,10 +10,9 @@ import { I18n } from "../i18n/i18n";
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <footer>
+    <footer class="dark">
       <div class="container cols">
-        <div>
-          <p class="name">{{ m.site.name }}</p>
+        <div class="about">
           <p>{{ m.footer.about }}</p>
         </div>
         <div>
@@ -40,6 +39,7 @@ import { I18n } from "../i18n/i18n";
           </ul>
         </div>
       </div>
+      <p class="container wordmark" aria-hidden="true">{{ m.site.name }}</p>
       <div class="container small">
         <p>{{ m.footer.rates(i18n.date(ratesDate)) }}</p>
         <p>{{ m.footer.photos }}</p>
@@ -48,61 +48,80 @@ import { I18n } from "../i18n/i18n";
   `,
   styles: `
     footer {
-      margin-top: 64px;
-      background: var(--forest-700);
-      color: rgb(255 255 255 / 80%);
-      padding-block: 48px 28px;
-      font-size: 0.92rem;
+      margin-block-start: clamp(64px, 10vw, 140px);
+      padding-block: clamp(56px, 7vw, 96px) 28px;
+      font-size: var(--text-sm);
+      overflow: hidden;
     }
     .cols {
       display: grid;
-      gap: 32px;
-      grid-template-columns: 2fr 1fr 1fr;
+      gap: 40px;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
     }
     @media (max-width: 760px) {
       .cols {
         grid-template-columns: 1fr;
       }
     }
-    .name {
-      margin: 0 0 8px;
+    .about p {
+      max-width: 30ch;
+      margin: 0;
       font-family: var(--font-display);
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: #fff;
+      font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+      line-height: 1.2;
+      color: #f3efe6;
     }
     h2 {
-      margin-bottom: 10px;
+      margin-block-end: 16px;
       font-family: var(--font);
-      font-size: 0.8rem;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--brass-200);
+      color: var(--accent-200);
     }
     ul {
       display: grid;
-      gap: 6px;
+      gap: 10px;
       margin: 0;
       padding: 0;
       list-style: none;
     }
     .languages {
       grid-template-columns: repeat(2, max-content);
-      column-gap: 20px;
+      column-gap: 28px;
+    }
+    a {
+      color: var(--ink-2);
+      transition: color 0.2s;
     }
     a:hover {
       color: #fff;
-      text-decoration: underline;
+    }
+    .wordmark {
+      margin-block: clamp(48px, 7vw, 96px) 0;
+      font-family: var(--font-display);
+      font-size: clamp(5rem, 22vw, 20rem);
+      line-height: 0.78;
+      letter-spacing: -0.03em;
+      color: transparent;
+      background: linear-gradient(180deg, rgb(255 255 255 / 16%), rgb(255 255 255 / 3%));
+      background-clip: text;
+      user-select: none;
     }
     .small {
-      margin-top: 32px;
-      padding-top: 20px;
-      border-top: 1px solid rgb(255 255 255 / 12%);
-      font-size: 0.8rem;
-      color: rgb(255 255 255 / 55%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 24px;
+      margin-block-start: 28px;
+      padding-block-start: 20px;
+      border-block-start: 1px solid var(--line);
+      font-size: var(--text-xs);
+      color: var(--muted);
     }
     .small p {
-      margin: 4px 0;
+      margin: 0;
     }
   `,
 })

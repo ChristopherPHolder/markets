@@ -152,6 +152,8 @@ export const fr: Messages = {
         text: "Chaque annonce affiche son prix dans votre devise et précise la langue parlée par le vendeur.",
       },
     ],
+    kicker: "Le marché mondial du cheval",
+    stats: { listings: "Annonces", sellers: "Vendeurs", countries: "Pays", languages: "Langues" },
     demoNotice:
       "Equine vient d'ouvrir. Les annonces affichées sont des exemples qui montrent le fonctionnement du site : rien n'est encore à vendre.",
   },
@@ -265,6 +267,7 @@ export const fr: Messages = {
     noResults: "Pas encore de résultats en concours.",
     noNews: "Pas encore d'actualités.",
     coverCredit: "Photo de couverture",
+    glance: "En bref",
     sample:
       "Ceci est une page d'exemple qui montre le fonctionnement d'Equine. Le vendeur est fictif.",
     notFound: "Page du vendeur introuvable",

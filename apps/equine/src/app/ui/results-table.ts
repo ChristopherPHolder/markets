@@ -39,7 +39,7 @@ import { flag, I18n } from "../i18n/i18n";
                   }
                 </td>
               }
-              <td>
+              <td class="event">
                 @if (r.country) {
                   <span aria-hidden="true">{{ flagOf(r.country) }}</span>
                 }
@@ -49,7 +49,13 @@ import { flag, I18n } from "../i18n/i18n";
               <td>{{ r.className ?? "" }}</td>
               <td class="num">
                 @if (r.placing !== null) {
-                  <span class="place" [class.podium]="r.placing <= 3">{{ r.placing }}</span>
+                  <span
+                    class="place"
+                    [class.p1]="r.placing === 1"
+                    [class.p2]="r.placing === 2"
+                    [class.p3]="r.placing === 3"
+                    >{{ r.placing }}</span
+                  >
                 } @else {
                   –
                 }
@@ -66,30 +72,39 @@ import { flag, I18n } from "../i18n/i18n";
       overflow-x: auto;
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      background: var(--paper);
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: var(--text-sm);
+      font-variant-numeric: tabular-nums;
     }
     th,
     td {
-      padding: 10px 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--line);
+      padding: 13px 16px;
+      text-align: start;
+      border-block-end: 1px solid var(--line);
       white-space: nowrap;
     }
+    /* The show name may wrap, so the table fits narrow columns. */
+    .event {
+      min-width: 12em;
+      white-space: normal;
+    }
     tbody tr:last-child td {
-      border-bottom: 0;
+      border-block-end: 0;
+    }
+    tbody tr {
+      transition: background-color 0.15s;
+    }
+    tbody tr:hover {
+      background: var(--surface);
     }
     th {
-      font-size: 0.75rem;
+      font-size: var(--text-xs);
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
       color: var(--muted);
-      background: var(--cream);
+      background: var(--surface);
     }
     .num {
       text-align: center;
@@ -97,17 +112,33 @@ import { flag, I18n } from "../i18n/i18n";
     .date {
       color: var(--muted);
     }
+    td .link {
+      text-decoration: none;
+    }
+    td .link:hover {
+      text-decoration: underline;
+    }
     .place {
       display: inline-grid;
       place-items: center;
-      min-width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      font-weight: 700;
-      color: var(--forest);
+      min-width: 28px;
+      height: 28px;
+      padding-inline: 6px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: var(--ink-2);
     }
-    .place.podium {
-      background: var(--brass-200);
+    .place.p1 {
+      color: #4a3a12;
+      background: linear-gradient(145deg, #f3d98f, #d9a93f);
+    }
+    .place.p2 {
+      color: #33363b;
+      background: linear-gradient(145deg, #eceef1, #c5c9cf);
+    }
+    .place.p3 {
+      color: #4a2a12;
+      background: linear-gradient(145deg, #efc9a5, #c98d5a);
     }
   `,
 })

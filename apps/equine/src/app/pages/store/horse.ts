@@ -8,6 +8,7 @@ import { injectResponseStatus } from "../../core/response-status";
 import { I18n } from "../../i18n/i18n";
 import { Gallery } from "../../ui/gallery";
 import { Icon } from "../../ui/icon";
+import { Pedigree } from "../../ui/pedigree";
 import { ResultsTable } from "../../ui/results-table";
 import { StoreContext } from "./context";
 import { storeSeo } from "./seo";
@@ -15,26 +16,39 @@ import { storeSeo } from "./seo";
 /** A horse's profile in its seller's store: photos, pedigree, record, and its listing if for sale. */
 @Component({
   selector: "app-horse-page",
-  imports: [RouterLink, Gallery, Icon, ResultsTable],
+  imports: [RouterLink, Gallery, Icon, Pedigree, ResultsTable],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (horse.data(); as h) {
+      <a class="back" [routerLink]="context.path('horses')">
+        <app-icon name="arrow-left" [size]="16" /> {{ m.store.tabs.horses }}
+      </a>
+      <header class="title">
+        <p class="eyebrow">{{ m.roles[h.role] }}</p>
+        <h1>{{ h.name }}</h1>
+        @if (summary()) {
+          <p class="summary">{{ summary() }}</p>
+        }
+      </header>
+
       <div class="layout">
         <div class="main">
-          <app-gallery [images]="h.images" [alt]="h.name" />
-          @if (h.photoCredits.length) {
-            <details class="credits">
-              <summary>{{ m.listing.photoCredits }}</summary>
-              <ul>
-                @for (c of h.photoCredits; track $index) {
-                  <li>
-                    <a [href]="c.source" rel="noopener" target="_blank">{{ c.author }}</a>,
-                    {{ c.license }}
-                  </li>
-                }
-              </ul>
-            </details>
-          }
+          <div>
+            <app-gallery [images]="h.images" [alt]="h.name" />
+            @if (h.photoCredits.length) {
+              <details class="credits">
+                <summary>{{ m.listing.photoCredits }}</summary>
+                <ul>
+                  @for (c of h.photoCredits; track $index) {
+                    <li>
+                      <a [href]="c.source" rel="noopener" target="_blank">{{ c.author }}</a>,
+                      {{ c.license }}
+                    </li>
+                  }
+                </ul>
+              </details>
+            }
+          </div>
 
           @if (h.description) {
             <section>
@@ -45,7 +59,7 @@ import { storeSeo } from "./seo";
                   {{ m.listing.writtenIn(i18n.language(h.language)) }}
                 </p>
               }
-              <div [attr.lang]="h.language">
+              <div class="prose" [attr.lang]="h.language">
                 @for (p of paragraphs(); track $index) {
                   <p>{{ p }}</p>
                 }
@@ -56,12 +70,6 @@ import { storeSeo } from "./seo";
           <section>
             <h2>{{ m.horse.record }}</h2>
             @if (h.results.length) {
-              <p class="summary">
-                {{ m.horse.starts(h.resultCount) }}
-                @if (h.wins) {
-                  · {{ m.horse.wins(h.wins) }}
-                }
-              </p>
               <app-results-table [results]="h.results" />
             } @else {
               <p class="muted">{{ m.store.noResults }}</p>
@@ -69,31 +77,10 @@ import { storeSeo } from "./seo";
           </section>
         </div>
 
-        <aside class="card">
-          <span class="badge role">{{ m.roles[h.role] }}</span>
-          <h1>{{ h.name }}</h1>
-          <dl class="facts">
-            @for (fact of facts(); track fact.label) {
-              <div>
-                <dt>{{ fact.label }}</dt>
-                <dd>{{ fact.value }}</dd>
-              </div>
-            }
-          </dl>
-          @if (h.sire || h.dam) {
-            <div class="pedigree">
-              <p><span>{{ m.listing.sire }}</span> <strong>{{ h.sire ?? "–" }}</strong></p>
-              <p>
-                <span>{{ m.listing.dam }}</span> <strong>{{ h.dam ?? "–" }}</strong>
-                @if (h.damSire) {
-                  <span>({{ m.listing.damSire }}: {{ h.damSire }})</span>
-                }
-              </p>
-            </div>
-          }
-          @if (h.offer; as offer) {
-            <div class="offer">
-              <p class="status">{{ m.horse.forSale }}</p>
+        <aside>
+          <div class="card offer" [class.for-sale]="h.offer">
+            @if (h.offer; as offer) {
+              <span class="badge sale">{{ m.horse.forSale }}</span>
               <p class="price">
                 {{
                   offer.price === null
@@ -105,17 +92,43 @@ import { storeSeo } from "./seo";
                 <p class="muted">{{ c }}</p>
               }
               <a class="btn btn-primary btn-block" [routerLink]="i18n.path('listing', offer.slug)">
-                {{ m.horse.viewListing }}
+                {{ m.horse.viewListing }} <app-icon name="arrow-right" [size]="16" />
               </a>
-            </div>
-          } @else {
-            <p class="status not">{{ m.horse.notForSale }}</p>
+            } @else {
+              <span class="badge">{{ m.horse.notForSale }}</span>
+            }
+            @if (h.resultCount) {
+              <p class="stats">
+                <span>{{ m.horse.starts(h.resultCount) }}</span>
+                <span><app-icon name="trophy" [size]="18" /> {{ m.horse.wins(h.wins) }}</span>
+              </p>
+            }
+          </div>
+
+          <section class="panel details">
+            <h2 class="eyebrow">{{ m.listing.details }}</h2>
+            <dl class="facts">
+              @for (fact of facts(); track fact.label) {
+                <div>
+                  <dt>{{ fact.label }}</dt>
+                  <dd>{{ fact.value }}</dd>
+                </div>
+              }
+            </dl>
+          </section>
+
+          @if (h.sire || h.dam) {
+            <section class="details">
+              <h2 class="eyebrow">{{ m.listing.pedigree }}</h2>
+              <app-pedigree [sire]="h.sire" [dam]="h.dam" [damSire]="h.damSire" />
+            </section>
           }
         </aside>
       </div>
     } @else if (missing()) {
       <section class="missing">
-        <h2>{{ m.horse.notFound }}</h2>
+        <p class="eyebrow">404</p>
+        <h1>{{ m.horse.notFound }}</h1>
         <a class="link" [routerLink]="context.path('horses')">{{ m.store.tabs.horses }}</a>
       </section>
     } @else {
@@ -123,32 +136,54 @@ import { storeSeo } from "./seo";
     }
   `,
   styles: `
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .back:hover {
+      color: var(--ink);
+    }
+    .title {
+      margin-block: 14px 24px;
+    }
+    .title h1 {
+      margin-block-start: 6px;
+      font-size: var(--display-lg);
+      line-height: 0.98;
+    }
+    .summary {
+      margin: 12px 0 0;
+      font-size: var(--text-lg);
+      color: var(--ink-2);
+    }
     .layout {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 340px;
-      gap: 28px;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+      gap: 32px 48px;
       align-items: start;
     }
     @media (max-width: 960px) {
       .layout {
-        grid-template-columns: 1fr;
-      }
-      aside {
-        grid-row: 1;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
     .main {
       display: grid;
-      gap: 28px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 44px;
       min-width: 0;
     }
     h2 {
-      margin-bottom: 12px;
-      font-size: 1.35rem;
+      margin-block-end: 14px;
+      font-size: clamp(1.25rem, 2vw, 1.5rem);
     }
     .credits {
-      margin-top: -16px;
-      font-size: 0.8rem;
+      margin-block-start: 8px;
+      font-size: var(--text-xs);
       color: var(--muted);
     }
     .credits summary {
@@ -157,95 +192,123 @@ import { storeSeo } from "./seo";
     .credits a {
       text-decoration: underline;
     }
-    .lang,
-    .muted,
-    .summary {
-      margin: 0 0 10px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
     .lang {
       display: inline-flex;
       gap: 6px;
       align-items: center;
+      margin: 0 0 12px;
+      font-size: var(--text-sm);
+      color: var(--muted);
     }
-    section p {
-      margin: 0 0 10px;
+    .prose {
+      max-width: 68ch;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: var(--ink-2);
+    }
+    .prose p {
+      margin: 0 0 14px;
+    }
+    .muted {
+      margin: 0;
+      color: var(--muted);
     }
     aside {
       display: grid;
-      gap: 14px;
-      padding: 20px;
+      gap: 20px;
       position: sticky;
-      top: 16px;
+      top: calc(var(--header-h) + 20px);
     }
-    .badge.role {
-      justify-self: start;
+    @media (max-width: 960px) {
+      aside {
+        position: static;
+      }
     }
-    h1 {
-      font-size: 1.8rem;
+    .offer {
+      display: grid;
+      justify-items: start;
+      gap: 6px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border-color: transparent;
+    }
+    .offer .btn {
+      margin-block-start: 12px;
+    }
+    .price {
+      margin: 8px 0 0;
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      line-height: 1;
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 20px;
+      width: 100%;
+      margin: 14px 0 0;
+      padding-block-start: 16px;
+      border-block-start: 1px solid var(--line);
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .stats span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stats app-icon {
+      color: var(--accent);
+    }
+    .details {
+      display: grid;
+      gap: 14px;
+    }
+    .panel.details {
+      padding: 22px 24px;
+    }
+    .details h2 {
+      margin: 0;
+      font-size: var(--text-xs);
+      letter-spacing: 0.08em;
     }
     .facts {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px 16px;
+      gap: 0;
       margin: 0;
     }
+    .facts div {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding-block: 9px;
+      border-block-end: 1px solid var(--line-strong);
+      font-size: var(--text-sm);
+    }
+    .facts div:last-child {
+      border-block-end: 0;
+      padding-block-end: 0;
+    }
+    .facts div:first-child {
+      padding-block-start: 0;
+    }
     dt {
-      font-size: 0.75rem;
       color: var(--muted);
     }
     dd {
       margin: 0;
       font-weight: 600;
-      color: var(--forest);
-    }
-    .pedigree {
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--cream);
-      font-size: 0.9rem;
-    }
-    .pedigree p {
-      margin: 0;
-    }
-    .pedigree p + p {
-      margin-top: 4px;
-    }
-    .pedigree span {
-      color: var(--muted);
-    }
-    .offer {
-      display: grid;
-      gap: 4px;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-    }
-    .offer p {
-      margin: 0;
-    }
-    .offer .btn {
-      margin-top: 10px;
-    }
-    .status {
-      margin: 0;
-      font-weight: 700;
-      color: var(--ok);
-    }
-    .status.not {
-      color: var(--muted);
-    }
-    .price {
-      font-family: var(--font-display);
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: var(--forest);
+      text-align: end;
     }
     .missing {
       display: grid;
       justify-items: start;
       gap: 12px;
-      padding-block: 40px;
+      padding-block: 48px;
+    }
+    .missing h1 {
+      font-size: var(--display-md);
     }
   `,
 })
@@ -266,6 +329,19 @@ export class HorsePage {
   protected readonly paragraphs = computed(() =>
     (this.horse.data()?.description ?? "").split(/\n{2,}/).filter((p) => p.trim()),
   );
+  /** Breed, sex, age and height, in one line under the name. */
+  protected readonly summary = computed(() => {
+    const h = this.horse.data();
+    if (!h) return "";
+    return [
+      h.breed ? breedName(h.breed) : null,
+      h.sex ? this.m.sexes[h.sex] : null,
+      h.birthYear ? age(this.i18n, h.birthYear) : null,
+      h.heightCm ? this.i18n.height(h.heightCm) : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  });
   protected readonly facts = computed(() => {
     const h = this.horse.data();
     if (!h) return [];

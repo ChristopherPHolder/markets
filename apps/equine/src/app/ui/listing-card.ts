@@ -11,12 +11,12 @@ import { Icon } from "./icon";
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let l = listing();
-    <a class="card" [routerLink]="i18n.path('listing', l.slug)">
+    <a class="tile" [routerLink]="i18n.path('listing', l.slug)">
       <div class="media">
         @if (l.image) {
           <img [src]="l.image" [alt]="l.title" width="500" height="375" loading="lazy" />
         } @else {
-          <span class="placeholder"><app-icon name="image" [size]="40" /></span>
+          <span class="placeholder"><app-icon name="image" [size]="32" /></span>
         }
         <div class="badges">
           @if (l.saleStatus !== "available") {
@@ -32,10 +32,10 @@ import { Icon } from "./icon";
         @if (l.imageCount > 1 || l.hasVideo) {
           <span class="count">
             @if (l.hasVideo) {
-              <app-icon name="play" [size]="14" />
+              <app-icon name="play" [size]="12" />
             }
             @if (l.imageCount > 1) {
-              <app-icon name="image" [size]="14" /> {{ l.imageCount }}
+              <app-icon name="image" [size]="12" /> {{ l.imageCount }}
             }
           </span>
         }
@@ -45,17 +45,17 @@ import { Icon } from "./icon";
         @if (facts().length) {
           <p class="facts">{{ facts().join(" · ") }}</p>
         }
-        @if (l.disciplines.length) {
-          <p class="chips">
-            @for (d of l.disciplines.slice(0, 3); track d) {
-              <span class="chip">{{ m.disciplines[d] }}</span>
-            }
-          </p>
-        }
-        <p class="place"><span aria-hidden="true">{{ flagOf(l.country) }}</span> {{ where() }}</p>
+        <p class="place">
+          <span aria-hidden="true">{{ flagOf(l.country) }}</span>
+          <span>{{ where() }}</span>
+          @if (l.disciplines.length) {
+            <span class="dot" aria-hidden="true">·</span>
+            <span>{{ m.disciplines[l.disciplines[0]] }}</span>
+          }
+        </p>
         <p class="price">
           @if (l.price === null) {
-            {{ m.common.priceOnRequest }}
+            <span class="on-request">{{ m.common.priceOnRequest }}</span>
           } @else {
             <strong>{{ i18n.price(l.price, l.currency) }}</strong>
             @if (converted(); as c) {
@@ -67,101 +67,108 @@ import { Icon } from "./icon";
     </a>
   `,
   styles: `
-    .card {
+    .tile {
       display: flex;
       flex-direction: column;
       height: 100%;
-      overflow: hidden;
-      transition:
-        box-shadow 0.15s,
-        transform 0.15s;
-    }
-    .card:hover {
-      box-shadow: var(--shadow);
-      transform: translateY(-2px);
+      color: var(--ink);
     }
     .media {
       position: relative;
       aspect-ratio: 4 / 3;
-      background: #ece5d6;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: var(--surface);
+      isolation: isolate;
     }
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .tile:hover img {
+      transform: scale(1.04);
     }
     .placeholder {
       display: grid;
       place-items: center;
       height: 100%;
-      color: var(--muted);
+      color: var(--line-strong);
     }
     .badges {
       position: absolute;
-      top: 10px;
-      left: 10px;
+      inset-block-start: 12px;
+      inset-inline-start: 12px;
+      inset-inline-end: 12px;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
     }
     .count {
       position: absolute;
-      right: 10px;
-      bottom: 10px;
+      inset-inline-end: 12px;
+      inset-block-end: 12px;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 999px;
-      background: rgb(0 0 0 / 55%);
+      background: rgb(23 25 28 / 60%);
+      backdrop-filter: blur(6px);
       color: #fff;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
+      font-weight: 600;
     }
     .body {
       display: grid;
-      gap: 6px;
+      gap: 3px;
       align-content: start;
       flex: 1;
-      padding: 14px 16px 16px;
+      padding-block-start: 12px;
     }
     h3 {
-      font-family: var(--font);
-      font-size: 1rem;
-      font-weight: 600;
-      line-height: 1.3;
-      color: var(--ink);
+      font-size: 0.97rem;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .tile:hover h3 {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
     p {
       margin: 0;
     }
-    .facts {
-      font-size: 0.88rem;
+    .facts,
+    .place {
+      font-size: var(--text-sm);
       color: var(--muted);
-    }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
     }
     .place {
-      font-size: 0.85rem;
-      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 5px;
     }
     .price {
-      margin-top: auto;
-      padding-top: 6px;
-      color: var(--forest);
+      margin-block-start: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 8px;
     }
     .price strong {
-      font-size: 1.1rem;
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+    .on-request {
+      font-weight: 600;
     }
     .converted {
-      margin-left: 6px;
-      font-size: 0.82rem;
+      font-size: var(--text-sm);
       color: var(--muted);
     }
   `,

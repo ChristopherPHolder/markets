@@ -158,6 +158,13 @@ export const en = {
         text: "Every listing shows its price in your currency and tells you which language the seller speaks.",
       },
     ],
+    kicker: "The worldwide horse market",
+    stats: {
+      listings: "Listings",
+      sellers: "Sellers",
+      countries: "Countries",
+      languages: "Languages",
+    },
     demoNotice:
       "Equine has just opened. The listings you see are samples that show how the site works: nothing here is for sale yet.",
   },
@@ -271,6 +278,7 @@ export const en = {
     noResults: "No competition results yet.",
     noNews: "No news yet.",
     coverCredit: "Cover photo",
+    glance: "At a glance",
     sample: "This is a sample store that shows how Equine works. The seller is fictional.",
     notFound: "Store not found",
   },

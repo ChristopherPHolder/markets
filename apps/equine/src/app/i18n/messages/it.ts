@@ -152,6 +152,8 @@ export const it: Messages = {
         text: "Ogni annuncio mostra il prezzo nella tua valuta e ti dice quale lingua parla il venditore.",
       },
     ],
+    kicker: "Il mercato mondiale del cavallo",
+    stats: { listings: "Annunci", sellers: "Venditori", countries: "Paesi", languages: "Lingue" },
     demoNotice:
       "Equine ha appena aperto. Gli annunci che vedi sono esempi che mostrano come funziona il sito: qui non c'è ancora nulla in vendita.",
   },
@@ -265,6 +267,7 @@ export const it: Messages = {
     noResults: "Ancora nessun risultato in concorso.",
     noNews: "Ancora nessuna notizia.",
     coverCredit: "Foto di copertina",
+    glance: "In breve",
     sample:
       "Questa è una vetrina di esempio che mostra come funziona Equine. Il venditore è fittizio.",
     notFound: "Vetrina non trovata",

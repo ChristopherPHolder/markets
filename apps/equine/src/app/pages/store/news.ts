@@ -14,7 +14,7 @@ import { storeSeo } from "./seo";
     @if (posts.data(); as posts) {
       <div class="grid">
         @for (p of posts; track p.slug) {
-          <app-post-card [post]="p" [seller]="context.slug()" />
+          <app-post-card [post]="p" [seller]="context.slug()" [wide]="true" />
         } @empty {
           <p class="empty">{{ m.store.noNews }}</p>
         }

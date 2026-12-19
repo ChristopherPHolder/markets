@@ -8,6 +8,7 @@ import { HEIGHT_UNITS, type HeightUnit } from "../../../shared/units";
 import { CATEGORIES } from "../../../shared/vocabulary";
 import { I18n } from "../i18n/i18n";
 import { Icon } from "../ui/icon";
+import { HeaderTheme } from "./header-theme";
 
 @Component({
   selector: "app-header",
@@ -17,26 +18,55 @@ import { Icon } from "../ui/icon";
     <header>
       <div class="container bar">
         <a class="logo" [routerLink]="i18n.path()" [attr.aria-label]="m.nav.home">
-          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-            <rect width="32" height="32" rx="7" fill="#c89b4a" />
-            <path
-              d="M9 7v9a7 7 0 0 0 14 0V7"
-              fill="none"
-              stroke="#1d3b2f"
-              stroke-width="3.4"
-              stroke-linecap="round"
-            />
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="var(--brand)" />
+            <path d="M11.4 23.1A8 8 0 1 1 20.6 23.1" fill="none" stroke="#fff" stroke-width="4" />
+            <g fill="var(--brand)">
+              <circle cx="8" cy="16.5" r="1" />
+              <circle cx="9.45" cy="11.9" r="1" />
+              <circle cx="22.55" cy="11.9" r="1" />
+              <circle cx="24" cy="16.5" r="1" />
+            </g>
           </svg>
           <span>{{ m.site.name }}</span>
         </a>
 
-        <div class="tools">
-          <details class="menu">
-            <summary [attr.aria-label]="m.nav.display">
-              <app-icon name="sliders" [size]="16" />
-              <span>{{ prefs().currency }} · {{ prefs().height }}</span>
-            </summary>
-            <div class="panel">
+        <nav class="categories" [attr.aria-label]="m.nav.menu">
+          @for (c of categories; track c) {
+            <a [routerLink]="i18n.path(c)" routerLinkActive="active">{{ m.categories[c] }}</a>
+          }
+          <a [routerLink]="i18n.path('sellers')" routerLinkActive="active">{{ m.nav.sellers }}</a>
+        </nav>
+
+        <details class="menu">
+          <summary [attr.aria-label]="m.nav.language + ', ' + m.nav.display">
+            <app-icon name="globe" [size]="16" />
+            <span class="current">
+              {{ i18n.locale.toUpperCase() }}
+              <span class="sep" aria-hidden="true"></span>
+              {{ prefs().currency }}
+            </span>
+          </summary>
+          <div class="panel">
+            <section>
+              <h2>{{ m.nav.language }}</h2>
+              <ul class="languages">
+                @for (l of languages(); track l.code) {
+                  <li>
+                    <!-- A full page load: each language's messages are loaded at start-up. -->
+                    <a
+                      [href]="l.href"
+                      [attr.hreflang]="l.code"
+                      [attr.lang]="l.code"
+                      [attr.aria-current]="l.code === i18n.locale ? 'true' : null"
+                      >{{ l.name }}</a
+                    >
+                  </li>
+                }
+              </ul>
+            </section>
+            <section class="prefs">
+              <h2>{{ m.nav.display }}</h2>
               <label class="field">
                 <span>{{ m.nav.currency }}</span>
                 <select class="select" (change)="setCurrency($event)">
@@ -55,143 +85,219 @@ import { Icon } from "../ui/icon";
                   }
                 </select>
               </label>
-            </div>
-          </details>
-
-          <details class="menu">
-            <summary [attr.aria-label]="m.nav.language">
-              <app-icon name="globe" [size]="16" />
-              <span>{{ i18n.locale.toUpperCase() }}</span>
-            </summary>
-            <ul class="panel languages">
-              @for (l of languages(); track l.code) {
-                <li>
-                  <!-- A full page load: each language's messages are loaded at start-up. -->
-                  <a
-                    [href]="l.href"
-                    [attr.hreflang]="l.code"
-                    [attr.lang]="l.code"
-                    [attr.aria-current]="l.code === i18n.locale ? 'true' : null"
-                    >{{ l.name }}</a
-                  >
-                </li>
-              }
-            </ul>
-          </details>
-        </div>
+            </section>
+          </div>
+        </details>
       </div>
-
-      <nav class="container categories" [attr.aria-label]="m.nav.menu">
-        @for (c of categories; track c) {
-          <a [routerLink]="i18n.path(c)" routerLinkActive="active">{{ m.categories[c] }}</a>
-        }
-        <a [routerLink]="i18n.path('sellers')" routerLinkActive="active">{{ m.nav.sellers }}</a>
-      </nav>
     </header>
   `,
+  host: { "[class.over]": "overPhoto()" },
   styles: `
     header {
-      background: var(--forest);
-      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: var(--header-h);
+      color: var(--ink);
+      background: rgb(246 243 236 / 86%);
+      backdrop-filter: saturate(160%) blur(16px);
+      border-block-end: 1px solid var(--line);
+    }
+    /*
+     * Over a full-bleed photo (home, stores) the header starts clear, with white
+     * type, and turns solid over the first stretch of scrolling.
+     */
+    @supports (animation-timeline: scroll()) {
+      :host(.over) header {
+        animation: solidify linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 45vh;
+      }
+    }
+    @keyframes solidify {
+      from {
+        color: #fff;
+        background-color: rgb(246 243 236 / 0%);
+        border-block-end-color: rgb(255 255 255 / 0%);
+        backdrop-filter: none;
+      }
+      60% {
+        color: #fff;
+      }
+      70% {
+        color: var(--ink);
+      }
+      to {
+        color: var(--ink);
+        background-color: rgb(246 243 236 / 86%);
+        border-block-end-color: var(--line);
+      }
     }
     .bar {
-      display: flex;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "logo nav menu";
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      min-height: 64px;
+      gap: 0 32px;
+      height: 100%;
     }
     .logo {
+      grid-area: logo;
       display: inline-flex;
       align-items: center;
       gap: 10px;
       font-family: var(--font-display);
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: #fff;
+      font-size: 1.85rem;
+      line-height: 1;
+      letter-spacing: -0.01em;
     }
-    .tools {
+    .categories {
+      grid-area: nav;
       display: flex;
-      gap: 8px;
+      justify-content: center;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
-    .menu {
+    .categories a {
       position: relative;
+      flex: none;
+      padding: 10px 13px;
+      border-radius: 999px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      white-space: nowrap;
+      opacity: 0.82;
+      transition:
+        opacity 0.2s,
+        background-color 0.2s;
+    }
+    .categories a:hover {
+      opacity: 1;
+      background: color-mix(in srgb, currentColor 9%, transparent);
+    }
+    .categories a.active {
+      opacity: 1;
+      font-weight: 600;
+    }
+    .categories a.active::after {
+      content: "";
+      position: absolute;
+      inset-inline: 13px;
+      inset-block-end: 3px;
+      height: 1.5px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+    @media (max-width: 1023px) {
+      .bar {
+        grid-template-columns: auto auto;
+        grid-template-rows: 62px 44px;
+        grid-template-areas:
+          "logo menu"
+          "nav nav";
+        justify-content: space-between;
+      }
+      .categories {
+        justify-content: start;
+        align-self: start;
+        margin-inline: calc(-1 * var(--gutter));
+        padding-inline: calc(var(--gutter) - 13px);
+      }
+    }
+
+    .menu {
+      grid-area: menu;
+      position: relative;
+      justify-self: end;
     }
     summary {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      min-height: 38px;
-      padding: 0 12px;
-      border: 1px solid rgb(255 255 255 / 25%);
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 15px;
+      border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: var(--text-sm);
       font-weight: 600;
       cursor: pointer;
       list-style: none;
+      transition: background-color 0.2s;
     }
     summary::-webkit-details-marker {
       display: none;
     }
-    summary:hover {
-      border-color: var(--brass-200);
+    summary:hover,
+    .menu[open] summary {
+      background: color-mix(in srgb, currentColor 9%, transparent);
+    }
+    .current {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sep {
+      width: 1px;
+      height: 14px;
+      background: color-mix(in srgb, currentColor 30%, transparent);
     }
     .panel {
       position: absolute;
-      right: 0;
-      top: calc(100% + 8px);
-      z-index: 20;
+      inset-inline-end: 0;
+      top: calc(100% + 10px);
       display: grid;
-      gap: 12px;
-      min-width: 220px;
-      margin: 0;
-      padding: 14px;
-      list-style: none;
-      background: var(--paper);
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      width: min(480px, calc(100vw - 2 * var(--gutter)));
+      padding: 22px;
       color: var(--ink);
+      background: var(--card);
       border: 1px solid var(--line);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+    }
+    @media (max-width: 520px) {
+      .panel {
+        grid-template-columns: 1fr;
+      }
+    }
+    h2 {
+      margin-block-end: 8px;
+      font-family: var(--font);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
     .languages {
+      display: grid;
       gap: 2px;
-      min-width: 180px;
-      padding: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
     }
     .languages a {
       display: block;
-      padding: 8px 10px;
-      border-radius: 6px;
+      padding: 7px 10px;
+      border-radius: var(--radius-xs);
+      font-size: var(--text-sm);
     }
     .languages a:hover {
-      background: var(--cream);
+      background: var(--surface);
     }
     .languages a[aria-current] {
-      font-weight: 700;
-      color: var(--moss);
-    }
-    .categories {
-      display: flex;
-      gap: 4px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 10px;
-    }
-    .categories a {
-      flex: none;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.92rem;
-      color: rgb(255 255 255 / 85%);
-    }
-    .categories a:hover {
-      color: #fff;
-      background: rgb(255 255 255 / 8%);
-    }
-    .categories a.active {
-      background: var(--brass);
-      color: var(--forest-700);
+      background: var(--surface);
       font-weight: 600;
+    }
+    .prefs {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+    }
+    .prefs h2 {
+      margin: 0;
     }
   `,
 })
@@ -211,6 +317,9 @@ export class Header {
     ),
     { initialValue: this.router.url },
   );
+
+  /** Home and store pages open on a full-bleed photo that runs under the header. */
+  protected readonly overPhoto = inject(HeaderTheme).overPhoto;
 
   /** The current page in each language. */
   protected readonly languages = computed(() =>
