@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
-import { MAX_COMPARE } from "../../../shared/buyers";
+import { MAX_COMPARE } from "../../../shared/limits";
 import { Compare } from "../core/compare";
 import { I18n } from "../i18n/i18n";
 import { Icon } from "./icon";

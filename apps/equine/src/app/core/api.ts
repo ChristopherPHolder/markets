@@ -8,12 +8,10 @@ import {
   PLATFORM_ID,
   TransferState,
 } from "@angular/core";
-import { Effect } from "effect";
-import { FetchHttpClient } from "effect/http";
-import { HttpApiClient } from "effect/http-api";
-import { EquineApi } from "../../../shared/api";
+import type { Effect } from "effect";
+import type { ApiClient, Runner } from "./api-client";
 
-export type ApiClient = HttpApiClient.ForApi<typeof EquineApi>;
+export type { ApiClient } from "./api-client";
 
 /**
  * The `fetch` used by the API client. In the browser this is the global fetch; during SSR
@@ -39,7 +37,7 @@ interface CachedResponse {
 }
 
 /**
- * Typed client for the Effect `HttpApi` declared in `shared/api.ts`.
+ * Typed client for the Effect `HttpApi` declared in `shared/api.ts`, loaded on first use.
  *
  * GET responses (OK or 404) made during SSR are serialized into `TransferState`, and replayed once in the
  * browser while the app hydrates, so the client does not refetch what the server just rendered.
@@ -54,6 +52,8 @@ export class Api {
 
   constructor() {
     if (this.hydrating) {
+      // Start loading the client while the app hydrates: the first request will need it.
+      void this.runner();
       void inject(ApplicationRef)
         .whenStable()
         .then(() => (this.hydrating = false));
@@ -89,18 +89,15 @@ export class Api {
     return response;
   };
 
-  private readonly client = HttpApiClient.make(EquineApi, { baseUrl: this.origin }).pipe(
-    Effect.provide(FetchHttpClient.layer),
-    Effect.provideService(FetchHttpClient.Fetch, this.fetch),
-  );
+  private loading?: Promise<Runner>;
 
-  /** Build an Effect from the typed client, with the HTTP layer provided. */
-  effect<A, E>(f: (client: ApiClient) => Effect.Effect<A, E>): Effect.Effect<A, E> {
-    return Effect.flatMap(this.client, f);
+  private runner(): Promise<Runner> {
+    return (this.loading ??= import("./api-client").then((m) => m.runner(this.origin, this.fetch)));
   }
 
   /** Run a client call as a Promise, e.g. from a `resource()` loader. */
-  run<A, E>(f: (client: ApiClient) => Effect.Effect<A, E>, signal?: AbortSignal): Promise<A> {
-    return Effect.runPromise(this.effect(f), { signal });
+  async run<A, E>(f: (client: ApiClient) => Effect.Effect<A, E>, signal?: AbortSignal): Promise<A> {
+    const run = await this.runner();
+    return run(f, signal);
   }
 }

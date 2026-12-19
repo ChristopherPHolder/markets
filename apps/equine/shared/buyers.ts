@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { MAX_MESSAGE, MAX_WATCHLIST } from "./limits";
 import { Category, Currency, HorseResult, Listing, SaleStatus } from "./domain";
 
 /**
@@ -7,14 +8,7 @@ import { Category, Currency, HorseResult, Listing, SaleStatus } from "./domain";
  * horse, vehicle or product, and the sale is between the buyer and them.
  */
 
-/** Longest message a buyer or a seller can send. */
-export const MAX_MESSAGE = 2000;
-/** Most horses side by side on the compare page. */
-export const MAX_COMPARE = 4;
-/** Most items one watchlist keeps. */
-export const MAX_WATCHLIST = 200;
-/** Most saved searches per account. */
-export const MAX_SAVED_SEARCHES = 30;
+export { MAX_COMPARE, MAX_MESSAGE, MAX_SAVED_SEARCHES, MAX_WATCHLIST } from "./limits";
 /** Messages one email or one IP address can send in `RATE_WINDOW_MINUTES`. */
 export const MAX_MESSAGES_PER_EMAIL = 5;
 export const MAX_MESSAGES_PER_IP = 10;

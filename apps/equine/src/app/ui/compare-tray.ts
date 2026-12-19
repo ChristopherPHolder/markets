@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/c
 import { toSignal } from "@angular/core/rxjs-interop";
 import { NavigationEnd, Router, RouterLink } from "@angular/router";
 import { filter, map } from "rxjs";
-import { MAX_COMPARE } from "../../../shared/buyers";
+import { MAX_COMPARE } from "../../../shared/limits";
 import { Compare } from "../core/compare";
 import { SizedPipe } from "../core/image";
 import { I18n } from "../i18n/i18n";

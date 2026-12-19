@@ -8,7 +8,7 @@ import {
   PLATFORM_ID,
   signal,
 } from "@angular/core";
-import { MAX_COMPARE } from "../../../shared/buyers";
+import { MAX_COMPARE } from "../../../shared/limits";
 
 const KEY = "equine.compare";
 

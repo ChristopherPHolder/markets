@@ -10,12 +10,8 @@ import {
   signal,
   untracked,
 } from "@angular/core";
-import {
-  MAX_WATCHLIST,
-  type WatchEntry,
-  type WatchItem,
-  type WatchRef,
-} from "../../../shared/buyers";
+import type { WatchEntry, WatchItem, WatchRef } from "../../../shared/buyers";
+import { MAX_WATCHLIST } from "../../../shared/limits";
 import { Api } from "./api";
 import { Auth } from "./auth";
 
