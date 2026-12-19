@@ -5,6 +5,9 @@
       "path": "./apps/maritime"
     },
     {
+      "path": "./apps/equine"
+    },
+    {
       "path": "./packages/platform"
     },
     {

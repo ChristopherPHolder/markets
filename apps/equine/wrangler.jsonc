@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "equine",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    // Static files are served directly; everything else goes to the Worker (Angular SSR + /api).
+    "run_worker_first": ["/*", "!/assets/*", "!/images/*", "!/favicon.svg"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "equine",
+      "database_id": "0470c503-8662-4f8e-ab1d-e2a0d801c836",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "vars": {
+    // "server": Angular SSR in the Worker. "client": the Worker serves the HTML shell and the
+    // browser renders the page. See "Server-side rendering" in the README.
+    "RENDER_MODE": "server",
+  },
+  "observability": {
+    "enabled": true,
+  },
+}

@@ -2,9 +2,10 @@
 
 Online marketplaces built on one stack: Angular with server-side rendering, on a Cloudflare Worker with an Effect API and a D1 database.
 
-| App                                        | What it is                      |
-| ------------------------------------------ | ------------------------------- |
-| [`apps/maritime`](apps/maritime/README.md) | Boats in Mexico (Mexico Marino) |
+| App                                        | What it is                                             |
+| ------------------------------------------ | ------------------------------------------------------ |
+| [`apps/maritime`](apps/maritime/README.md) | Boats in Mexico (Mexico Marino)                        |
+| [`apps/equine`](apps/equine/README.md)     | Horses and equestrian goods, worldwide, in 9 languages |
 
 ## Layout
 
